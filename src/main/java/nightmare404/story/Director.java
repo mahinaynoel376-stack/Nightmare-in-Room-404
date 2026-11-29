@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 import nightmare404.entity.Clue;
+import nightmare404.main.Records;
 import nightmare404.entity.FirstBlob;
 import nightmare404.entity.SleepingBoss;
 import nightmare404.entity.Monster;
@@ -34,6 +35,16 @@ public class Director {
     // True if this scene has played: "intro", "floor3", "outside", "clue:4F-1"...
     public boolean seen(String scene) {
         return seen.contains(scene);
+    }
+
+    // Every scene played so far (for the saved game: see main.SaveGame)
+    public List<String> scenes() {
+        return new ArrayList<>(seen);
+    }
+
+    // A scene played in a saved game: it won't play again
+    public void remember(String scene) {
+        seen.add(scene);
     }
 
     // Every frame the world runs: the opening scene, and arriving somewhere for the first time
@@ -258,6 +269,7 @@ public class Director {
     public void clueFound(Clue clue) {
         Player p = gp.kai;
         p.clues.add(clue.id);
+        Records.clue(clue.id, clue.title, cluesInAll());   // (Kept for good, in the journal's records)
         p.addSupplies(clue.supplies);
         List<Line> lines = new ArrayList<>(seen.add("clue:" + clue.id) ? clue.pages : Story.clueAgain(clue.title));
         Floor f = clue.room.floor;

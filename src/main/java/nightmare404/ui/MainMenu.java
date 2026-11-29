@@ -5,9 +5,11 @@ import java.awt.event.*;
 import java.awt.geom.*;
 import javax.swing.*;
 
+import nightmare404.main.SaveGame;
 import nightmare404.main.Settings;
 
 /** Landscape main menu: bloody 404 door wrapped in NO ENTRY tape. Pure Java2D, no image files.
+ *  Start Game first asks for the difficulty (Normal or Hard: see Settings.hard).
  *  It's drawn on a 1280 x 720 stage, scaled to fit the window. In the game's 800 x 608 window the
  *  stage is wider than the window is tall, so the hallway carries on above and below it.
  *  Continue and Journal are greyed out until there's a game to go back to (see Main). */
@@ -16,23 +18,25 @@ public class MainMenu extends JPanel {
     private static final Color BLOOD = new Color(156, 15, 23), TAPE = new Color(242, 194, 0);
     private static final Color INK = new Color(207, 216, 210), DIM = new Color(111, 127, 120),
             GREYED = new Color(61, 74, 69);
-    private static final String[] ITEMS = {"Start Game", "Continue", "Journal", "Options", "Quit"};
-    private static final String[] HINTS = {"Wake up in Room 404", "Return to where you left off",
-            "The clues you've found", "Turn timer, flickering lights", "Close the game"};
-    private static final int START = 0, CONTINUE = 1, JOURNAL = 2, OPTIONS = 3, QUIT = 4;
+    private static final String[] ITEMS = {"Start Game", "Continue", "Load Game", "Journal", "Options", "Quit"};
+    private static final String[] HINTS = {"Wake up in Room 404", "Return to where you left off", "Pick one of your saves",
+            "Your clues, and every creature and ending", "Turn timer, flickering lights", "Close the game"};
+    private static final int START = 0, CONTINUE = 1, LOAD = 2, JOURNAL = 3, OPTIONS = 4, QUIT = 5;
 
-    private final Runnable start, cont, journal, quit;
+    private final Runnable start, cont, load, journal, quit;
     private boolean inProgress;            // There's a game to continue
     private boolean options;               // The Options list is showing instead of the main one
+    private boolean picking;               // The difficulty list is showing (after Start Game)
     private int hover = -1, sel = 0, flicker = 0;
     private float drip = 0f;               // 0..1, blood runs down once
     private final Rectangle[] hit = new Rectangle[ITEMS.length];   // Each line's box, on the stage
     private double scale = 1, offX, offY;  // How the stage was fitted into the window when last drawn
     private final Timer timer;
 
-    public MainMenu(Runnable start, Runnable cont, Runnable journal, Runnable quit) {
+    public MainMenu(Runnable start, Runnable cont, Runnable load, Runnable journal, Runnable quit) {
         this.start = start;
         this.cont = cont;
+        this.load = load;
         this.journal = journal;
         this.quit = quit;
         setPreferredSize(new Dimension(STAGE_W, STAGE_H));
@@ -58,6 +62,7 @@ public class MainMenu extends JPanel {
                 if (k == KeyEvent.VK_S || k == KeyEvent.VK_DOWN) move(1);
                 if (k == KeyEvent.VK_ENTER || k == KeyEvent.VK_SPACE || k == KeyEvent.VK_E) choose(sel);
                 if (k == KeyEvent.VK_ESCAPE && options) showOptions(false);
+                if (k == KeyEvent.VK_ESCAPE && picking) showPicking(false);
             }
         });
         timer = new Timer(40, e -> {
@@ -67,11 +72,12 @@ public class MainMenu extends JPanel {
         });
     }
 
-    /** Whether there's a game in progress, so Continue and Journal can be chosen. Called each time
+    /** Whether there's a game to continue (in progress, or saved), so Continue can be chosen. Called each time
      *  the menu is shown; Continue starts out chosen if there is one, Start Game if not. */
     public void setGameInProgress(boolean inProgress) {
         this.inProgress = inProgress;
         options = false;
+        picking = false;
         hover = -1;
         sel = inProgress ? CONTINUE : START;
     }
@@ -83,13 +89,21 @@ public class MainMenu extends JPanel {
     // ---------------------------------------------------------------- choosing
 
     private String[] lines() {
+        if (picking) return new String[] {"Normal", "Hard", "Back"};
         if (!options) return ITEMS;
         return new String[] {"Turn timer: " + (Settings.turnTimer ? "On" : "Off"),
                 "Flicker: " + (Settings.flicker ? "On" : "Off"), "Back"};
     }
 
     private String hint(int i) {
-        if (!options) return !enabled(i) ? "Start a game first" : HINTS[i];
+        if (picking) {
+            return switch (i) {
+                case 0 -> "Slower outside, fewer monsters, more explosions";
+                case 1 -> "Tougher monsters, shorter timers, full fight";
+                default -> "Back to the menu";
+            };
+        }
+        if (!options) return !enabled(i) ? (i == LOAD ? "No saves yet" : "Start a game first") : HINTS[i];
         return switch (i) {
             case 0 -> "A clock on each of your turns in the word battles";
             case 1 -> "Flickering lights in the hallways and the battles";
@@ -98,7 +112,10 @@ public class MainMenu extends JPanel {
     }
 
     private boolean enabled(int i) {
-        return options || inProgress || (i != CONTINUE && i != JOURNAL);
+        if (options || picking) return true;
+        if (i == CONTINUE) return inProgress;
+        if (i == LOAD) return SaveGame.anyExists();
+        return true;                                    // (The journal's records are always there)
     }
 
     // W / S: the next line up or down, skipping any that are greyed out
@@ -113,6 +130,14 @@ public class MainMenu extends JPanel {
     private void choose(int i) {
         if (!enabled(i)) return;
         sel = i;
+        if (picking) {
+            switch (i) {
+                case 0 -> { Settings.hard = false; picking = false; start.run(); }
+                case 1 -> { Settings.hard = true; picking = false; start.run(); }
+                default -> showPicking(false);
+            }
+            return;
+        }
         if (options) {
             switch (i) {
                 case 0 -> Settings.turnTimer = !Settings.turnTimer;
@@ -122,13 +147,20 @@ public class MainMenu extends JPanel {
             return;
         }
         switch (i) {
-            case START -> start.run();
+            case START -> showPicking(true);
             case CONTINUE -> cont.run();
+            case LOAD -> load.run();
             case JOURNAL -> journal.run();
             case OPTIONS -> showOptions(true);
             case QUIT -> quit.run();
             default -> { }
         }
+    }
+
+    private void showPicking(boolean show) {
+        picking = show;
+        hover = -1;
+        sel = show ? (Settings.hard ? 1 : 0) : START;
     }
 
     private void showOptions(boolean show) {
@@ -202,9 +234,9 @@ public class MainMenu extends JPanel {
     private void drawMenu(Graphics2D g) {
         String[] lines = lines();
         java.util.Arrays.fill(hit, null);
-        if (options) {
+        if (options || picking) {
             g.setFont(new Font("Monospaced", Font.BOLD, 20)); g.setColor(TAPE);
-            g.drawString("OPTIONS", 80, 310);
+            g.drawString(picking ? "DIFFICULTY" : "OPTIONS", 80, 310);
         }
         for (int i = 0; i < lines.length; i++) {
             int y = 352 + i * 56;
@@ -303,7 +335,7 @@ public class MainMenu extends JPanel {
         SwingUtilities.invokeLater(() -> {
             JFrame f = new JFrame("Nightmare in Room 404");
             Runnable r = () -> System.out.println("clicked");
-            MainMenu menu = new MainMenu(r, r, r, () -> System.exit(0));
+            MainMenu menu = new MainMenu(r, r, r, r, () -> System.exit(0));
             f.setContentPane(menu);
             f.pack(); f.setLocationRelativeTo(null); f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             f.setVisible(true);

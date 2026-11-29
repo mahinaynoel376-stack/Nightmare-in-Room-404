@@ -12,6 +12,7 @@ import java.io.InputStream;
 import javax.imageio.ImageIO;
 
 import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.main.Settings;
 import nightmare404.tile.TileMap;
 import nightmare404.tile.TileSet;
 import nightmare404.world.Room;
@@ -36,7 +37,8 @@ public class TreeMonster extends Hunter {
     public static final int WAKE_DELAY = 90;        // Ticks after the player comes outside before the nearest tree wakes...
     public static final int WAKE_PER_TILE = 3;      // ...and this many more for each tile further off a tree stands
     public static final int POP_TICKS = 60;         // How long popping out takes (shiver 0-23, rise 24-43, roar 44-59)
-    public static final int HUNT_SPEED = 3;         // Pixels per tick (the player walks at 3 and sprints at 5)
+    public static final int HUNT_SPEED = 3;         // Pixels per tick on Hard (the player walks at 3 and sprints at 4)
+    public static final int NORMAL_HUNT_SPEED = 2;  // ...and on Normal
     private static final int SIZE = 88;             // How tall it's drawn (the sprite's own size)
     private static final int RISE = 18;             // How far it rises on its roots (the sprite has the tree 18 px up)
 
@@ -107,7 +109,7 @@ public class TreeMonster extends Hunter {
                 chasing = true;
             }
         } else if (player != null) {
-            hunt(player, HUNT_SPEED);
+            hunt(player, Settings.hard ? HUNT_SPEED : NORMAL_HUNT_SPEED);
         }
     }
 
@@ -119,6 +121,12 @@ public class TreeMonster extends Hunter {
 
     // Starts popping out: its tiles leave the map (it's drawn by draw() from now on), and the
     // ground where its trunk stood is torn up
+    // Beaten in a game that was saved: it's out of the ground and a stump, as it was (see main.SaveGame)
+    public void felledEarlier() {
+        if (!uprooted) wake();
+        popping = 0;
+    }
+
     private void wake() {
         asleep = false;
         popping = 1;

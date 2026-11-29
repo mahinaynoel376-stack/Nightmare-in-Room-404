@@ -59,8 +59,14 @@ public class BattleScreen {
     static final int TURN_MOST = 45, TURN_LEAST = 15;
     static final int TICKS_PER_SECOND = 62;      // The battle's clock ticks every 16 ms
 
+    // On Hard it's 20% shorter (Settings.HARD_TIMER), worked out from the monster's Normal health, so its
+    // extra health on Hard doesn't cut the clock a second time.
     public static int turnSeconds(EnemyDef enemy) {
-        return Math.max(TURN_LEAST, Math.min(TURN_MOST, TURN_MOST - (enemy.maxHp() - 80) / 4));
+        int health = enemy.maxHp();
+        if (nightmare404.main.Settings.hard) health = (int) Math.round(health / nightmare404.main.Settings.HARD_HEALTH);
+        int seconds = Math.max(TURN_LEAST, Math.min(TURN_MOST, TURN_MOST - (health - 80) / 4));
+        if (nightmare404.main.Settings.hard) seconds = (int) Math.round(seconds * nightmare404.main.Settings.HARD_TIMER);
+        return seconds;
     }
 
     // ---- Atmosphere ----

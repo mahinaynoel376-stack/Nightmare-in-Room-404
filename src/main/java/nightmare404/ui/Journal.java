@@ -10,15 +10,25 @@ import java.util.List;
 import nightmare404.entity.Clue;
 import nightmare404.entity.SubjectZero;
 import nightmare404.main.GamePanel;
+import nightmare404.main.Records;
 import nightmare404.story.Director;
 import nightmare404.story.Quest;
+import nightmare404.story.Story;
 import nightmare404.world.Floor;
 import nightmare404.world.World;
 
-// The journal (J): every floor's quest, the clues found so far (and "???" for the rest), and the
-// quadrangle once the player has been out there. Choose a clue with W / S and press E to read it again.
+// The journal (J), its pages turned with A / D:
+//   This game         every floor's quest, the clues found so far (and "???" for the rest), and the
+//                     quadrangle once the player has been out there. W / S choose a clue, E reads it again.
+//   4F 3F 2F 1F Outside   a photo card of every monster in that place: its picture if it's been met
+//                     (in any game), a silhouette and "???" if not (see Bestiary)
+//   Clues & endings   every clue ever found, and every ending ever reached
+// All but the first are the records (see main.Records): kept on the computer, so they never reset.
+// They're drawn by drawRecords, which the main menu's journal uses too (see RecordsViewer).
 // While it's open the world waits.
 public class Journal {
+    public static final String[] PAGES = {"This game", "4F", "3F", "2F", "1F", "Outside", "Clues & endings"};
+    public static final int CLUES_AND_ENDINGS = PAGES.length - 1;
     private static final Font TITLE = new Font(Font.SERIF, Font.BOLD, 30);
     private static final Font HEADING = new Font(Font.SERIF, Font.BOLD, 17);
     private static final Font ENTRY = new Font(Font.SERIF, Font.PLAIN, 16);
@@ -32,6 +42,7 @@ public class Journal {
     private final GamePanel gp;
     private boolean open;
     private int selected;      // Which of the found clues is chosen
+    private int page;          // Which page is showing (see PAGES)
 
     public Journal(GamePanel gp) {
         this.gp = gp;
@@ -48,6 +59,15 @@ public class Journal {
 
     public void close() {
         open = false;
+    }
+
+    // A or D: the page before or after
+    public void turn(int step) {
+        page = Math.floorMod(page + step, PAGES.length);
+    }
+
+    public int page() {
+        return page;
     }
 
     public void move(int step) {
@@ -80,17 +100,15 @@ public class Journal {
         g.setColor(new Color(0, 0, 0, 170));
         g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
         int x = 90, y = 30, w = gp.screenWidth - 180, h = gp.screenHeight - 60;
-        g.setColor(PAPER);
-        g.fillRect(x, y, w, h);
-        g.setColor(PAPER_LINE);
-        for (int ly = y + 70; ly < y + h - 10; ly += 22) g.drawLine(x, ly + 5, x + w, ly + 5);
-        g.setColor(new Color(190, 60, 60));
-        g.drawLine(x + 44, y, x + 44, y + h);
-        g.setColor(INK);
-        g.drawRect(x, y, w, h);
-
-        g.setFont(TITLE);
-        g.drawString("Journal", x + 60, y + 46);
+        drawPaper(g, x, y, w, h, page, 0);
+        if (page > 0) {                                     // The records
+            drawRecords(g, page, x, y, w, h);
+            g.setFont(SMALL);
+            g.setColor(FADED);
+            g.drawString("A / D  turn the page     J or Esc  close", x + 60, y + h - 14);
+            g.dispose();
+            return;
+        }
         Director director = gp.director;
         g.setFont(SMALL);
         g.setColor(FADED);
@@ -137,8 +155,77 @@ public class Journal {
 
         g.setFont(SMALL);
         g.setColor(FADED);
-        g.drawString(chosen == null ? "J or Esc  close" : "W / S  choose     E  read again     J or Esc  close",
-                x + 60, y + h - 14);
+        g.drawString(chosen == null ? "A / D  turn the page     J or Esc  close"
+                : "W / S  choose     E  read again     A / D  turn the page     J or Esc  close", x + 60, y + h - 14);
         g.dispose();
+    }
+
+    // The journal's paper: a sheet of lined school paper with a red margin, "Journal" at the top, and the
+    // pages' names along under it (the one showing in ink). firstPage: 1 if there's no game to show (the
+    // main menu's journal), so "This game" isn't there at all.
+    static void drawPaper(Graphics2D g, int x, int y, int w, int h, int page, int firstPage) {
+        g.setColor(PAPER);
+        g.fillRect(x, y, w, h);
+        g.setColor(PAPER_LINE);
+        for (int ly = y + 70; ly < y + h - 10; ly += 22) g.drawLine(x, ly + 5, x + w, ly + 5);
+        g.setColor(new Color(190, 60, 60));
+        g.drawLine(x + 44, y, x + 44, y + h);
+        g.setColor(INK);
+        g.drawRect(x, y, w, h);
+        g.setFont(TITLE);
+        g.drawString("Journal", x + 60, y + 46);
+        g.setFont(SMALL);
+        int tx = x + 60;
+        for (int i = firstPage; i < PAGES.length; i++) {
+            boolean on = i == page;
+            g.setColor(on ? INK : FADED);
+            String name = PAGES[i];
+            g.drawString(name, tx, y + 68);
+            if (on) g.drawLine(tx, y + 71, tx + g.getFontMetrics().stringWidth(name), y + 71);
+            tx += g.getFontMetrics().stringWidth(name) + 24;
+        }
+    }
+
+    // The records' pages, from every game ever played on this computer (see main.Records): pages 1 to 5,
+    // the photo cards of each place's monsters (see Bestiary); the last, the clues and endings.
+    // x, y, w, h: the paper.
+    public static void drawRecords(Graphics2D g, int page, int x, int y, int w, int h) {
+        int top = y + 114, column = (w - 90) / 2;
+        if (page < CLUES_AND_ENDINGS) {
+            Bestiary.drawPage(g, page - 1, x, y, w, h);
+        } else {
+            List<String> clues = Records.clueTitles();
+            int inAll = Records.cluesInAll();
+            g.setFont(HEADING);
+            g.setColor(INK);
+            g.drawString("Every clue you've found: " + clues.size() + (inAll > 0 ? " of " + inAll : ""), x + 60, y + 92);
+            g.setFont(ENTRY);
+            int ly = top;
+            if (clues.isEmpty()) {
+                g.setColor(FADED);
+                g.drawString("None yet. Look in the side rooms.", x + 80, ly);
+                ly += 22;
+            }
+            for (int i = 0; i < clues.size(); i++) {          // Two to a line
+                g.setColor(INK);
+                g.drawString(clues.get(i), x + 80 + (i % 2) * column, ly);
+                if (i % 2 == 1 || i == clues.size() - 1) ly += 22;
+            }
+            ly += 22;
+            g.setFont(HEADING);
+            g.setColor(INK);
+            g.drawString("Every ending you've reached", x + 60, ly);
+            ly += 22;
+            g.setFont(ENTRY);
+            for (boolean remembered : new boolean[] {true, false}) {
+                String title = Story.endingTitle(remembered);
+                int times = Records.timesReached(title);
+                g.setColor(times > 0 ? INK : FADED);
+                String line = times == 0 ? "???"
+                        : title + "  (" + (times == 1 ? "once" : times + " times") + ", first on " + Records.firstReached(title) + ")";
+                g.drawString(line, x + 80, ly);
+                ly += 22;
+            }
+        }
     }
 }

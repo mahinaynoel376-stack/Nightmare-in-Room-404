@@ -8,6 +8,7 @@ import java.awt.image.BufferedImage;
 
 import nightmare404.battle.BattleScreen;
 import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.main.Settings;
 import nightmare404.world.Room;
 
 // The final boss: Subject Zero, the first subject of Project REMEMBER, the one that broke the glass of
@@ -25,6 +26,7 @@ import nightmare404.world.Room;
 // Going down to it outside puts it back by the gate, still awake.
 public class SubjectZero extends Hunter {
     public static final double HUNT_SPEED = 2.5;     // Pixels per tick (the trees hunt at 3, the player walks at 3)...
+    public static final double NORMAL_SLOWER = 0.6;  // On Normal it moves at 60% of these speeds
     public static final double CALM_SPEED = 1.5;     // ...or this, if the player has its brother's tentacle:
 
     // What Test Subject X leaves when it's beaten (see Encounters): one of its tentacles, with its DNA in
@@ -106,7 +108,9 @@ public class SubjectZero extends Hunter {
 
     // How fast it hunts this player: slower if they have its brother's tentacle
     public static double speed(Player player) {
-        return player.keys.contains(CALMING_ITEM) ? CALM_SPEED : HUNT_SPEED;
+        double speed = player.keys.contains(CALMING_ITEM) ? CALM_SPEED : HUNT_SPEED;
+        if (!Settings.hard) speed = speed * NORMAL_SLOWER;   // Slower on Normal
+        return speed;
     }
 
     @Override

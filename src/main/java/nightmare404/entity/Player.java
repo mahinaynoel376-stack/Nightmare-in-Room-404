@@ -84,7 +84,7 @@ public class Player {
     // Ticks per walk frame. Both cover about 24 px per step, so the feet keep pace with the ground
     // and the legs move faster when sprinting (walk = 7.5 steps/s, sprint = 12 steps/s).
     public static final int WALK_ANIM_TICKS = 8;
-    public static final int SPRINT_ANIM_TICKS = 5;
+    public static final int SPRINT_ANIM_TICKS = 6;
     // The bad ending: walking out of the quadrangle, Kai is dizzy (see ui.Dawn): he walks slower
     // and sways from side to side
     public boolean dizzy;

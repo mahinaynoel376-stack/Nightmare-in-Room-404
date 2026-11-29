@@ -83,6 +83,11 @@ public class WakeUp {
         ticks = 0;
     }
 
+    // Skips it (a saved game, loaded: Kai woke up long ago)
+    public void skip() {
+        ticks = LENGTH;
+    }
+
     public boolean playing() {
         return ticks < LENGTH;
     }

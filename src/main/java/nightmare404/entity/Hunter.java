@@ -63,6 +63,16 @@ public abstract class Hunter extends Monster {
         }
     }
 
+    // Knocked dx, dy pixels (by an exploding word: see battle.LastStand), stopping at anything in the way
+    public void shove(int dx, int dy) {
+        for (int i = 0; i < Math.abs(dx); i++) {
+            if (!tryMove(Integer.signum(dx), 0)) break;
+        }
+        for (int i = 0; i < Math.abs(dy); i++) {
+            if (!tryMove(0, Integer.signum(dy))) break;
+        }
+    }
+
     private boolean tryMove(int dx, int dy) {
         if (dx == 0 && dy == 0) return false;
         x += dx;

@@ -315,8 +315,8 @@ public class EncounterCheck {
         Room quad = gp.world.quadrangle;
         List<TreeMonster> trees = new ArrayList<>();
         for (Monster m : quad.monsters) if (m instanceof TreeMonster t) trees.add(t);
-        check(trees.size() + " trees in the quadrangle (fewer than before: 13), and every one is a monster",
-                trees.size() == 6 && trees.size() == Quadrangle.trees().size()
+        check(trees.size() + " of the quadrangle's " + Quadrangle.trees().size() + " trees are monsters on Normal (all of them on Hard: see ModeCheck)",
+                trees.size() == nightmare404.world.Encounters.NORMAL_TREES && Quadrangle.trees().size() == 6
                 && quad.monsters.size() == trees.size() + 1 && quad.monsters.contains(gp.world.finalBoss));
         check("each one stands where a tree is drawn on the map", trees.stream().allMatch(EncounterCheck::treeOnMap));
         put(hall, 7, 10); gp.update();               // Back inside, then out again through the main entrance

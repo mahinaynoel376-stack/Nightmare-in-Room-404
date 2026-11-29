@@ -14,6 +14,7 @@ import nightmare404.entity.Whisperer;
 import nightmare404.entity.Monster;
 import nightmare404.entity.SubjectZero;
 import nightmare404.entity.TreeMonster;
+import nightmare404.main.Settings;
 import nightmare404.map.Quadrangle;
 
 // Where the monsters are. Every room has 2 (a few have 3), the starting room (Room 404) has none,
@@ -56,6 +57,8 @@ import nightmare404.map.Quadrangle;
 // into a room is never an instant fight (the library screens are walked into from their sides,
 // so there it's 4 tiles from those edges). (Run EncounterCheck after changing anything here.)
 public class Encounters {
+    public static final int NORMAL_TREES = 4;   // How many of the quadrangle's trees are alive on Normal (all 6 on Hard)
+
     private static final String CONTAINMENT_KEYCARD = "Containment Keycard";
     private static final String APPOINTMENT = "An appointment with the Principal";
 
@@ -150,8 +153,12 @@ public class Encounters {
                 "The front doors are locked. Only the Principal has the key.");
 
         // ---------- Outside: the quadrangle's trees ----------
+        // (On Normal only the first NORMAL_TREES of them are alive; the rest are just trees.)
+        int trees = 0;
         for (java.awt.Point tree : Quadrangle.trees()) {
+            if (!Settings.hard && trees == NORMAL_TREES) break;
             e.add(new TreeMonster(QuadrangleEnemies.HOLLOW_OAK, world.quadrangle, ts, tree.x, tree.y));
+            trees++;
         }
         // At the end of the slime trail from the labs, in front of the south gate
         world.finalBoss = new SubjectZero(QuadrangleEnemies.SUBJECT_ZERO, world.quadrangle, ts,

@@ -19,6 +19,8 @@ import nightmare404.entity.Sapling;
 import nightmare404.entity.SubjectZero;
 import nightmare404.entity.TreeMonster;
 import nightmare404.main.GamePanel;
+import nightmare404.main.Records;
+import nightmare404.main.Settings;
 import nightmare404.story.Story;
 import nightmare404.ui.HealthBar;
 import nightmare404.world.Room;
@@ -52,6 +54,7 @@ import nightmare404.world.Room;
 public class LastStand {
     // ---- Focus ----
     public static final int FOCUS_MAX = 300;           // A full meter: 5 seconds of focus...
+    public static final int HARD_FOCUS_MAX = 240;      // On Hard it runs out sooner: 4 seconds
     public static final int FOCUS_MIN = 60;            // ...and you need at least 1 second's worth to start
     static final double FOCUS_REFILL = 0.75;           // It comes back while you're not focusing (empty to full in ~7 s)
     static final int FOCUS_PER_WORD = 40;              // Each word typed gives some back
@@ -83,7 +86,20 @@ public class LastStand {
     static final int ROOT_RADIUS = 24;
     public static final int ROOT_DAMAGE = 15;
     static final int ROOTS_AROUND = 3;                 // How many more eruptions round the player (more as it weakens)
-    public static final int SAPLINGS_PER_WAVE = 3;     // Called up through the gates, one at each
+    public static final int SAPLINGS_PER_WAVE = 3;     // Called up through the gates, one at each (on Hard)
+    public static final int NORMAL_SAPLINGS = 2;       // ...and on Normal
+
+    // ---- Exploding words ----
+    // A word that would finish its monster off (see giveWord) is sometimes an EXPLODING word, shown in
+    // orange. When it fells the monster, every other monster close by is hit, thrown back and left reeling.
+    public static final double NORMAL_EXPLODE_CHANCE = 0.35;   // How often a finishing word explodes on Normal...
+    public static final double HARD_EXPLODE_CHANCE = 0.10;     // ...and on Hard
+    public static final int BLAST_RADIUS = 90;         // Pixels round the monster it fells
+    public static final int BLAST_DAMAGE = 10;         // What every other monster that close takes...
+    public static final int BLAST_PUSH = 40;           // ...how far it's thrown back...
+    public static final int BLAST_STUN = 90;           // ...and how long it reels (1.5 s)
+    static final int BLAST_TICKS = 24;                 // How long the blast is drawn
+    private static final Color BLAST = new Color(255, 140, 30);
     static final Point[] GATES = {new Point(1, 17), new Point(48, 10), new Point(27, 34)};   // Just inside each
 
     private static final Font WORD_FONT = new Font(Font.MONOSPACED, Font.BOLD, 15);
@@ -102,9 +118,11 @@ public class LastStand {
         final Hunter target;
         final int damage;
         final String word, note;
+        final boolean explodes;             // An exploding word (it blows up when it fells its monster)
 
-        Strike(double x, double y, Hunter target, int damage, String word, String note) {
+        Strike(double x, double y, Hunter target, int damage, String word, String note, boolean explodes) {
             this.x = x; this.y = y; this.target = target; this.damage = damage; this.word = word; this.note = note;
+            this.explodes = explodes;
         }
     }
 
@@ -118,10 +136,12 @@ public class LastStand {
 
     private record FloatText(double x, double y, String text, Color color, int born) {}
 
+    private record Blast(int x, int y, long born) {}   // An exploding word going off, for the drawing
+
     private final GamePanel gp;
     private final Random random = new Random(404);
     private boolean focused;
-    private double focus = FOCUS_MAX;
+    private double focus = focusMax();
     private Hunter target;                  // The monster whose word is being typed (null: none yet)
     private int typed;                      // How many letters of its word are typed
     public int streak;
@@ -136,6 +156,9 @@ public class LastStand {
     private final List<Strike> strikes = new ArrayList<>();
     private final List<Eruption> eruptions = new ArrayList<>();
     private final List<FloatText> floats = new ArrayList<>();
+    private final Set<Hunter> exploding = new HashSet<>();   // The monsters whose word is an exploding one
+    private final List<Blast> blasts = new ArrayList<>();
+    public double explodeChance = Settings.hard ? HARD_EXPLODE_CHANCE : NORMAL_EXPLODE_CHANCE;
 
     public LastStand(GamePanel gp) {
         this.gp = gp;
@@ -214,9 +237,9 @@ public class LastStand {
         String note = redPenReady ? "RED PEN!" : streak >= 2 ? "x" + (streak + 1) : "";
         redPenReady = false;
         streak++;
-        strikes.add(new Strike(p.x + 16, p.y, target, (int) Math.round(damage), word, note));
-        focus = Math.min(FOCUS_MAX, focus + FOCUS_PER_WORD);
-        words.put(target, newWord(target));
+        strikes.add(new Strike(p.x + 16, p.y, target, (int) Math.round(damage), word, note, exploding.contains(target)));
+        focus = Math.min(focusMax(), focus + FOCUS_PER_WORD);
+        giveWord(target);
         dropTarget();
     }
 
@@ -242,7 +265,7 @@ public class LastStand {
                     return;
                 }
                 p.items.textbooks--;
-                strikes.add(new Strike(p.x + 16, p.y, nearest, TEXTBOOK_DAMAGE, "BOOK", "TEXTBOOK!"));
+                strikes.add(new Strike(p.x + 16, p.y, nearest, TEXTBOOK_DAMAGE, "BOOK", "TEXTBOOK!", false));
             }
             case 3 -> {
                 if (p.items.redPens <= 0 || redPenReady) return;
@@ -266,7 +289,7 @@ public class LastStand {
     // no saplings, every monster still standing at full health with no word yet
     public synchronized void reset() {
         focused = false;
-        focus = FOCUS_MAX;
+        focus = focusMax();
         dropTarget();
         streak = 0;
         redPenReady = false;
@@ -279,6 +302,13 @@ public class LastStand {
         saplings.clear();
         words.clear();
         health.clear();
+        exploding.clear();
+        blasts.clear();
+    }
+
+    // How much focus a full meter holds: less on Hard
+    public static int focusMax() {
+        return Settings.hard ? HARD_FOCUS_MAX : FOCUS_MAX;
     }
 
     // One frame outside. While focusing the world moves at SLOW speed: a step every few frames.
@@ -295,9 +325,10 @@ public class LastStand {
                 gp.showNotice(Story.OUT_OF_FOCUS, 150);
             }
         } else {
-            focus = Math.min(FOCUS_MAX, focus + FOCUS_REFILL);
+            focus = Math.min(focusMax(), focus + FOCUS_REFILL);
         }
         floats.removeIf(f -> now - f.born() > 50);
+        blasts.removeIf(b -> now - b.born() > BLAST_TICKS);
         clock += focused ? SLOW : 1;
         while (clock >= 1) {
             clock -= 1;
@@ -323,7 +354,10 @@ public class LastStand {
             if (freeze == 0 || !h.hunting()) h.update(p);
             if (!h.hunting()) continue;
             health.putIfAbsent(h, h.enemy.maxHp());
-            if (!words.containsKey(h)) words.put(h, newWord(h));
+            if (!words.containsKey(h)) {
+                giveWord(h);
+                Records.met(h.enemy.name());                // (Kept for good, in the journal's records)
+            }
             if (hurt == 0 && h.touches(p)) {
                 grabbed(h);
                 if (p.health <= 0) {
@@ -396,16 +430,45 @@ public class LastStand {
         say(h.centreX(), h.centreY() - 30, "-" + s.damage + (s.note.isEmpty() ? "" : "  " + s.note), GOLD);
         h.stunned = Math.max(h.stunned, 8);   // It flinches
         if (h instanceof SubjectZero z) z.hurtPose = 14;
-        if (left <= 0) fell(h);
-        else health.put(h, left);
+        if (left <= 0) {
+            if (s.explodes) blast(h);
+            fell(h);
+        } else {
+            health.put(h, left);
+        }
+    }
+
+    // An exploding word fells its monster: every other monster close by takes some damage, is thrown back
+    // from the blast, and reels for a moment
+    private void blast(Hunter centre) {
+        int cx = centre.centreX(), cy = centre.centreY();
+        blasts.add(new Blast(cx, cy, now));
+        say(cx, cy - 40, "BOOM!", BLAST);
+        List<Hunter> near = new ArrayList<>();
+        for (Hunter h : words.keySet()) {               // Every monster that's hunting
+            double d = Math.hypot(h.centreX() - cx, h.centreY() - cy);
+            if (h != centre && !h.defeated && d <= BLAST_RADIUS) near.add(h);
+        }
+        for (Hunter h : near) {
+            double dx = h.centreX() - cx, dy = h.centreY() - cy;
+            double d = Math.max(1, Math.hypot(dx, dy));
+            h.shove((int) Math.round(dx / d * BLAST_PUSH), (int) Math.round(dy / d * BLAST_PUSH));
+            h.stunned = Math.max(h.stunned, BLAST_STUN);
+            int left = health.getOrDefault(h, h.enemy.maxHp()) - BLAST_DAMAGE;
+            say(h.centreX(), h.centreY() - 30, "-" + BLAST_DAMAGE, BLAST);
+            if (left <= 0) fell(h);
+            else health.put(h, left);
+        }
     }
 
     // A monster is brought down: a tree leaves a stump and the player catches their breath (and their
     // progress is saved); the last tree wakes Subject Zero; Subject Zero ends the game
     public synchronized void fell(Hunter h) {
         h.defeated = true;
+        Records.beaten(h.enemy.name());
         words.remove(h);
         health.remove(h);
+        exploding.remove(h);
         if (target == h) dropTarget();
         if (h instanceof Sapling s) {
             saplings.remove(s);
@@ -472,7 +535,8 @@ public class LastStand {
         double left = (double) health.getOrDefault(zero, zero.enemy.maxHp()) / zero.enemy.maxHp();
         if (!(saplingWaves == 0 && left <= 2 / 3.0 || saplingWaves == 1 && left <= 1 / 3.0)) return;
         saplingWaves++;
-        for (int i = 0; i < SAPLINGS_PER_WAVE; i++) {
+        int count = Settings.hard ? SAPLINGS_PER_WAVE : NORMAL_SAPLINGS;
+        for (int i = 0; i < count; i++) {
             Point gate = GATES[(saplingWaves + i) % GATES.length];
             Sapling s = new Sapling(QuadrangleEnemies.SAPLING, quad, 32, gate.x, gate.y);
             saplings.add(s);
@@ -481,6 +545,26 @@ public class LastStand {
     }
 
     // ------------------------------------------------------------------------------------ the words
+
+    // Gives the monster a new word. If typing it would finish the monster off (the word's damage is at
+    // least the health it'll have left once the strikes already flying at it land), then by chance
+    // (explodeChance) it's an EXPLODING word.
+    private void giveWord(Hunter h) {
+        String word = newWord(h);
+        words.put(h, word);
+        int left = health.getOrDefault(h, h.enemy.maxHp());
+        for (Strike s : strikes) {
+            if (s.target == h) left -= s.damage;
+        }
+        boolean finishing = word.length() * DAMAGE_PER_LETTER >= left;
+        if (finishing && random.nextDouble() < explodeChance) exploding.add(h);
+        else exploding.remove(h);
+    }
+
+    // True if this monster's word is an exploding one (for the checks)
+    public synchronized boolean exploding(Hunter h) {
+        return exploding.contains(h);
+    }
 
     // A new word for a monster: short for the trees (longer as they weaken), long for Subject Zero, very
     // short for the saplings. No two monsters' words start with the same letter, so the first letter
@@ -585,14 +669,24 @@ public class LastStand {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         for (Eruption e : eruptions) drawEruption(g, e, ticks);
+        for (Blast b : blasts) {                       // An exploding word going off: a ring of fire, spreading
+            double k = (now - b.born()) / (double) BLAST_TICKS;
+            int r = (int) Math.round(BLAST_RADIUS * (0.3 + 0.7 * k));
+            int alpha = (int) Math.round(200 * (1 - k));
+            g.setColor(new Color(255, 120, 20, alpha / 2));
+            g.fillOval(b.x() - r, b.y() - r, r * 2, r * 2);
+            g.setColor(new Color(255, 200, 80, alpha));
+            g.setStroke(new BasicStroke(4));
+            g.drawOval(b.x() - r, b.y() - r, r * 2, r * 2);
+        }
         for (Sapling s : saplings) s.draw(g, ticks);
         g.setFont(STRIKE_FONT);
         for (Strike s : strikes) {
             FontMetrics fm = g.getFontMetrics();
             int w = fm.stringWidth(s.word);
-            g.setColor(new Color(110, 160, 255, 70));
+            g.setColor(s.explodes ? new Color(255, 140, 30, 110) : new Color(110, 160, 255, 70));
             g.fillOval((int) s.x - w / 2 - 6, (int) s.y - 14, w + 12, 20);
-            g.setColor(new Color(220, 235, 255));
+            g.setColor(s.explodes ? new Color(255, 225, 180) : new Color(220, 235, 255));
             g.drawString(s.word, (int) s.x - w / 2, (int) s.y);
         }
         if (focused) {
@@ -608,9 +702,15 @@ public class LastStand {
             int top = h.y + 32 - h.drawnHeight() - 34;   // The word, with room for its health bar under it
             int bx = cx - w / 2;
             int alpha = focused ? 225 : 150;
+            boolean explodes = exploding.contains(h);
             g.setColor(new Color(12, 10, 10, alpha));
             g.fillRoundRect(bx, top, w, 20, 6, 6);
-            g.setColor(locked ? GOLD : new Color(130, 18, 18, alpha));
+            if (explodes) {                             // An exploding word: an orange glow over it, flickering
+                int glow = (ticks / 5) % 2 == 0 ? 120 : 85;
+                g.setColor(new Color(255, 130, 20, glow));
+                g.fillRoundRect(bx, top, w, 20, 6, 6);
+            }
+            g.setColor(locked ? GOLD : explodes ? BLAST : new Color(130, 18, 18, alpha));
             g.drawRoundRect(bx, top, w, 20, 6, 6);
             int typedHere = locked ? typed : 0;
             g.setColor(TYPED);
@@ -684,9 +784,9 @@ public class LastStand {
         g.setColor(new Color(30, 30, 46));
         g.fillRect(x, y, w, 9);
         g.setColor(focus >= FOCUS_MIN || focused ? FOCUS_BLUE : new Color(90, 90, 110));
-        g.fillRect(x, y, (int) Math.round(w * focus / FOCUS_MAX), 9);
+        g.fillRect(x, y, (int) Math.round(w * focus / focusMax()), 9);
         g.setColor(new Color(160, 160, 190));
-        g.drawLine(x + w * FOCUS_MIN / FOCUS_MAX, y - 2, x + w * FOCUS_MIN / FOCUS_MAX, y + 10);
+        g.drawLine(x + w * FOCUS_MIN / focusMax(), y - 2, x + w * FOCUS_MIN / focusMax(), y + 10);
         g.setColor(focused ? new Color(190, 210, 255) : PALE);
         g.drawString(label, middle - labelW / 2, y + 26);
         StringBuilder ready = new StringBuilder();

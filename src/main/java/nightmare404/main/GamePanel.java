@@ -28,6 +28,7 @@ import nightmare404.ui.EndingScreen;
 import nightmare404.ui.Journal;
 import nightmare404.ui.Lighting;
 import nightmare404.ui.LocationSign;
+import nightmare404.ui.PauseMenu;
 import nightmare404.ui.QuestTracker;
 import nightmare404.ui.WakeUp;
 import nightmare404.world.Room;
@@ -58,13 +59,15 @@ public class GamePanel extends JPanel implements Runnable {
     //                    so a press only counts again after the key's been let go (advanceHeld).
     //   Space            outside: focus (see LastStand). Letters typed while focusing go to `typed`.
     //   J, Esc           open and close the journal (Esc also stops focusing). Backspace drops a word.
-    //   Esc              otherwise: the main menu, with the game paused until Continue.
+    //   A, D             in the journal: turn the page (this game, the creatures, the clues and endings).
+    //   Esc              otherwise: the pause menu (Resume, Save, Main Menu: see updatePause).
     //   1-4              outside: use a First Aid Kit, an Old Textbook, a Red Pen, a Hall Pass.
     private volatile boolean advanceHeld, spaceHeld, backHeld, advanceQueued, spaceQueued, journalQueued, backQueued,
             unlockQueued;
     private volatile int itemQueued;
     private final ConcurrentLinkedQueue<Character> typed = new ConcurrentLinkedQueue<>();
-    private boolean wasUp, wasDown;   // W and S a frame ago, so the journal moves once per press
+    private boolean wasUp, wasDown;   // W and S a frame ago, so the journal and pause menu move once per press
+    private boolean wasLeft, wasRight;   // A and D a frame ago, so the journal turns one page per press
 
     // Entities (public: the UI and the checks in other packages read the player)
     public Player kai;
@@ -77,6 +80,7 @@ public class GamePanel extends JPanel implements Runnable {
     public final DialogueBox dialogue = new DialogueBox();
     public Director director;
     public Journal journal;
+    public PauseMenu pauseMenu;
     public LastStand lastStand;
     public Dawn dawn;
     QuestTracker tracker;
@@ -133,6 +137,7 @@ public class GamePanel extends JPanel implements Runnable {
         bottomUI = new BottomUI(this);
         director = new Director(this);
         journal = new Journal(this);
+        pauseMenu = new PauseMenu();
         lastStand = new LastStand(this);
         dawn = new Dawn(this);
         wakeUp = new WakeUp(this);
@@ -370,15 +375,20 @@ public class GamePanel extends JPanel implements Runnable {
             updateJournal(advance || space, toJournal || back);
             return;
         }
+        if (pauseMenu.isOpen()) {        // Paused: the world waits
+            updatePause(advance || space, back);
+            return;
+        }
         if (toJournal && !(outside && lastStand.focused())) {   // (While focusing, J is just a letter)
             journal.open();
             releaseKeys();
             return;
         }
-        if (back && !(outside && lastStand.focused()) && onMenu != null) {   // (While focusing, Esc stops it)
-            paused = true;
+        if (back && !(outside && lastStand.focused())) {   // Esc: the pause menu (while focusing, Esc stops it)
+            pauseMenu.open();
+            wasUp = upPressed;
+            wasDown = downPressed;
             releaseKeys();
-            SwingUtilities.invokeLater(onMenu);
             return;
         }
         director.update();               // The opening scene, or somewhere new for the first time
@@ -471,17 +481,22 @@ public class GamePanel extends JPanel implements Runnable {
     public void startBattle(Monster m) {
         releaseKeys();                   // Keys let go during the battle would otherwise stay "held"
         director.beforeBattle(m, () -> {
+            Records.met(m.enemy.name());     // (Kept for good, in the journal's records)
             inBattle = true;
             battleStarter.accept(m);
         });
     }
 
-    // The journal is open: W and S choose a clue, E reads it again, J or Esc closes it
+    // The journal is open: W and S choose a clue, E reads it again, A and D turn the page, J or Esc closes it
     private void updateJournal(boolean advance, boolean close) {
         if (upPressed && !wasUp) journal.move(-1);
         if (downPressed && !wasDown) journal.move(1);
+        if (leftPressed && !wasLeft) journal.turn(-1);
+        if (rightPressed && !wasRight) journal.turn(1);
         wasUp = upPressed;
         wasDown = downPressed;
+        wasLeft = leftPressed;
+        wasRight = rightPressed;
         if (close) {
             journal.close();
             releaseKeys();
@@ -494,6 +509,74 @@ public class GamePanel extends JPanel implements Runnable {
             journal.close();
             director.reread(journal.chosen(), journal::open);   // Back to the journal after reading
         }
+    }
+
+    // The pause menu is open: W and S choose, E (or Space, or Enter) picks, Esc resumes
+    private void updatePause(boolean pick, boolean back) {
+        if (upPressed && !wasUp) pauseMenu.move(-1);
+        if (downPressed && !wasDown) pauseMenu.move(1);
+        wasUp = upPressed;
+        wasDown = downPressed;
+        if (back) {
+            if (pauseMenu.choosingSlot()) {
+                pauseMenu.hideSlots();   // From the slots, back to the list
+            } else {
+                pauseMenu.close();
+                releaseKeys();
+            }
+            return;
+        }
+        if (pick) pausePick();
+    }
+
+    // The pause menu's choice, picked. On the list: resume, save (show the slots, or say why not), or go to
+    // the main menu. On the slots: save into the chosen one (asking first if it already has a save).
+    public void pausePick() {
+        if (pauseMenu.choosingSlot()) {
+            int slot = pauseMenu.slot();
+            if (SaveGame.exists(slot) && !pauseMenu.askingToOverwrite()) {
+                pauseMenu.askToOverwrite();
+                return;
+            }
+            boolean saved = SaveGame.save(this, slot);
+            pauseMenu.hideSlots();
+            pauseMenu.say(saved ? "Saved to slot " + slot + "." : "The game couldn't be saved.");
+            return;
+        }
+        int choice = pauseMenu.selected();
+        if (choice == PauseMenu.RESUME) {
+            pauseMenu.close();
+            releaseKeys();
+        } else if (choice == PauseMenu.SAVE) {
+            String why = whyNoSave();
+            if (why != null) pauseMenu.say(why);
+            else pauseMenu.showSlots();
+        } else if (choice == PauseMenu.MAIN_MENU) {
+            pauseMenu.close();
+            releaseKeys();
+            if (onMenu != null) {        // The game waits there, under Continue
+                paused = true;
+                SwingUtilities.invokeLater(onMenu);
+            }
+        }
+    }
+
+    // Why the game can't be saved right now, or null if it can. Not in the last moments (Subject Zero
+    // rising, or beaten and the sun coming up): they play once, straight through to the ending.
+    public String whyNoSave() {
+        SubjectZero zero = world.finalBoss;
+        if (ended || dawn.on() || (zero != null && (zero.rising() || zero.defeated)) || watching) {
+            return "Not now. It's nearly over.";
+        }
+        return null;
+    }
+
+    // A loaded game (see SaveGame) starts in this room. The room it was in before is still the start, so
+    // the first frame sees Kai walk in: the monsters there notice (the quadrangle's trees start to stir).
+    public void startAt(Room room) {
+        currentRoom = room;
+        kai.push(0, 0);                  // (Kai's hitbox, where he stands)
+        kai.setCheckpoint();             // Going down brings him back here
     }
 
     // Outside, the player's health ran out (see LastStand): back to the main entrance with the monsters
@@ -514,6 +597,7 @@ public class GamePanel extends JPanel implements Runnable {
         endedRemembered = remembered;
         endedTicks = 0;
         ended = true;
+        Records.ending(Story.endingTitle(remembered));   // (Kept for good, in the journal's records)
     }
 
     // After the ending: this game is over, so its loop stops, and the main menu takes its place
@@ -573,6 +657,7 @@ public class GamePanel extends JPanel implements Runnable {
             m.defeated = true;
             kai.health = Math.max(1, result.heroHp());
             kai.kits = result.kitsLeft();
+            Records.beaten(m.enemy.name());
             director.afterWin(m);        // A boss leaves its loot where it stood
         } else {
             kai.respawn();
@@ -648,6 +733,7 @@ public class GamePanel extends JPanel implements Runnable {
         // The bottom UI: the ID card and the backpack (fixed on screen, drawn after the world so nothing covers it)
         if (hud) bottomUI.draw(g2d);
         journal.draw(g2d);
+        pauseMenu.draw(g2d, screenWidth, screenHeight);
         if (wakeUp.playing()) wakeUp.drawOverlay(g2d, screenWidth, screenHeight);
         if (ended) endingScreen.draw(g2d, endedRemembered, endedTicks, director.cluesFound(), director.cluesInAll());
 

@@ -334,7 +334,10 @@ public class QuestCheck {
         stand.lastHitBy = null;
         int hpHit = p.health;
         Monster hitter = null;
-        for (int i = 0; i < 2000 && stand.lastHitBy == null; i++) gp.update();
+        for (int i = 0; i < 2000 && stand.lastHitBy == null; i++) {
+            hpHit = p.health;                              // (Health just before the hit: a tree felled meanwhile gives some back)
+            gp.update();
+        }
         hitter = stand.lastHitBy;
         check("a tree reaches the player: hit (" + (hpHit - p.health) + "), knocked back, focus broken",
                 hitter instanceof TreeMonster && hpHit - p.health > 0 && !stand.focused());
@@ -374,7 +377,7 @@ public class QuestCheck {
         System.out.println("11. Subject Zero");
         check("without Subject X's tentacle (Test Subject X left alone), it's the full, harder fight: speed "
                 + SubjectZero.speed(p) + ", roots every " + stand.rootEvery() + " frames",
-                SubjectZero.speed(p) == SubjectZero.HUNT_SPEED && stand.rootEvery() == LastStand.ROOT_EVERY);
+                SubjectZero.speed(p) == SubjectZero.HUNT_SPEED * SubjectZero.NORMAL_SLOWER && stand.rootEvery() == LastStand.ROOT_EVERY);
         p.keys.add(SubjectZero.CALMING_ITEM);
         check("  with it, it's calmer: speed " + SubjectZero.speed(p) + ", roots every " + stand.rootEvery() + " frames",
                 SubjectZero.speed(p) < SubjectZero.HUNT_SPEED && stand.rootEvery() > LastStand.ROOT_EVERY);
@@ -402,15 +405,16 @@ public class QuestCheck {
         put(quad, p.x / 32 + 4, p.y / 32);                 // Out of the way
         for (int i = 0; i < LastStand.ROOT_WARN + 5; i++) gp.update();
         check("get out of the way and they miss", p.health == dodgeHp && stand.eruptions() == 0);
-        put(quad, zero.x / 32 + 1, zero.y / 32 + 5);       // Close enough to see it, to strike it (south of it: the
-                                                           // Book Barricade is just north of where it has got to)
+        zero.x = 28 * 32;                                  // On open grass (slower on Normal, it may still be
+        zero.y = 19 * 32;                                  // by the flagpole, which stops strikes)...
+        put(quad, 28, 24);                                 // ...and the player in sight of it, with a clear line
         int hits = 0;
         for (int i = 0; i < 12 && stand.saplings().isEmpty() && !zero.defeated; i++) {
             if (!stand.frozen()) stand.useItem(4);         // Hold it still while the test types
             if (strike(zero)) hits++;
         }
-        check("hurt to two thirds (" + hits + " strikes), it calls up " + LastStand.SAPLINGS_PER_WAVE + " saplings through the gates",
-                stand.saplings().size() == LastStand.SAPLINGS_PER_WAVE && gp.notice().contains("saplings") && gp.dialogue.said("calling them in through the gates"));
+        check("hurt to two thirds (" + hits + " strikes), it calls up " + LastStand.NORMAL_SAPLINGS + " saplings through the gates (on Normal)",
+                stand.saplings().size() == LastStand.NORMAL_SAPLINGS && gp.notice().contains("saplings") && gp.dialogue.said("calling them in through the gates"));
         ticks(2);                                          // (They get their words as they come in)
         Hunter sapling = stand.saplings().get(0);
         for (Hunter s : stand.saplings()) if (dist(s) < dist(sapling)) sapling = s;   // The one in sight
@@ -419,7 +423,7 @@ public class QuestCheck {
         put(quad, sapling.x / 32, sapling.y / 32 - 5);     // Where it can be seen
         boolean felled = strike(sapling);
         check("a sapling's word is short (\"" + sw + "\") and one strike fells it", sw != null && sw.length() <= 4
-                && felled && sapling.defeated && stand.saplings().size() == LastStand.SAPLINGS_PER_WAVE - 1);
+                && felled && sapling.defeated && stand.saplings().size() == LastStand.NORMAL_SAPLINGS - 1);
         stand.fell(zero);
         check("Subject Zero falls: the south gate opens and the sun comes up, but it isn't over yet",
                 gp.dawn.on() && !gp.ended && !p.dizzy && gp.dialogue.said("I can go home")
@@ -470,7 +474,7 @@ public class QuestCheck {
         gp4.leftPressed = true;
         int fx = f.x;
         f.update();
-        check("running: 5 px a frame, and it uses stamina", fx - f.x == Player.SPRINT_SPEED && f.stamina < Player.STAMINA_MAX);
+        check("running: " + Player.SPRINT_SPEED + " px a frame, and it uses stamina", fx - f.x == Player.SPRINT_SPEED && f.stamina < Player.STAMINA_MAX);
         for (int i = 1; i < Player.STAMINA_MAX / Player.RUN_COST; i++) f.update();
         check("3 seconds of running and he's out of breath", f.stamina == 0 && f.outOfBreath);
         gp4.leftPressed = false;

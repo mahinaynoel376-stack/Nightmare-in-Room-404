@@ -8,7 +8,13 @@ Each floor's boss holds the key to the way down. Clues hidden in the side rooms 
 
 The game opens on the main menu: **Start Game**, **Continue** (back to the game you left), **Journal**, **Options** (the battles' turn timer, and flickering lights) and **Quit**. Choose with `W` / `S` or the mouse, and `Enter`.
 
-**Controls:** `W` `A` `S` `D` to walk, `Shift` to run. Walk into a door or onto the stairs to use them. `E`, `Space` or `Enter` to read on; `J` for the journal (`Esc` closes it). `Esc` goes back to the main menu; the game waits there until you pick *Continue*.
+**Difficulty:** Start Game asks for **Normal** (the quadrangle is slower, with fewer monsters and more exploding words) or **Hard** (tougher monsters and shorter timers everywhere, and the full fight outside).
+
+**Controls:** `W` `A` `S` `D` to walk, `Shift` to run. Walk into a door or onto the stairs to use them. `E`, `Space` or `Enter` to read on; `J` for the journal (`Esc` closes it). `Esc` pauses: *Resume*, *Save* or *Main Menu*. In the journal, `A` / `D` turn the page.
+
+**Saving:** *Save* on the pause menu shows three save slots; pick one to save into (a slot that already has a save asks before it's saved over). *Load Game* on the main menu loads any of them (and `X` deletes one), and *Continue* loads the newest, even after the game was closed. They're `save1.properties` to `save3.properties` in a `.nightmare404` folder in your home folder (`C:\Users\<you>` on Windows).
+
+**The journal:** besides this game's clues, it has a photo card of every monster, a page for each place (4F, 3F, 2F, 1F, Outside): its picture once you've met it, a silhouette and "???" until then. The last page keeps every clue you've ever found and every ending you've reached. Those pages are kept in `.nightmare404\records.properties` and never reset. All of this works the same from Eclipse, the JAR and the EXE.
 Outside: `Space` to focus (time slows), then type a monster's word to strike it; `Space` again to move. `1`-`4` use a First Aid Kit, Old Textbook, Red Pen or Hall Pass; `Backspace` drops a word.
 
 ## Running the game
@@ -35,7 +41,7 @@ Keep the `.exe` inside its folder: it needs the `app` and `runtime` folders next
 
 ## Checking nothing broke
 
-Double-click `run-checks.bat`. It plays through every floor without opening a window and prints `ok` or `FAIL` for each test: 11 checks, 542 tests in all. Run it after changing the code or a map.
+Double-click `run-checks.bat`. It plays through every floor without opening a window and prints `ok` or `FAIL` for each test: 13 checks, 666 tests in all. Run it after changing the code or a map.
 
 ## What's where
 
