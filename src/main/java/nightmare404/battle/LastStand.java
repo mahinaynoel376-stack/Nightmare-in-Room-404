@@ -478,8 +478,9 @@ public class LastStand {
         Player p = gp.kai;
         if (h instanceof TreeMonster) {
             p.health = Math.min(p.maxHealth, p.health + TREE_HEAL);
-            p.saveProgress();
-            gp.director.treeFelled(TREE_HEAL, gp.world.treesLeft());
+            String drop = gp.director.randomDrop(h);   // It may drop an item, like any ordinary monster
+            p.saveProgress();                          // (Kept, like the health)
+            gp.director.treeFelled(TREE_HEAL, gp.world.treesLeft(), drop);
         } else if (h instanceof SubjectZero) {
             focused = false;
             saplings.clear();

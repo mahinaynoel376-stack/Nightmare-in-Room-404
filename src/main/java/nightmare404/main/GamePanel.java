@@ -630,7 +630,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Shows the battle in this window instead of the school, and puts the school back when it's over.
     // (The quadrangle's monsters are fought out on the map instead: see LastStand. The typing race is
-    // kept for any tree that does start a battle.) A floor's boss may start weakened (see Director).
+    // kept for any tree that does start a battle.) Every monster starts at full health.
     private void openBattle(Monster m) {
         JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
         Consumer<BattleResult> back = result -> {
@@ -641,7 +641,7 @@ public class GamePanel extends JPanel implements Runnable {
             endBattle(m, result);
         };
         if (typingFight(m)) TypingBattle.fight(frame, m.enemy, kai.health, kai.kits, kai.items, back);
-        else BattleScreen.fight(frame, m.enemy, director.foeStartHp(m), kai.health, kai.kits, kai.items, back);
+        else BattleScreen.fight(frame, m.enemy, m.enemy.maxHp(), kai.health, kai.kits, kai.items, back);
     }
 
     // True if this monster's fight is a typing race (TypingBattle) instead of the word battle

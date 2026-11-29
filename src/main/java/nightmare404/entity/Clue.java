@@ -10,8 +10,8 @@ import nightmare404.story.Line;
 import nightmare404.world.Room;
 
 // A clue lying on the floor of a side room: a torn logbook page, a checkout card, a lab report...
-// Walking over it picks it up (see GamePanel.update): the player reads it, gets its supplies, and the
-// floor's boss starts its fight weaker (see nightmare404.story.Quest). Where they are: story.Quests.
+// Walking over it picks it up (see GamePanel.update): the player reads it and gets its supplies
+// (see nightmare404.story.Quest). Where they are: story.Quests.
 //
 // Whether it's been found is the player's business (Player.clues holds the ids), not the clue's: so
 // giving up after a lost battle, which puts back the player's clues, makes it lie here again.

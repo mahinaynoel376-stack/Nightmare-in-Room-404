@@ -17,19 +17,25 @@ import nightmare404.world.Room;
 //           Director decides what happens. The Brute only wakes once Kai has found both of the
 //           janitor's pages and reads them out to it (needsClues); Test Subject X wakes as soon as
 //           anyone comes near its pod.
-//   WAKING  A short animation (WAKE_TICKS long), in three pictures made for it: it shakes and cracks,
-//           splits open (the boulder breaks in two, the pod's glass shatters), and it comes out.
+//   WAKING  A short animation, in pictures made for it: it shakes and cracks, then
+//           - the Brute: the boulder falls apart into rubble, and the rubble slowly pulls itself back
+//             together into the Brute (the four "_rise_" pictures, played slowly), and it stands up.
+//           - Test Subject X: the pod's glass shatters ("_split" picture), and it comes out.
 //   AWAKE   The boss as it always looks: walking into it starts its battle, like any boss.
 //
 // Giving up after losing to it puts it back to sleep (Player.respawn calls reset()).
 // Its pictures are made by tools/art/make_golem_boulder.py and tools/art/make_specimen_pod.py.
 public class SleepingBoss extends Monster {
-    public static final int WAKE_TICKS = 90;    // 1.5 seconds
     private static final int CRACKING = 35;     // Ticks 1-34: it shakes, cracking
-    private static final int SPLITTING = 60;    // Ticks 35-59: split open; 60-90: it comes out
+    private static final int SPLITTING = 60;    // The pod: ticks 35-59 split open; 60-90 it comes out
+    private static final int RISE_FRAME = 30;   // The Brute: each rise picture stays on for half a second
+    private static final int COMING_OUT = 30;   // The last bit: the boss itself, with a little hop
 
     public final boolean needsClues;            // True: it only wakes once the floor's clues are all found
     private final BufferedImage asleepPicture, crackedPicture, splitPicture;
+    private final BufferedImage[] risePictures; // The Brute only: rubble -> crouching (null for the pod)
+    private final int splitEnds;                // The tick it stops splitting open / rising and comes out
+    private final int wakeTicks;                // How long waking up takes, in ticks
     private final Color bits, darkBits;         // What flies out as it splits: stone, or glass
     private boolean asleep = true;
     private int waking;                         // Ticks into waking up (0 = not waking)
@@ -43,6 +49,17 @@ public class SleepingBoss extends Monster {
         asleepPicture = picture(enemy, look);
         crackedPicture = picture(enemy, look + "_cracked");
         splitPicture = picture(enemy, look + "_split");
+        if (look.equals("_boulder")) {
+            risePictures = new BufferedImage[4];
+            for (int i = 0; i < 4; i++) {
+                risePictures[i] = sameSize(enemy, "_rise_" + (i + 1));
+            }
+            splitEnds = CRACKING + 4 * RISE_FRAME;
+        } else {
+            risePictures = null;
+            splitEnds = SPLITTING;
+        }
+        wakeTicks = splitEnds + COMING_OUT;
         if (look.equals("_pod")) {
             bits = new Color(150, 236, 204);    // Glass
             darkBits = new Color(58, 190, 148);  // ...and the green liquid
@@ -54,6 +71,21 @@ public class SleepingBoss extends Monster {
 
     private static BufferedImage picture(EnemyDef enemy, String pose) {
         return scaled(BattleScreen.Sprites.get(enemy.sprite() + pose, true), BOSS_HEIGHT);
+    }
+
+    // A picture drawn on a bigger canvas than the boss's own picture (like the Brute's rise pictures):
+    // blown up by the same amount as the boss's picture, so the boss stays the same size
+    private BufferedImage sameSize(EnemyDef enemy, String pose) {
+        BufferedImage src = BattleScreen.Sprites.get(enemy.sprite() + pose, true);
+        BufferedImage own = BattleScreen.Sprites.get(enemy.sprite(), true);
+        if (src == null || own == null) return scaled(src, BOSS_HEIGHT);
+        double zoom = BOSS_HEIGHT / (double) own.getHeight();
+        int w = (int) Math.round(src.getWidth() * zoom), h = (int) Math.round(src.getHeight() * zoom);
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = out.createGraphics();
+        g.drawImage(src, 0, 0, w, h, null);   // Default drawing keeps the pixels sharp
+        g.dispose();
+        return out;
     }
 
     public boolean asleep() {
@@ -88,7 +120,7 @@ public class SleepingBoss extends Monster {
     public void update(Player player) {
         if (waking > 0) {
             waking++;
-            if (waking > WAKE_TICKS) waking = 0;     // Awake: from now on it's the boss as it always is
+            if (waking > wakeTicks) waking = 0;     // Awake: from now on it's the boss as it always is
         }
     }
 
@@ -128,11 +160,15 @@ public class SleepingBoss extends Monster {
             picture = crackedPicture;                 // Shaking, harder and harder
             int shake = 1 + waking / 12;
             dx = (waking / 2) % 2 == 0 ? shake : -shake;
-        } else if (waking < SPLITTING) {
-            picture = splitPicture;
+        } else if (waking < splitEnds) {
+            if (risePictures == null) {
+                picture = splitPicture;               // The pod, shattered
+            } else {
+                picture = risePictures[(waking - CRACKING) / RISE_FRAME];   // Rubble, slowly pulling together
+            }
         } else {
             picture = image;                          // Out, with a little hop
-            double t = (waking - SPLITTING) / (double) (WAKE_TICKS - SPLITTING);
+            double t = (waking - splitEnds) / (double) COMING_OUT;
             dy = -(int) Math.round(Math.sin(Math.PI * t) * 6);
         }
         g.drawImage(picture, cx - picture.getWidth() / 2 + dx, feet - picture.getHeight() + dy, null);

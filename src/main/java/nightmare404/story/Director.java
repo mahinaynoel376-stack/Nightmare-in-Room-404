@@ -8,6 +8,8 @@ import java.util.Set;
 import nightmare404.entity.Clue;
 import nightmare404.main.Records;
 import nightmare404.entity.FirstBlob;
+import nightmare404.entity.Loot;
+import nightmare404.main.Settings;
 import nightmare404.entity.SleepingBoss;
 import nightmare404.entity.Monster;
 import nightmare404.entity.Player;
@@ -160,25 +162,38 @@ public class Director {
         play(seen.add("haze") ? Story.HAZE : List.of(), () -> gp.showNotice(notice, 240));
     }
 
-    // How much health the monster starts its battle with: a floor's boss loses some for every clue
-    // found on its floor (see Quest)
-    public int foeStartHp(Monster m) {
-        Floor f = m.room.floor;
-        if (m == f.boss && f.quest != null) return f.quest.bossStartHp(gp.kai.clues);
-        return m.enemy.maxHp();
-    }
-
     // After a battle the player won (the monster is already marked defeated)
     public void afterWin(Monster m) {
         if (m == gp.world.firstFight) {
-            play(Story.AFTER_FIRST_FIGHT, null);
+            String drop = randomDrop(m);
+            play(Story.AFTER_FIRST_FIGHT, () -> {
+                if (!drop.isEmpty()) gp.showNotice(drop, 180);
+            });
         } else if (m.boss) {
             String notice = m.loot == null ? "The way down is clear."      // (The Brute drops nothing)
                     : "The " + m.enemy.name() + " falls. Something glints where it stood...";
             play(Story.bossDown(m.room.floor.number), () -> gp.showNotice(notice));
         } else if (m.loot != null) {             // A monster carrying something (the Lab Assistant's keycard)
             gp.showNotice("The " + m.enemy.name() + " falls. Something glints where it stood...");
+        } else {
+            String drop = randomDrop(m);         // An ordinary monster: it may drop an item
+            if (!drop.isEmpty()) gp.showNotice(drop, 180);
         }
+    }
+
+    // An ordinary monster was beaten: most of the time (75% on Normal, 50% on Hard, see Settings) it
+    // drops one random item, which goes straight into the player's supplies. Returns what to tell the
+    // player ("The Bookworm dropped: +1 Red Pen"), or "" if it dropped nothing.
+    public String randomDrop(Monster m) {
+        if (Math.random() >= Settings.dropChance()) return "";
+        Loot item;
+        int pick = (int) (Math.random() * 4);
+        if (pick == 0) item = new Loot("", "", 1, 0, 0, 0);        // First Aid Kit
+        else if (pick == 1) item = new Loot("", "", 0, 1, 0, 0);   // Old Textbook
+        else if (pick == 2) item = new Loot("", "", 0, 0, 1, 0);   // Red Pen
+        else item = new Loot("", "", 0, 0, 0, 1);                  // Hall Pass
+        gp.kai.addSupplies(item);
+        return "The " + m.enemy.name() + " dropped: " + item.supplies();
     }
 
     // The player tried a locked door. The Containment Lab needs its keycard (see Encounters): the first
@@ -215,16 +230,20 @@ public class Director {
     }
 
     // Outside, a Hollow Oak was felled (see LastStand). When the last one goes, Subject Zero wakes.
-    public void treeFelled(int heal, int left) {
+    // drop: what the tree dropped ("" if nothing, see randomDrop)
+    public void treeFelled(int heal, int left, String drop) {
         if (left > 0) {
             int trees = gp.world.trees().size();
             List<Line> words = left == trees - 1 && seen.add("firstTree") ? Story.FIRST_TREE
                     : left == trees / 2 && seen.add("halfTrees") ? Story.HALF_THE_TREES : List.of();
-            play(words, () -> gp.showNotice(Story.treeFelled(heal, left), 240));
+            String notice = Story.treeFelled(heal, left);
+            if (!drop.isEmpty()) notice += "\n" + drop;
+            String shown = notice;
+            play(words, () -> gp.showNotice(shown, 240));
             return;
         }
         SubjectZero zero = gp.world.finalBoss;
-        gp.showNotice("", 0);
+        gp.showNotice(drop, drop.isEmpty() ? 0 : 180);
         gp.watch(zero.centreX(), zero.centreY() - 30);   // The camera goes over to it...
         zero.rise();                                      // ...and it rises (then zeroRose)
     }
@@ -265,20 +284,15 @@ public class Director {
         play(Story.departure(remembered), () -> gp.end(remembered));
     }
 
-    // The player walked over a clue: read it, take what's with it, and see how the boss is weakened
+    // The player walked over a clue: read it, and take what's with it
     public void clueFound(Clue clue) {
         Player p = gp.kai;
         p.clues.add(clue.id);
         Records.clue(clue.id, clue.title, cluesInAll());   // (Kept for good, in the journal's records)
         p.addSupplies(clue.supplies);
         List<Line> lines = new ArrayList<>(seen.add("clue:" + clue.id) ? clue.pages : Story.clueAgain(clue.title));
-        Floor f = clue.room.floor;
-        Quest q = f.quest;
+        Quest q = clue.room.floor.quest;
         String note = q.things + " found: " + q.found(p.clues) + " of " + q.clues.size() + ".";
-        if (f.boss != null && !f.boss.defeated) {
-            note += " The " + f.boss.enemy.name() + " will start its fight "
-                    + Math.round(q.weakening(p.clues) * 100) + "% weaker.";
-        }
         String supplies = clue.supplies.supplies();
         String notice = supplies.isEmpty() ? note : note + "\nFound with it: " + supplies;
         play(lines, () -> gp.showNotice(notice, 300));

@@ -28,7 +28,7 @@ import nightmare404.world.World;
 
 // The story, the quests and the fight outside:
 //   the dialogue box (it pauses the world, types out, and goes on when a key is pressed), the clues
-//   (where they lie, picking them up, how they weaken each floor's boss, giving up putting them back),
+//   (where they lie, picking them up, giving up putting them back),
 //   the bosses reacting to what the player knows, the journal; then the quadrangle, fought on the map:
 //   focusing (the world slows, the player stands still, focus runs out), typing a monster's word to
 //   strike it, strikes stopped by walls but not from right behind cover, the items, felling the trees,
@@ -140,15 +140,13 @@ public class QuestCheck {
             }
         }
 
-        System.out.println("4. Picking clues up weakens the floor's boss (and on Floor 4, the pages wake it)");
+        System.out.println("4. Picking clues up (on Floor 4, the pages wake the Brute; bosses always start at full health)");
         Monster brute = f4.boss;
         Room stairs4 = f4.find("West Stairs");
         putPx(stairs4, stairs4.map.stairs.downFoot.x, stairs4.map.stairs.downFoot.y); ticks(40);
         hold("U", 150);
         check("without the janitor's pages, the boulder on the stairs won't budge: no battle", started == null
                 && ((SleepingBoss) brute).asleep() && gp.dialogue.said("It won't budge") && gp.notice().contains("0 of 2"));
-        int bruteHp = brute.enemy.maxHp();
-        check("with no clues the Brute starts at full health (" + bruteHp + ")", gp.director.foeStartHp(brute) == bruteHp);
         Room r402 = f4.find("Room 402"), r403 = f4.find("Room 403");
         for (Monster m : r402.monsters) m.defeated = true;    // Nobody in the way
         Clue page1 = r402.clues.get(0), page2 = r403.clues.get(0);
@@ -158,10 +156,8 @@ public class QuestCheck {
         check("walking over the page picks it up, and the player reads it", p.clues.contains(page1.id)
                 && gp.dialogue.said("Kids keep staying late in 404"));
         check("...and Kai reacts to it", gp.dialogue.said("That's MY classroom"));
-        check("...finds a first aid kit with it (" + p.kits + "), and is told the Brute is weaker",
-                p.kits == kits + 1 && gp.notice().contains("20% weaker"));
-        check("one clue: the Brute starts at 80% (" + gp.director.foeStartHp(brute) + ")",
-                gp.director.foeStartHp(brute) == Math.round(bruteHp * 0.8));
+        check("...finds a first aid kit with it (" + p.kits + "), and is told how many pages are found",
+                p.kits == kits + 1 && gp.notice().contains("1 of 2") && !gp.notice().contains("weaker"));
         Monster mimic = r402.monsters.get(0);
         mimic.defeated = false;
         gp.endBattle(mimic, new nightmare404.battle.BattleScreen.BattleResult(false, 0, 0));
@@ -171,16 +167,14 @@ public class QuestCheck {
                 && gp.dialogue.said("You pick up the torn logbook page again."));
         for (Monster m : r403.monsters) m.defeated = true;
         putPx(r403, page2.x, page2.y); ticks(1);
-        check("both pages: the Brute starts at 60% (" + gp.director.foeStartHp(brute) + ")",
-                gp.director.foeStartHp(brute) == Math.round(bruteHp * 0.6) && f4.quest.complete(p.clues));
-        check("the other bosses aren't weakened by Floor 4's pages", gp.director.foeStartHp(f3.boss) == f3.boss.enemy.maxHp());
+        check("both pages found", f4.quest.complete(p.clues));
 
         System.out.println("5. The bosses react to what the player knows");
         Room west = f4.find("West Stairs");
         putPx(west, west.map.stairs.downFoot.x, west.map.stairs.downFoot.y); ticks(40);
         check("walking into the West Stairs: the way down is blocked, and the boulder seems to breathe",
                 gp.dialogue.said("blocked. Of course they are") && gp.dialogue.said("seems to breathe"));
-        hold("U", 150);
+        hold("U", 250);   // Long enough for the Brute's slow wake-up
         check("with both pages, Kai reads them to the boulder; it wakes, he recognises the janitor, and the battle starts",
                 started == brute && gp.dialogue.said("Let me read you your own words") && gp.dialogue.said("You're the janitor"));
         gp.inBattle = false;
@@ -287,8 +281,9 @@ public class QuestCheck {
         for (Hunter h : stand.foesInView()) unique &= firsts.add(stand.wordOf(h).charAt(0));
         check("no two words on screen start with the same letter, so the first letter picks the monster", unique);
         p.health = 100;
+        int passes = p.items.hallPasses;                   // (Beaten monsters may have dropped more)
         stand.useItem(4);                                  // A Hall Pass: everything stands still a moment
-        check("a Hall Pass (4) holds every monster still for a moment", stand.frozen() && p.items.hallPasses == 0);
+        check("a Hall Pass (4) holds every monster still for a moment", stand.frozen() && p.items.hallPasses == passes - 1);
         while (stand.focus() < LastStand.FOCUS_MAX) gp.update();
         stand.toggleFocus();
         stand.streak = 0;

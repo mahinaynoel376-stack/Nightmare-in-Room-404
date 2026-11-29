@@ -188,7 +188,7 @@ public class EncounterCheck {
         }
         check("while it's there, Floor 4's way down is shut", f4.locked(p.keys) && f4.lockedNote != null);
         for (Clue c : f4.quest.clues) p.clues.add(c.id);      // Both of the janitor's pages
-        putPx(f4west, foot.x, foot.y); ticks(40); hold("U", 150);
+        putPx(f4west, foot.x, foot.y); ticks(40); hold("U", 250);   // Long enough for its slow wake-up
         check("with both pages, Kai reads the logbook to it, it wakes up, and its battle starts", started == f4.boss
                 && !golem.asleep() && !golem.waking() && gp.dialogue.said("Let me read you your own words"));
         gp.endBattle(f4.boss, new BattleResult(false, 0, p.kits));
@@ -196,7 +196,7 @@ public class EncounterCheck {
                 && !f4.quest.complete(p.clues) && gp.currentRoom.name.equals("Room 404"));
         for (Clue c : f4.quest.clues) p.clues.add(c.id);
         started = null;
-        putPx(f4west, foot.x, foot.y); ticks(40); hold("U", 150);
+        putPx(f4west, foot.x, foot.y); ticks(40); hold("U", 250);   // Long enough for its slow wake-up
         check("  read to again, it wakes again", started == f4.boss);
         gp.endBattle(f4.boss, new BattleResult(true, 80, 3));
         check("won: it drops nothing, and Kai sees the way down is clear", f4.boss.defeated && f4.boss.loot == null
@@ -225,12 +225,13 @@ public class EncounterCheck {
         check("with all three cards, Kai reads her the names, she turns solid, and her battle starts", started == f3.boss
                 && !whisperer.intangible() && !whisperer.solidifying() && gp.dialogue.said("I'll read every name with you"));
         check("  while she's there, a haze covers the east stairs", haze.active());
+        int booksNow = p.items.textbooks, passesNow = p.items.hallPasses;   // (The Undead may have dropped something)
         gp.endBattle(f3.boss, new BattleResult(true, 40, 1));
         check("won: the haze over the east stairs clears", !haze.active() && gp.dialogue.said("haze over the stairs thins"));
         started = null; ticks(70);
         check("she drops the three checkout cards, every name filled in, +1 kit, +1 Textbook, +1 Hall Pass",
                 p.keys.contains("The three checkout cards") && gp.dialogue.said("every name, written out in full")
-                && p.kits == 2 && p.items.textbooks == textbooks + 1 && p.items.hallPasses == passes + 1);
+                && p.kits == 2 && p.items.textbooks == booksNow + 1 && p.items.hallPasses == passesNow + 1);
         Monster worm = libWest.monsters.get(0);
         put(libWest, 10, 12);
         gp.endBattle(worm, new BattleResult(false, 0, 0));

@@ -30,6 +30,14 @@ public final class Settings {
     public static final double HARD_HEALTH = 1.3;      // Hard: monsters have 30% more health...
     public static final double HARD_DAMAGE = 1.25;     // ...and hit 25% harder
     public static final double HARD_TIMER = 0.8;       // Hard: turn timers are 20% shorter
+    public static final double DROP_CHANCE = 0.75;     // An ordinary monster beaten drops a random item 75% of the time...
+    public static final double HARD_DROP_CHANCE = 0.50; // ...and 50% of the time on Hard
+
+    // How likely a beaten ordinary monster is to drop an item, on this difficulty
+    public static double dropChance() {
+        if (hard) return HARD_DROP_CHANCE;
+        return DROP_CHANCE;
+    }
 
     // The monster as it is on this difficulty: unchanged on Normal; on Hard, more health and harder hits
     public static EnemyDef tougher(EnemyDef enemy) {

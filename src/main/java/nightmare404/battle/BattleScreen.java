@@ -123,8 +123,8 @@ public class BattleScreen {
        // One fight, in the game's window: shows the battle in place of whatever the window shows now,
     // and calls whenDone with the result when the player wins, or loses and gives up.
     // (The battle keeps its own copy of hp and kits; items are used up in place.)
-    // The same, with the monster starting the fight already hurt: foeHp out of its maxHp. A floor's boss
-    // starts weaker for every clue found on that floor (see nightmare404.story.Quest). Try Again keeps it.
+    // The same, with the monster starting the fight with foeHp out of its maxHp (the game always
+    // passes its maxHp: every monster starts at full health). Try Again keeps it.
     public static void fight(JFrame frame, EnemyDef enemy, int foeHp, int hp, int kits, Items items, Consumer<BattleResult> whenDone) {
         BattlePanel battle = new BattlePanel(enemy, foeHp, hp, kits, items, whenDone);
         frame.setContentPane(battle);

@@ -2,7 +2,7 @@
 
 A top-down 2D horror game made with Java Swing. You start in Room 404, on the top floor of a school that's gone very wrong. From there you work your way down through the library and the labs, past the ground floor's offices, and out to the quadrangle, where the trees tear themselves out of the ground and something sleeps by the south gate.
 
-Each floor's boss holds the key to the way down. Clues hidden in the side rooms tell you who the bosses used to be, and every one you find before a fight makes that boss weaker. Find all 8 for the good ending. Outside, there's no battle screen: you fight on the map, typing the words over the monsters' heads.
+Each floor's boss holds the key to the way down. Clues hidden in the side rooms tell you who the bosses used to be, and come with supplies. Ordinary monsters often drop a random item when beaten (75% of the time on Normal, 50% on Hard). Find all 8 for the good ending. Outside, there's no battle screen: you fight on the map, typing the words over the monsters' heads.
 
 ![The quadrangle](docs/images/quadrangle/quad_ingame_bus.png)
 
