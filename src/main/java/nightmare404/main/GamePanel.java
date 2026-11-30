@@ -30,6 +30,7 @@ import nightmare404.ui.Lighting;
 import nightmare404.ui.LocationSign;
 import nightmare404.ui.PauseMenu;
 import nightmare404.ui.QuestTracker;
+import nightmare404.ui.SideExits;
 import nightmare404.ui.WakeUp;
 import nightmare404.world.Room;
 import nightmare404.world.World;
@@ -518,7 +519,9 @@ public class GamePanel extends JPanel implements Runnable {
         wasUp = upPressed;
         wasDown = downPressed;
         if (back) {
-            if (pauseMenu.choosingSlot()) {
+            if (pauseMenu.askingToOverwrite()) {
+                pauseMenu.cancelOverwrite();   // "No": keep the old save, stay on the slots
+            } else if (pauseMenu.choosingSlot()) {
                 pauseMenu.hideSlots();   // From the slots, back to the list
             } else {
                 pauseMenu.close();
@@ -538,9 +541,12 @@ public class GamePanel extends JPanel implements Runnable {
                 pauseMenu.askToOverwrite();
                 return;
             }
+            boolean overwriting = pauseMenu.askingToOverwrite();
             boolean saved = SaveGame.save(this, slot);
             pauseMenu.hideSlots();
-            pauseMenu.say(saved ? "Saved to slot " + slot + "." : "The game couldn't be saved.");
+            if (!saved) pauseMenu.say("The game couldn't be saved.");
+            else if (overwriting) pauseMenu.say("Saved over slot " + slot + ".");
+            else pauseMenu.say("Saved to slot " + slot + ".");
             return;
         }
         int choice = pauseMenu.selected();
@@ -723,6 +729,8 @@ public class GamePanel extends JPanel implements Runnable {
         if (hud) {
             // Where the player is: a brass plaque, top left (drawn after the camera shift is undone)
             locationSign.draw(g2d);
+            // In the library: arrows at the sides that lead on to its other parts (see SideExits)
+            SideExits.draw(g2d, currentRoom, ticks, screenWidth, screenHeight - tileSize);
             if (currentRoom.outdoors && !ended && !dawn.on()) lastStand.drawHud(g2d);
             tracker.draw(g2d);
             if (noticeTicks > 0 && !dialogue.isOpen()) drawNotice(g2d);

@@ -12,7 +12,8 @@ import nightmare404.main.SaveGame;
 // The pause menu (Esc, out of battle): the game stops, and a small list sits over it.
 //   Resume     back to the game (Esc does the same)
 //   Save       shows the save slots' boxes (see SaveSlots): pick one to save into. A slot that already
-//              has a save asks first: pick it again to save over it. Esc goes back to the list.
+//              has a save asks first, in a box over the slots ("Overwrite Slot 2?"): E saves over it,
+//              Esc keeps the old save. Esc on the slots goes back to the list.
 //   Main Menu  back to the main menu, with this game waiting there under Continue
 // W / S choose, E, Space or Enter picks. What happens is up to GamePanel (see updatePause and
 // pausePick); this keeps track of the choices and draws them.
@@ -93,10 +94,16 @@ public class PauseMenu {
         return askingToOverwrite;
     }
 
-    // The chosen slot has a save in it: ask before saving over it
+    // The chosen slot has a save in it: ask before saving over it (a box over the slots, see draw)
     public void askToOverwrite() {
         askingToOverwrite = true;
-        message = "Slot " + slot + " has a save in it. Pick it again to save over it.";
+        message = "Slot " + slot + " has a save in it. Press E again to save over it.";
+    }
+
+    // "No" to saving over it: the old save stays, and the slots are still showing
+    public void cancelOverwrite() {
+        askingToOverwrite = false;
+        message = "Slot " + slot + " was kept as it was.";
     }
 
     public void say(String text) {
@@ -143,6 +150,12 @@ public class PauseMenu {
             }
         }
 
+        if (choosingSlot && askingToOverwrite) {
+            drawOverwriteBox(g, x, y, w, h);
+            g.dispose();
+            return;
+        }
+
         g.setFont(SMALL);
         if (!message.isEmpty()) {
             g.setColor(GOLD);
@@ -152,6 +165,36 @@ public class PauseMenu {
         centred(g, choosingSlot ? "W / S  choose a slot     E  save     Esc  back"
                 : "W / S  choose     E  pick     Esc  resume", x, w, y + h - 12);
         g.dispose();
+    }
+
+    // "Overwrite Slot 2?": a box over the slots, saying what's in the slot now and that it'll be replaced
+    private void drawOverwriteBox(Graphics2D g, int x, int y, int w, int h) {
+        g.setColor(new Color(0, 0, 0, 150));                // The slots, darkened behind it
+        g.fillRect(x + 2, y + 2, w - 3, h - 3);
+        int bw = w - 80, bh = 150;
+        int bx = x + 40, by = y + (h - bh) / 2;
+        g.setColor(BOX);
+        g.fillRect(bx, by, bw, bh);
+        g.setColor(BLOOD);
+        g.setStroke(new BasicStroke(3));
+        g.drawRect(bx, by, bw, bh);
+
+        g.setFont(new Font(Font.SERIF, Font.BOLD, 24));
+        g.setColor(Color.WHITE);
+        centred(g, "Overwrite Slot " + slot + "?", bx, bw, by + 38);
+
+        String[] summary = SaveGame.summary(slot);
+        g.setFont(SMALL);
+        g.setColor(PALE);
+        if (summary != null) {
+            centred(g, "Saved there now: " + summary[0], bx, bw, by + 66);
+            g.setColor(DIM);
+            centred(g, summary[1] + "     " + summary[2], bx, bw, by + 84);
+        }
+        g.setColor(GOLD);
+        centred(g, "The old save will be replaced by this game.", bx, bw, by + 108);
+        g.setColor(PALE);
+        centred(g, "E  yes, overwrite it          Esc  no, keep it", bx, bw, by + 134);
     }
 
     private static void centred(Graphics2D g, String text, int x, int w, int y) {

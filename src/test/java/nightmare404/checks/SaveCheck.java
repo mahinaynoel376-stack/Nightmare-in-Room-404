@@ -84,8 +84,12 @@ public class SaveCheck {
         check("moving to another slot stops asking", gp.pauseMenu.slot() == 2 && !gp.pauseMenu.askingToOverwrite());
         gp.pauseMenu.move(-1);
         gp.pausePick();
+        gp.pauseMenu.cancelOverwrite();
+        check("saying no (Esc) keeps the old save and stays on the slots", gp.pauseMenu.choosingSlot()
+                && !gp.pauseMenu.askingToOverwrite() && SaveGame.file(1).lastModified() == first);
         gp.pausePick();
-        check("...and picking it again saves over it", SaveGame.exists(1) && gp.pauseMenu.message().equals("Saved to slot 1.")
+        gp.pausePick();
+        check("...and picking it again saves over it", SaveGame.exists(1) && gp.pauseMenu.message().equals("Saved over slot 1.")
                 && SaveGame.file(1).lastModified() >= first);
         gp.pausePick();
         boolean[] toMenu = {false};
