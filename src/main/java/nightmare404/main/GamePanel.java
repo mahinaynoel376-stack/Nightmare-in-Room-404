@@ -8,6 +8,8 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Consumer;
 import javax.swing.*;
 
+import nightmare404.audio.Music;
+import nightmare404.audio.Sound;
 import nightmare404.battle.BattleScreen;
 import nightmare404.battle.BattleScreen.BattleResult;
 import nightmare404.battle.LastStand;
@@ -344,6 +346,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     public void update() {
         if (inBattle) return;            // The world waits while a battle is on
+        Music.update(this);              // The music and the sounds of the place, for this moment (see audio.Music)
         boolean advance = advanceQueued, space = spaceQueued, toJournal = journalQueued, back = backQueued,
                 unlock = unlockQueued;
         int item = itemQueued;
@@ -490,10 +493,10 @@ public class GamePanel extends JPanel implements Runnable {
 
     // The journal is open: W and S choose a clue, E reads it again, A and D turn the page, J or Esc closes it
     private void updateJournal(boolean advance, boolean close) {
-        if (upPressed && !wasUp) journal.move(-1);
-        if (downPressed && !wasDown) journal.move(1);
-        if (leftPressed && !wasLeft) journal.turn(-1);
-        if (rightPressed && !wasRight) journal.turn(1);
+        if (upPressed && !wasUp) { journal.move(-1); Sound.play("key"); }
+        if (downPressed && !wasDown) { journal.move(1); Sound.play("key"); }
+        if (leftPressed && !wasLeft) { journal.turn(-1); Sound.type(); }   // (A page turning)
+        if (rightPressed && !wasRight) { journal.turn(1); Sound.type(); }
         wasUp = upPressed;
         wasDown = downPressed;
         wasLeft = leftPressed;
@@ -514,8 +517,8 @@ public class GamePanel extends JPanel implements Runnable {
 
     // The pause menu is open: W and S choose, E (or Space, or Enter) picks, Esc resumes
     private void updatePause(boolean pick, boolean back) {
-        if (upPressed && !wasUp) pauseMenu.move(-1);
-        if (downPressed && !wasDown) pauseMenu.move(1);
+        if (upPressed && !wasUp) { pauseMenu.move(-1); Sound.play("key"); }
+        if (downPressed && !wasDown) { pauseMenu.move(1); Sound.play("key"); }
         wasUp = upPressed;
         wasDown = downPressed;
         if (back) {
@@ -529,7 +532,10 @@ public class GamePanel extends JPanel implements Runnable {
             }
             return;
         }
-        if (pick) pausePick();
+        if (pick) {
+            Sound.play("tick");
+            pausePick();
+        }
     }
 
     // The pause menu's choice, picked. On the list: resume, save (show the slots, or say why not), or go to
@@ -646,6 +652,7 @@ public class GamePanel extends JPanel implements Runnable {
             requestFocusInWindow();
             endBattle(m, result);
         };
+        Music.battle(m.boss);            // Battle music (a boss has its own)
         if (typingFight(m)) TypingBattle.fight(frame, m.enemy, kai.health, kai.kits, kai.items, back);
         else BattleScreen.fight(frame, m.enemy, m.enemy.maxHp(), kai.health, kai.kits, kai.items, back);
     }

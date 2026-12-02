@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import nightmare404.audio.Sound;
 import nightmare404.entity.Clue;
 import nightmare404.main.Records;
 import nightmare404.entity.FirstBlob;
@@ -68,6 +69,7 @@ public class Director {
             SubjectZero zero = gp.world.finalBoss;   // Walking right past it while it sleeps: a hint, once
             if (zero != null && zero.asleep() && near(zero, 3 * 32) && seen.add("breathing")) {
                 gp.showNotice(Story.BREATHING, 240);
+                Sound.play("voice_demon");       // Something breathing, under the heap
             }
         } else {
             inside(room, walkedIn);
@@ -89,7 +91,10 @@ public class Director {
             FirstBlob first = gp.world.firstFight;
             if (hallway && first != null && !first.defeated && first.room.floor == f) {
                 scene.addAll(seen.add("firstFight") ? Story.FIRST_FIGHT : Story.FIRST_FIGHT_AGAIN);
-                play(scene, () -> first.drop(gp.kai));   // It drops on him; landing starts its battle
+                play(scene, () -> {
+                    Sound.play("jump_scare");
+                    first.drop(gp.kai);          // It drops on him; landing starts its battle
+                });
                 return;
             }
         }
@@ -127,13 +132,19 @@ public class Director {
     // into it starts its battle, like any boss.)
     private void wakeUp(SleepingBoss boss) {
         if (!boss.needsClues) {
-            play(Story.POD, () -> boss.wake());
+            play(Story.POD, () -> {
+                Sound.play("thump");             // The pod bursts
+                boss.wake();
+            });
             return;
         }
         Quest q = boss.room.floor.quest;
         String notice = Story.boulderNotice(q.found(gp.kai.clues), q.clues.size());
         if (q.complete(gp.kai.clues)) {
-            play(Story.RECITE, () -> boss.wake());
+            play(Story.RECITE, () -> {
+                Sound.play("thump");             // The boulder stirs
+                boss.wake();
+            });
         } else if (seen.add("boulder")) {
             play(Story.BOULDER, () -> gp.showNotice(notice, 240));
         } else {
@@ -148,7 +159,10 @@ public class Director {
         Quest q = whisperer.room.floor.quest;
         String notice = Story.whispererNotice(q.found(gp.kai.clues), q.clues.size());
         if (q.complete(gp.kai.clues)) {
-            play(Story.NAMES, () -> whisperer.solidify());
+            play(Story.NAMES, () -> {
+                Sound.play("voice_choir");
+                whisperer.solidify();
+            });
         } else if (seen.add("whisperer")) {
             play(Story.MUMBLING, () -> gp.showNotice(notice, 240));
         } else {
@@ -158,6 +172,7 @@ public class Director {
 
     // The player walked up to the haze over Floor 3's way down (see Haze): it calls them back to the library
     public void hazeCalls(Floor f) {
+        Sound.once("voice_ghost");
         String notice = Story.hazeNotice(f.quest.found(gp.kai.clues), f.quest.clues.size());
         play(seen.add("haze") ? Story.HAZE : List.of(), () -> gp.showNotice(notice, 240));
     }
@@ -201,12 +216,14 @@ public class Director {
     // three books are found: without them he won't see Kai; with them, he recites what he's learned,
     // and the door opens (he's given the "key", his appointment).
     public void doorLocked(Room room) {
+        Sound.once("door_locked");               // (Once: this is asked every frame Kai stands at the door)
         if (room.opensWhenQuestDone) {
             Quest q = room.floor.quest;
             if (q.complete(gp.kai.clues)) {
                 play(Story.RECITAL, () -> {
                     gp.kai.keys.add(room.lockedWith);
                     gp.showNotice("The office door clicks open.");
+                    Sound.play("door");
                 });
                 return;
             }
@@ -220,6 +237,7 @@ public class Director {
     // The player tried the floor's way out (or down) without its key. The first time, Kai may say
     // something about it; the locked note shows every time.
     public void lockedOut(Floor f) {
+        Sound.once("door_locked");
         play(seen.add("locked" + f.number) ? Story.lockedOut(f.number) : List.of(), () -> gp.showNotice(f.lockedNote));
     }
 
@@ -245,6 +263,8 @@ public class Director {
         SubjectZero zero = gp.world.finalBoss;
         gp.showNotice(drop, drop.isEmpty() ? 0 : 180);
         gp.watch(zero.centreX(), zero.centreY() - 30);   // The camera goes over to it...
+        Sound.play("thump");
+        Sound.play("growl_deep");
         zero.rise();                                      // ...and it rises (then zeroRose)
     }
 
@@ -256,6 +276,7 @@ public class Director {
 
     // Hurt, Subject Zero calls up its saplings (see LastStand); Kai has something to say the first time
     public void saplingsCalled() {
+        Sound.play("voice_roar");
         play(seen.add("saplings") ? Story.FIRST_SAPLINGS : List.of(), () -> gp.showNotice(Story.SAPLINGS, 180));
     }
 
@@ -269,6 +290,7 @@ public class Director {
     public void zeroBeaten() {
         boolean remembered = allCluesFound();
         play(Story.ending(remembered), () -> {
+            Sound.play("door_big");              // The south gate swings open
             gp.dawn.begin(remembered);
             gp.showNotice(Story.gateOpen(remembered), 300);
         });
@@ -286,6 +308,7 @@ public class Director {
 
     // The player walked over a clue: read it, and take what's with it
     public void clueFound(Clue clue) {
+        Sound.play("clue");
         Player p = gp.kai;
         p.clues.add(clue.id);
         Records.clue(clue.id, clue.title, cluesInAll());   // (Kept for good, in the journal's records)
@@ -300,6 +323,7 @@ public class Director {
 
     // The player picked up what a boss dropped
     public void lootTaken(Monster m) {
+        Sound.play("clue");
         String supplies = m.loot.supplies();
         String notice = "Found: " + m.loot.key() + (supplies.isEmpty() ? "" : "\n" + supplies);
         List<Line> lines = m.boss ? Story.bossAfter(m.room.floor.number, m.loot.found())

@@ -446,6 +446,9 @@ Your old run configuration still points at `Nightmareon404.Main`, so using it gi
 | change what someone says, or a clue's text | `src/main/java/nightmare404/story/Story.java` |
 | move a clue, or change what it gives | `src/main/java/nightmare404/story/Quests.java` |
 | change when a scene plays | `src/main/java/nightmare404/story/Director.java` |
+| change which music plays where, or the loop under it | `track` and `ambience` in `src/main/java/nightmare404/audio/Music.java` |
+| change a monster's voice | `VOICES` in `src/main/java/nightmare404/audio/Sound.java` |
+| remake the sounds, or cut a different part of a track | `tools/audio/make_audio.py` (see its [README](../tools/audio/README.md)) |
 | tune the fight outside (focus, damage, roots) | the numbers at the top of `src/main/java/nightmare404/battle/LastStand.java` |
 | add a check | a new class with a `main` method in `src/test/java/nightmare404/checks/` that exits with `1` on failure |
 | see every map without playing | run `MapPreviewDebug` |

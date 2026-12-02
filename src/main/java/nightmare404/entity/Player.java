@@ -12,6 +12,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import javax.imageio.ImageIO;
 
+import nightmare404.audio.Sound;
 import nightmare404.battle.BattleScreen;
 import nightmare404.main.GamePanel;
 import nightmare404.map.Classroom;
@@ -254,6 +255,7 @@ public class Player {
             if (spriteCounter >= animTicks) {
                 walkStep = (walkStep + 1) % WALK_STEPS;
                 spriteCounter = 0;
+                if (walkStep % 2 == 0) Sound.step(gp.currentRoom);   // A stride: a foot comes down
             }
         } else {
             spriteCounter = 0;
@@ -338,6 +340,8 @@ public class Player {
         Rectangle door = next.map.door(here.doorArrivesAt(number));
         gp.enterRoom(next);
         boolean goingOutside = next.outdoors && !here.outdoors;
+        // A door creaks open: the big ones (the library's double door, the main entrance) heavier
+        Sound.play(doorHere.width > 2 * gp.tileSize || next.outdoors || here.outdoors ? "door_big" : "door");
 
         x = door.x + door.width / 2 - size / 2;            // Centred on the door
         if (next.map.isFloorAbove(door)) {

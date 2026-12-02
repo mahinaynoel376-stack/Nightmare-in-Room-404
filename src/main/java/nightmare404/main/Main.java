@@ -5,6 +5,7 @@ import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
+import nightmare404.audio.Music;
 import nightmare404.ui.LoadScreen;
 import nightmare404.ui.MainMenu;
 import nightmare404.ui.RecordsViewer;
@@ -48,6 +49,7 @@ public class Main {
         window.setLocationRelativeTo(null); // Center the window
         window.setVisible(true);
         menu.requestFocusInWindow();
+        Music.menu();                       // Sanctuary in the Shadows (see audio.Music)
     }
 
     private static void startGame() {
@@ -100,6 +102,7 @@ public class Main {
         }
         menu.setGameInProgress(game != null || SaveGame.anyExists());
         show(menu);
+        Music.menu();
     }
 
     private static void show(JComponent screen) {

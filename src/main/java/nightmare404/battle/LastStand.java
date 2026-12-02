@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+import nightmare404.audio.Sound;
 import nightmare404.battle.BattleScreen.Attack;
 import nightmare404.battle.BattleScreen.EnemyDef;
 import nightmare404.entity.Hunter;
@@ -182,8 +183,10 @@ public class LastStand {
     private void setFocus(boolean on) {
         if (on && focus < FOCUS_MIN) {
             gp.showNotice("Not enough focus yet: keep moving.", 90);
+            Sound.play("no_focus");
             return;
         }
+        if (on && !focused) Sound.play("slowdown");   // Time slows
         focused = on;
         if (!on) dropTarget();
     }
@@ -213,8 +216,10 @@ public class LastStand {
             }
             target = best;
             typed = 1;
+            Sound.play("key");
         } else if (words.get(target).charAt(typed) == c) {
             typed++;
+            Sound.play("key");
         } else {
             mistake();
             return;
@@ -223,6 +228,7 @@ public class LastStand {
     }
 
     private void mistake() {
+        Sound.play("buzz");
         streak = 0;
         focus = Math.max(0, focus - MISTAKE_COST);
         mistakeFlash = 12;
@@ -238,6 +244,7 @@ public class LastStand {
         redPenReady = false;
         streak++;
         strikes.add(new Strike(p.x + 16, p.y, target, (int) Math.round(damage), word, note, exploding.contains(target)));
+        Sound.play("whoosh");                     // The word flies
         focus = Math.min(focusMax(), focus + FOCUS_PER_WORD);
         giveWord(target);
         dropTarget();
@@ -266,6 +273,7 @@ public class LastStand {
                 }
                 p.items.textbooks--;
                 strikes.add(new Strike(p.x + 16, p.y, nearest, TEXTBOOK_DAMAGE, "BOOK", "TEXTBOOK!", false));
+                Sound.play("whoosh");
             }
             case 3 -> {
                 if (p.items.redPens <= 0 || redPenReady) return;
@@ -390,6 +398,8 @@ public class LastStand {
         Player p = gp.kai;
         p.health = Math.max(0, p.health - damage);
         hurt = HURT_TICKS;
+        Sound.play("impact");
+        Sound.play("grunt");
         streak = 0;
         setFocus(false);
         say(p.x + 16, p.y - 40, "-" + damage, new Color(235, 50, 40));
@@ -429,6 +439,7 @@ public class LastStand {
         int left = health.getOrDefault(h, h.enemy.maxHp()) - s.damage;
         say(h.centreX(), h.centreY() - 30, "-" + s.damage + (s.note.isEmpty() ? "" : "  " + s.note), GOLD);
         h.stunned = Math.max(h.stunned, 8);   // It flinches
+        Sound.play("punch");
         if (h instanceof SubjectZero z) z.hurtPose = 14;
         if (left <= 0) {
             if (s.explodes) blast(h);
@@ -444,6 +455,7 @@ public class LastStand {
         int cx = centre.centreX(), cy = centre.centreY();
         blasts.add(new Blast(cx, cy, now));
         say(cx, cy - 40, "BOOM!", BLAST);
+        Sound.play("impact_big");
         List<Hunter> near = new ArrayList<>();
         for (Hunter h : words.keySet()) {               // Every monster that's hunting
             double d = Math.hypot(h.centreX() - cx, h.centreY() - cy);
@@ -471,17 +483,21 @@ public class LastStand {
         exploding.remove(h);
         if (target == h) dropTarget();
         if (h instanceof Sapling s) {
+            Sound.play("voice_bone");             // Snap
             saplings.remove(s);
             say(h.centreX(), h.centreY(), "snap", PALE);
             return;
         }
         Player p = gp.kai;
         if (h instanceof TreeMonster) {
+            Sound.play("voice_crack");            // The wood splits
             p.health = Math.min(p.maxHealth, p.health + TREE_HEAL);
             String drop = gp.director.randomDrop(h);   // It may drop an item, like any ordinary monster
             p.saveProgress();                          // (Kept, like the health)
             gp.director.treeFelled(TREE_HEAL, gp.world.treesLeft(), drop);
         } else if (h instanceof SubjectZero) {
+            Sound.play("growl_deep");             // Its last roar
+            Sound.play("thump");
             focused = false;
             saplings.clear();
             eruptions.clear();
@@ -512,6 +528,7 @@ public class LastStand {
                 eruptions.add(new Eruption(px + (int) (Math.cos(angle) * r), py + (int) (Math.sin(angle) * r)));
             }
             zero.attackPose = 30;
+            Sound.play("voice_crack", 0.7);                     // The ground cracks...
             gp.director.groundCracks();                         // (The first time, Kai shouts)
         }
         for (Iterator<Eruption> it = eruptions.iterator(); it.hasNext(); ) {
@@ -519,6 +536,7 @@ public class LastStand {
             if (e.warn > 0) {
                 if (--e.warn == 0) {
                     e.burst = ROOT_BURST;
+                    Sound.once("impact_big");                   // ...and the roots burst up (once for them all)
                     double d = Math.hypot(p.solidArea.getCenterX() - e.x, p.solidArea.getCenterY() - e.y);
                     if (hurt == 0 && d <= ROOT_RADIUS + 6) {
                         hit(ROOT_DAMAGE, e.x, e.y + 8);

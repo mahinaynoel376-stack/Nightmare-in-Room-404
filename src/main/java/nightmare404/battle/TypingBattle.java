@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.function.Consumer;
 import javax.swing.*;
 
+import nightmare404.audio.Music;
+import nightmare404.audio.Sound;
 import nightmare404.battle.BattleScreen.Attack;
 import nightmare404.battle.BattleScreen.BattleResult;
 import nightmare404.battle.BattleScreen.EnemyDef;
@@ -337,6 +339,7 @@ public class TypingBattle {
                 leaves[i] = new double[] {r.nextInt(W), TOP_H + r.nextInt(STAGE_BOTTOM - TOP_H), 0.4 + r.nextDouble() * 0.8, r.nextDouble() * 6};
             }
             showBanner("The " + enemy.name() + " tears itself out of the ground!", 150);
+            Sound.voice(enemy.name());
             setPreferredSize(new Dimension(W, H));
             setBackground(Color.BLACK);
             setFocusable(true);
@@ -354,6 +357,7 @@ public class TypingBattle {
             if (finished) return;
             finished = true;
             if (timer != null) timer.stop();
+            Music.heartbeat(false);
             if (onFinish != null) onFinish.accept(duel.result());
         }
 
@@ -374,12 +378,16 @@ public class TypingBattle {
             for (Duel.Event e : duel.events) {
                 switch (e.kind()) {
                     case FOE_HIT -> {
+                        Sound.play(e.amount() >= 20 ? "impact_big" : "punch");
                         foeShake = 18;
                         heroLunge = 16;
                         addFloat(FOE_X, 170, "-" + e.amount(), 0);
                         if (!e.text().isEmpty()) addFloat(FOE_X, 140, e.text(), 2);
                     }
                     case HERO_HIT -> {
+                        Sound.voice(duel.enemy.name());
+                        Sound.play("impact");
+                        Sound.play("grunt");
                         foeLunge = 22;
                         heroShake = 18;
                         redFlash = 14;
@@ -391,14 +399,21 @@ public class TypingBattle {
                         showBanner(e.text(), 130);
                     }
                     case HERO_HEALED -> addFloat(HERO_X, 200, "+" + e.amount(), 1);
-                    case MISTAKE -> wordShake = 10;
+                    case MISTAKE -> {
+                        wordShake = 10;
+                        Sound.play("buzz");
+                    }
                     case ITEM -> showBanner(e.text(), 110);
                 }
             }
             duel.events.clear();
             if (before != Duel.State.WON && duel.state == Duel.State.WON) {
                 showBanner("The " + duel.enemy.name() + " shudders, and falls still.", 400);
+                Sound.play("thump");
             }
+            if (before != Duel.State.LOST && duel.state == Duel.State.LOST) Sound.play("slowdown");
+            boolean fighting = duel.state != Duel.State.WON && duel.state != Duel.State.LOST;
+            Music.heartbeat(fighting && duel.heroHp > 0 && duel.heroHp * 4 <= BattleScreen.HERO_MAX_HP);
             if (duel.state == Duel.State.WON && foeFade < 40) foeFade++;
             heroShown += (duel.heroHp - heroShown) * 0.15;
             foeShown += (duel.foeHp - foeShown) * 0.15;
@@ -433,7 +448,11 @@ public class TypingBattle {
                         case '2' -> duel.useTextbook();
                         case '3' -> duel.useRedPen();
                         case '4' -> duel.useHallPass();
-                        default -> duel.type(c);
+                        default -> {
+                            int typed = duel.typed;
+                            duel.type(c);
+                            if (duel.typed != typed) Sound.play("key");   // (A wrong key buzzes: see tick)
+                        }
                     }
                 }
 

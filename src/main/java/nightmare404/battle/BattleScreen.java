@@ -11,6 +11,8 @@ import java.util.*;
 import java.util.List;
 import java.util.function.Consumer;
 
+import nightmare404.audio.Music;
+import nightmare404.audio.Sound;
 import nightmare404.main.Settings;
 import nightmare404.ui.HealthBar;
 
@@ -375,7 +377,10 @@ public class BattleScreen {
             word.clear();
             for (int i = 0; i < 16; i++) newTile(i);
             fixVowels(allIndices());
-            then(0, () -> showBanner("The " + enemy.name() + " won't let you leave.", 110));
+            then(0, () -> {
+                showBanner("The " + enemy.name() + " won't let you leave.", 110);
+                Sound.voice(enemy.name());       // Each monster has a voice of its own (see audio.Sound)
+            });
             if (usingFallbackWords) then(0, () -> showBanner("words.txt not found - using a small word list", 160));
             then(50, null);
         }
@@ -384,6 +389,7 @@ public class BattleScreen {
             if (finished) return;
             finished = true;
             if (timer != null) timer.stop();
+            Music.heartbeat(false);
             if (onFinish != null) onFinish.accept(new BattleResult(won, won ? hero.hp : 0, kits));
         }
 
@@ -418,6 +424,11 @@ public class BattleScreen {
                 if (stepTimer <= 0) step = null;
             }
             if (Settings.turnTimer && canAct() && --turnLeft <= 0) timeUp();   // The player's clock runs on their turn
+            // The clock ticks through the last five seconds of the turn
+            if (Settings.turnTimer && canAct() && turnLeft <= 5 * TICKS_PER_SECOND && turnLeft % TICKS_PER_SECOND == 0) {
+                Sound.play("tick");
+            }
+            Music.heartbeat(!won && !lost && hero.hp > 0 && hero.hp * 4 <= hero.max);   // Low on health: a heartbeat
             for (Fighter f : new Fighter[] { hero, foe }) {
                 if (f.shake > 0) f.shake--;
                 if (f.lunge > 0) f.lunge--;
@@ -488,9 +499,10 @@ public class BattleScreen {
             if (t.selected || t.scratched > 0 || word.size() >= 16) return;
             t.selected = true;
             word.add(i);
+            Sound.play("key");
         }
 
-        void unselect(int pos) { grid[word.remove(pos)].selected = false; }
+        void unselect(int pos) { grid[word.remove(pos)].selected = false; Sound.play("key", 0.6); }
         void clearWord() { for (int i : word) grid[i].selected = false; word.clear(); }
 
         String currentWord() {
@@ -520,7 +532,9 @@ public class BattleScreen {
         // ---------------------------------------------------------------- player actions
 
         void attack() {
+            if (canAct() && !word.isEmpty() && !wordValid()) Sound.play("wrong");   // Not a word
             if (!canAct() || !wordValid()) return;
+            Sound.play("whoosh");                // The letters fly at the monster
             int dmg = damage();
             pensActive = 0; // the Red Pen boost is spent on this attack
             int greens = 0;
@@ -545,6 +559,7 @@ public class BattleScreen {
         void impact(List<Integer> used, int len, int dmg, int healAmount) {
             flying.clear(); flyT = -1;
             hurt(foe, dmg);
+            Sound.play(len >= 6 ? "impact_big" : "punch");   // A long word lands harder
             addFloat(ENEMY_X - 20, 150, "-" + dmg, new Color(235, 50, 40));
             if (healAmount > 0) heal(hero, healAmount, HERO_X - 20, 140);
             for (int i : used) newTile(i);
@@ -569,6 +584,7 @@ public class BattleScreen {
                 grid[spots.get(k)] = tiles.get(k);
                 tiles.get(k).drop = 0.5;   // little drop-in animation
             }
+            Sound.type();
         }
 
         void scramble() {
@@ -583,6 +599,7 @@ public class BattleScreen {
                 changed.add(i);
             }
             fixVowels(changed);
+            Sound.play("whoosh");
             showBanner("Your letters shift and rearrange...", 60);
             enemyTurn();
         }
@@ -590,6 +607,7 @@ public class BattleScreen {
         // The player's time ran out: the word they were spelling is dropped, and the monster attacks
         void timeUp() {
             clearWord();
+            Sound.play("times_up");
             showBanner("Too slow! The " + enemy.name() + " doesn't wait.", 60);
             addFloat(HERO_X - 45, 120, "Time's up!", new Color(235, 170, 60));
             enemyTurn();
@@ -619,6 +637,7 @@ public class BattleScreen {
             then(18, () -> {
                 for (Tile t : grid) if (t.scratched > 0) t.scratched--;
                 showBanner("The " + enemy.name() + " uses " + a.name() + "!", 80);
+                Sound.voice(enemy.name());
                 foe.lunge = 18;
                 foe.attackPose = 40;
             });
@@ -634,10 +653,13 @@ public class BattleScreen {
             passesActive = 0;                  // they're spent on this attack
             if (rng.nextInt(100) < dodge) {
                 addFloat(HERO_X - 50, 140, "Dodged!", PALE);
+                Sound.play("whoosh");
                 return;
             }
             if (dmg > 0) {
                 hurt(hero, dmg);
+                Sound.play("impact");
+                Sound.play("grunt");
                 addFloat(HERO_X - 20, 140, "-" + dmg, new Color(235, 50, 40));
             }
             if (a.scratch() > 0) {
@@ -650,7 +672,10 @@ public class BattleScreen {
         }
 
         void enemyDefeated() {
-            then(20, () -> foe.dying = true);
+            then(20, () -> {
+                foe.dying = true;
+                Sound.play("thump");             // It collapses
+            });
             then(60, () -> showBanner("The " + enemy.name() + " collapses into the dark...", 120));
             then(60, null);
             then(0, () -> won = true);
@@ -658,6 +683,7 @@ public class BattleScreen {
 
         void heroDefeated() {
             hero.dying = true;
+            Sound.play("slowdown");
             showBanner("Everything goes dark...", 120);
             then(80, null);
             then(0, () -> lost = true);
@@ -1134,6 +1160,7 @@ public class BattleScreen {
             hero.lunge = 18;
             hero.attackPose = 30;
             hurt(foe, TEXTBOOK_DAMAGE);
+            Sound.play("punch");
             addFloat(ENEMY_X - 20, 150, "-" + TEXTBOOK_DAMAGE, new Color(235, 50, 40));
             showBanner(HERO_NAME + " hurls the textbook at the " + enemy.name() + "!", 90);
             if (foe.hp <= 0) enemyDefeated();

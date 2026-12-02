@@ -6,7 +6,7 @@ Each floor's boss holds the key to the way down. Clues hidden in the side rooms 
 
 ![The quadrangle](docs/images/quadrangle/quad_ingame_bus.png)
 
-The game opens on the main menu: **Start Game**, **Continue** (back to the game you left), **Journal**, **Options** (the battles' turn timer, and flickering lights) and **Quit**. Choose with `W` / `S` or the mouse, and `Enter`.
+The game opens on the main menu: **Start Game**, **Continue** (back to the game you left), **Journal**, **Options** (the battles' turn timer, flickering lights, and how loud the music and sounds are) and **Quit**. Choose with `W` / `S` or the mouse, and `Enter`.
 
 **Difficulty:** Start Game asks for **Normal** (the quadrangle is slower, with fewer monsters and more exploding words) or **Hard** (tougher monsters and shorter timers everywhere, and the full fight outside).
 
@@ -16,6 +16,8 @@ The game opens on the main menu: **Start Game**, **Continue** (back to the game 
 
 **The journal:** besides this game's clues, it has a photo card of every monster, a page for each place (4F, 3F, 2F, 1F, Outside): its picture once you've met it, a silhouette and "???" until then. The last page keeps every clue you've ever found and every ending you've reached. Those pages are kept in `.nightmare404\records.properties` and never reset. All of this works the same from Eclipse, the JAR and the EXE.
 Outside: `Space` to focus (time slows), then type a monster's word to strike it; `Space` again to move. `1`-`4` use a First Aid Kit, Old Textbook, Red Pen or Hall Pass; `Backspace` drops a word.
+
+**Music and sound:** every part of the school has its own music. *Sanctuary in the Shadows* plays on the main menu, and again at dawn and at the ending. *Eerie Silence* plays when you wake and on Floor 4, *Suspenseful Solitude* in the library, *Purgatory* on the labs' and offices' floors, *Creeping Dread* in the word battles and *Nightmare Descent* for the bosses and Subject Zero. Outside, the fight plays to the second half of *Suspenseful Solitude*. Under the music there's a clock ticking in the classrooms, the labs humming, the haze breathing on the stairs and the night outside. Every monster has a voice of its own, footsteps change with the floor, doors creak, the dialogue types out like a typewriter, and Kai's heart pounds when he's low on health. Options sets the music and the sounds from 100% down to Off.
 
 ## Running the game
 
@@ -29,7 +31,7 @@ You need **Java 21 or newer**.
 
 ## Sharing the game
 
-Double-click `build-exe.bat`. After a minute it makes **`dist/NightmareInRoom404-windows.zip`** (about 25 MB). The zip contains the game and a small copy of Java, so **the people you send it to don't need to install anything**.
+Double-click `build-exe.bat`. After a minute it makes **`dist/NightmareInRoom404-windows.zip`** (about 60 MB, most of it the music). The zip contains the game and a small copy of Java, so **the people you send it to don't need to install anything**.
 
 Upload the zip to Google Drive (share it as *Anyone with the link*) or attach it to a GitHub Release, then send the link. To play:
 
@@ -41,13 +43,14 @@ Keep the `.exe` inside its folder: it needs the `app` and `runtime` folders next
 
 ## Checking nothing broke
 
-Double-click `run-checks.bat`. It plays through every floor without opening a window and prints `ok` or `FAIL` for each test: 13 checks, 666 tests in all. Run it after changing the code or a map.
+Double-click `run-checks.bat`. It plays through every floor without opening a window and prints `ok` or `FAIL` for each test: 14 checks, 686 tests in all. Run it after changing the code or a map.
 
 ## What's where
 
 ```
 src/main/java/nightmare404/   the game's code
     main/     Main, GamePanel, Settings: the window and the main menu, the game loop, the camera, the keys
+    audio/    Music (which music and background loop play when), Sound (the sound effects), and the mixer under them
     entity/   Player, Monster, Loot, Clue, and the hunters outside: TreeMonster, SubjectZero, Sapling
     ui/       MainMenu, HealthBar, BottomUI, DialogueBox, QuestTracker, Journal, EndingScreen, Lighting
     story/    Story (every line of text), Director (when it's shown), Quest and Quests (the clues)
@@ -55,10 +58,11 @@ src/main/java/nightmare404/   the game's code
     tile/     the tile engine: TileSet, TileMap, MapBuilder, Staircase
     map/      the map designs: Classroom, Hallway, Stairs, Library, Lab, Office, Ground, Quadrangle
     world/    World, Floor, Room: how the places link together; Encounters: where the monsters are
-src/main/resources/           the sprites, the tiles, and the health bars' art (ui/)
+src/main/resources/           the sprites, the tiles, the health bars' art (ui/), and the music and sounds (audio/)
 src/test/java/nightmare404/   checks/ (run by run-checks.bat) and debug/ (tools that save pictures)
 docs/                         the devlog and the step-by-step guides
 tools/art/                    the Python scripts that made the tiles
+tools/audio/                  the Python script that made the music loops and sounds from the soundtrack folder
 ```
 
 The [project structure guide](docs/project-structure-guide.md) explains each part.

@@ -12,6 +12,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
+import nightmare404.audio.Sound;
 import nightmare404.battle.BattleScreen;
 import nightmare404.story.Line;
 import nightmare404.story.Line.Style;
@@ -91,7 +92,10 @@ public class DialogueBox {
             }
             int length = current.text().length();
             if (shown < length) {
+                int before = (int) shown;
                 shown = pressed ? length : Math.min(length, shown + CHARS_PER_TICK);
+                // A typewriter clacks as the words come out (Sound.type keeps it to a dozen a second)
+                if (!pressed && (int) shown > before && current.text().charAt(before) != ' ') Sound.type();
                 return;
             }
             if (!pressed) return;

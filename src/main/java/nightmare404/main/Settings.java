@@ -58,5 +58,20 @@ public final class Settings {
     // and the main menu's. Off for anyone who finds flashing uncomfortable.
     public static volatile boolean flicker = true;
 
+    // How loud the music and the sounds are, in percent (see audio.Music and audio.Sound). Options steps
+    // each one down a quarter at a time, then back up to full from Off.
+    public static volatile int musicVolume = 100;
+    public static volatile int soundVolume = 100;
+
+    // The next step down for a volume: 100, 75, 50, 25, Off, then 100 again
+    public static int nextVolume(int percent) {
+        return percent <= 0 ? 100 : Math.max(0, percent - 25);
+    }
+
+    // A volume as the Options show it: "75%", or "Off"
+    public static String volumeText(int percent) {
+        return percent <= 0 ? "Off" : percent + "%";
+    }
+
     private Settings() { }
 }

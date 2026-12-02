@@ -5,6 +5,7 @@ import java.awt.event.*;
 import java.awt.geom.*;
 import javax.swing.*;
 
+import nightmare404.audio.Sound;
 import nightmare404.main.SaveGame;
 import nightmare404.main.Settings;
 
@@ -20,7 +21,7 @@ public class MainMenu extends JPanel {
             GREYED = new Color(61, 74, 69);
     private static final String[] ITEMS = {"Start Game", "Continue", "Load Game", "Journal", "Options", "Quit"};
     private static final String[] HINTS = {"Wake up in Room 404", "Return to where you left off", "Pick one of your saves",
-            "Your clues, and every creature and ending", "Turn timer, flickering lights", "Close the game"};
+            "Your clues, and every creature and ending", "Turn timer, lights, music and sounds", "Close the game"};
     private static final int START = 0, CONTINUE = 1, LOAD = 2, JOURNAL = 3, OPTIONS = 4, QUIT = 5;
 
     private final Runnable start, cont, load, journal, quit;
@@ -92,7 +93,9 @@ public class MainMenu extends JPanel {
         if (picking) return new String[] {"Normal", "Hard", "Back"};
         if (!options) return ITEMS;
         return new String[] {"Turn timer: " + (Settings.turnTimer ? "On" : "Off"),
-                "Flicker: " + (Settings.flicker ? "On" : "Off"), "Back"};
+                "Flicker: " + (Settings.flicker ? "On" : "Off"),
+                "Music: " + Settings.volumeText(Settings.musicVolume),
+                "Sounds: " + Settings.volumeText(Settings.soundVolume), "Back"};
     }
 
     private String hint(int i) {
@@ -107,6 +110,8 @@ public class MainMenu extends JPanel {
         return switch (i) {
             case 0 -> "A clock on each of your turns in the word battles";
             case 1 -> "Flickering lights in the hallways and the battles";
+            case 2 -> "How loud the music is";
+            case 3 -> "How loud the sounds are: footsteps, doors, monsters";
             default -> "Back to the menu";
         };
     }
@@ -123,13 +128,17 @@ public class MainMenu extends JPanel {
         int n = lines().length;
         for (int k = 0; k < n; k++) {
             sel = Math.floorMod(sel + step, n);
-            if (enabled(sel)) return;
+            if (enabled(sel)) {
+                Sound.play("key");
+                return;
+            }
         }
     }
 
     private void choose(int i) {
         if (!enabled(i)) return;
         sel = i;
+        Sound.play("tick");
         if (picking) {
             switch (i) {
                 case 0 -> { Settings.hard = false; picking = false; start.run(); }
@@ -142,6 +151,8 @@ public class MainMenu extends JPanel {
             switch (i) {
                 case 0 -> Settings.turnTimer = !Settings.turnTimer;
                 case 1 -> Settings.flicker = !Settings.flicker;
+                case 2 -> Settings.musicVolume = Settings.nextVolume(Settings.musicVolume);   // (Heard at once:
+                case 3 -> Settings.soundVolume = Settings.nextVolume(Settings.soundVolume);   //  the menu's music plays)
                 default -> showOptions(false);
             }
             return;
