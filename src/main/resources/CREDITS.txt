@@ -1,0 +1,10 @@
+NIGHTMARE IN ROOM 404 - CREDITS
+
+Sounds from other people:
+
+  Victory stings after a battle (audio/sfx/win.wav, audio/sfx/win_boss.wav):
+    "Jingle_Achievement_00" and "Jingle_Win_00" from the Horror Sound Effects Library
+    by Little Robot Sound Factory, licensed CC-BY 3.0
+    (https://creativecommons.org/licenses/by/3.0/).
+    https://opengameart.org/content/horror-sound-effects-library
+    Changed: converted to 44.1 kHz 16-bit and set to the game's loudness.

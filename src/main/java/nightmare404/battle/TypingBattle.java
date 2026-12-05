@@ -410,6 +410,7 @@ public class TypingBattle {
             if (before != Duel.State.WON && duel.state == Duel.State.WON) {
                 showBanner("The " + duel.enemy.name() + " shudders, and falls still.", 400);
                 Sound.play("thump");
+                Sound.play("win");                   // Won: a dark orchestral sting
             }
             if (before != Duel.State.LOST && duel.state == Duel.State.LOST) Sound.play("slowdown");
             boolean fighting = duel.state != Duel.State.WON && duel.state != Duel.State.LOST;
@@ -518,7 +519,12 @@ public class TypingBattle {
             if (heroShake > 0) x += (heroShake / 2) % 2 == 0 ? 6 : -6;
             g.setColor(new Color(0, 0, 0, 120));
             g.fill(new Ellipse2D.Double(x - 40, FLOOR_Y - 8, 80, 14));
-            BufferedImage img = Sprites.get(HERO_SPRITE, true);
+            // Typing a word, Kai thinks it at the monster: hand up for the first letter, then two fingers
+            // to his temple for the rest (see tools/art/make_kai_think.py)
+            String pose = HERO_SPRITE;
+            if (duel.state == Duel.State.TYPING && duel.typed == 1) pose = "/characters/player/right_think_1";
+            else if (duel.state == Duel.State.TYPING && duel.typed > 1) pose = "/characters/player/right_think_2";
+            BufferedImage img = Sprites.get(pose, true);
             if (img != null && !(heroShake > 0 && (heroShake / 3) % 2 == 1)) Sprites.drawFit(g, img, x, FLOOR_Y, 150);
         }
 

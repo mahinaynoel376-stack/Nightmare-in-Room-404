@@ -20,23 +20,27 @@ import nightmare404.world.Room;
 //
 // A regular monster PATROLS: it walks its route (an aisle, a row of the room) back and forth. If the
 // player comes within NOTICE_RANGE, and it can SEE them (nothing solid in between: walls, shelves and
-// desks hide the player), it CHASES them, a bit faster, sliding along whatever's in its way. If it loses
-// sight of them, it goes to where it last saw them; if they're not there, it gives up. It also gives up
-// when they get GIVE_UP_RANGE away (or it's stuck). Then it walks back the way it came and carries on
-// its round. It's slower than the player even when chasing, so a careful player can always get away.
+// desks hide the player), it CHASES them, sliding along whatever's in its way, and stepping sideways
+// round a desk it's stuck against. If it loses sight of them, it goes to where it last saw them, then
+// follows their BREADCRUMBS (where they've just walked, see Player.crumbs) round corners, for up to
+// SEARCH_TICKS. With no breadcrumb in sight, or out of time, or stuck for good, it gives up. Then it
+// walks back the way it came and carries on its round. Running gets the player away.
 // A BOSS stands guard on its spot and doesn't move. Its reach is 2 tiles wide, so standing in a
 // 2-tile gap (like the Brute in the middle of the stairs) nobody gets past without a fight.
-// When it's beaten it drops its LOOT on that spot: the key to its floor's way out, and supplies.
+// When it's beaten it may drop LOOT on that spot (a key, or something of its own, and supplies).
 //
 // The monsters have no walking frames (only the standing sprite from their battle), so they bob a little.
 // (The quadrangle's trees are monsters too, with their own rules: see TreeMonster.)
 public class Monster {
     public static final int PATROL_SPEED = 2;           // Pixels per tick (the player walks at 3, sprints at 4)
     public static final int CHASE_SPEED = 3;
-    public static final int NOTICE_RANGE = 3 * 32;      // Notices the player within 3 tiles...
-    public static final int GIVE_UP_RANGE = 6 * 32;     // ...and gives up when they're 6 tiles away
+    public static final int NOTICE_RANGE = 4 * 32;      // Notices the player within 4 tiles...
+    public static final int GIVE_UP_RANGE = 7 * 32;     // ...and loses sight of them 7 tiles away
     private static final int GIVE_UP_STUCK = 45;        // ...or when it's been stuck this many ticks
     private static final int MAX_TRAIL = 900;           // How far back (in ticks) it remembers its way home
+    private static final int SEARCH_TICKS = 180;        // Out of sight: how long it follows the player's breadcrumbs (3 s)
+    private static final int SIDESTEP_AFTER = 8;        // Stuck chasing this many ticks: it steps sideways...
+    private static final int SIDESTEP = 16;             // ...for this many, to get round what's in its way
     protected static final int HEIGHT = 52, BOSS_HEIGHT = 72;   // Drawn size in the world, in pixels
 
     public final EnemyDef enemy;
@@ -56,7 +60,9 @@ public class Monster {
     private int target;                     // The waypoint it's walking to
     private final ArrayDeque<Point> trail = new ArrayDeque<>();   // Where it's been while chasing
     private int stuck;
-    private int lastSeenX, lastSeenY;       // Where it last saw the player, while chasing
+    private int lastSeenX, lastSeenY;       // Where it's heading: where it last saw the player, or a breadcrumb of theirs
+    private int searching;                  // Ticks since it last saw the player (while chasing)
+    private int sidestep, sideX, sideY;     // Stepping round something: ticks left, and which way
     protected final BufferedImage image;    // The battle sprite, scaled once to its size in the world
     protected final int phase;              // So the monsters don't all bob in step
 
@@ -105,6 +111,8 @@ public class Monster {
         chasing = false;
         trail.clear();
         stuck = 0;
+        searching = 0;
+        sidestep = 0;
         syncHitbox();
     }
 
@@ -119,21 +127,42 @@ public class Monster {
         if (sees) {
             lastSeenX = player.x;
             lastSeenY = player.y;
+            searching = 0;
         }
         if (!chasing && sees && dist < NOTICE_RANGE) {
             chasing = true;
             stuck = 0;
-        } else if (chasing && (dist > GIVE_UP_RANGE || stuck > GIVE_UP_STUCK)) {
-            chasing = false;
-        } else if (chasing && !sees && x == lastSeenX && y == lastSeenY) {
-            chasing = false;                        // Where it last saw them, and they're not here: it gives up
+        } else if (chasing && stuck > GIVE_UP_STUCK) {
+            chasing = false;                        // Stuck for good: it gives up
+        } else if (chasing && !sees) {
+            // Out of sight: it follows the player's breadcrumbs, for a while
+            searching++;
+            if (player == null || searching > SEARCH_TICKS) {
+                chasing = false;
+            } else if (x == lastSeenX && y == lastSeenY && !followTrail(player)) {
+                chasing = false;                    // Where it was heading, and no breadcrumb in sight: it gives up
+            }
         }
+        if (!chasing) sidestep = 0;
 
         if (chasing) {
             int oldX = x, oldY = y;
-            chaseStep(lastSeenX, lastSeenY, CHASE_SPEED);   // At the player, or where it last saw them
+            if (sidestep > 0) {                     // Stepping round something in its way
+                sidestep--;
+                for (int i = 0; i < CHASE_SPEED; i++) {
+                    if (!tryStep(sideX, sideY)) {
+                        sideX = -sideX;             // That way's blocked too: the other way next time
+                        sideY = -sideY;
+                        sidestep = 0;
+                        break;
+                    }
+                }
+            } else {
+                chaseStep(lastSeenX, lastSeenY, CHASE_SPEED);   // At the player, or where it's heading
+            }
             if (x == oldX && y == oldY) {
                 stuck++;
+                if (stuck % SIDESTEP_AFTER == 0) startSidestep();
             } else {
                 stuck = 0;
                 trail.push(new Point(oldX, oldY));
@@ -154,6 +183,37 @@ public class Monster {
             stepTowards(goal.x, goal.y, PATROL_SPEED);
             if (x == oldX && y == oldY) target = (target + 1) % route.length;   // Something's in the way: turn round
         }
+    }
+
+    // Where it was heading, and the player's not in sight: picks the newest of their breadcrumbs it can
+    // see from here (newer than the one it's on) and heads there. False if there isn't one.
+    private boolean followTrail(Player player) {
+        int on = player.crumbs.indexOf(new Point(lastSeenX, lastSeenY));   // -1: it's not on a breadcrumb
+        for (int i = player.crumbs.size() - 1; i > on; i--) {
+            Point crumb = player.crumbs.get(i);
+            Rectangle there = new Rectangle(crumb.x + 8, crumb.y + 16, 16, 16);   // A hitbox standing on it
+            if (room.map.doorTouching(there) != null) continue;               // (It can't step into a doorway)
+            if (canSee(there.getCenterX(), there.getCenterY())) {
+                lastSeenX = crumb.x;
+                lastSeenY = crumb.y;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Stuck: steps sideways for a moment, across the way it's trying to go (towards the side the
+    // player is on), to get round a desk or a shelf instead of pushing into it
+    private void startSidestep() {
+        int dx = lastSeenX - x, dy = lastSeenY - y;
+        if (Math.abs(dx) >= Math.abs(dy)) {         // Trying to go across: step up or down
+            sideX = 0;
+            sideY = dy >= 0 ? 1 : -1;
+        } else {                                    // Trying to go up or down: step left or right
+            sideX = dx >= 0 ? 1 : -1;
+            sideY = 0;
+        }
+        sidestep = SIDESTEP;
     }
 
     // True if it's close enough to the player to grab them
@@ -187,8 +247,12 @@ public class Monster {
     // True if nothing solid stands between this monster and the player: it looks along the line between
     // them, a few pixels at a time, for a solid tile (a wall, a shelf, a desk...)
     public boolean canSee(Player player) {
+        return canSee(player.solidArea.getCenterX(), player.solidArea.getCenterY());
+    }
+
+    // The same, for a point (x1, y1) in the room: nothing solid between it and this monster
+    public boolean canSee(double x1, double y1) {
         double x0 = solidArea.getCenterX(), y0 = solidArea.getCenterY();
-        double x1 = player.solidArea.getCenterX(), y1 = player.solidArea.getCenterY();
         int steps = (int) (Math.hypot(x1 - x0, y1 - y0) / 8);
         for (int i = 1; i < steps; i++) {
             double t = i / (double) steps;

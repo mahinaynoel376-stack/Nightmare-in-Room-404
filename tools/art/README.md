@@ -23,6 +23,8 @@ Run every command from the **project folder** (`GameProd`). Each script **overwr
 | `make_ground_tiles.py` | the 31 ground-floor tiles | the ground sheet |
 | `make_quad_tiles.py` | the 46 quadrangle tiles **and** the ground floor's 3 grass tiles | the quad sheet |
 | `make_quad_maps.py` | the quadrangle's layout (not images) | nothing |
+| `make_kai_think.py` | Kai's attack pose: two fingers to his temple, thinking (`characters/player/down_think_1/2.png`, `right_think_1/2.png`): his hand coming up, then at his temple with a spark | his walking sprites |
+| `make_smashed_pod.py` | the smashed pod in the Containment Lab (`tiles/lab/pod_smashed_0..8.png`, 3 x 3 tiles): Test Subject X's own pod, the same size, emptied and smashed | `battle/LabExperiment_pod.png` |
 | `make_zero_rising.py` | Subject Zero rising out of its heap when the last tree falls (`battle/subject_zero_rise_1..3.png`) | its heap and its awake sprite |
 | `make_fences_court.py` | the quadrangle's fences (see-through; the side fences as an upright line, corner posts), the side gates, the main gate (brick pillars, iron leaves, chained; and open), and the basketball court: 154 painted tiles and two 2 x 2 hoops. Run it **after** `make_quad_tiles.py` | the asphalt tile |
 | `make_quest_art.py` | Subject Zero, the final boss: awake, striking and hurt (`battle/subject_zero*.png`), and asleep as a heap of leaves | Test Subject X's battle sprites |
@@ -40,6 +42,8 @@ python tools/art/make_quad_tiles.py    docs/images/quadrangle/quad_sheet.png src
 python tools/art/make_treant.py
 python tools/art/make_desk_wakeup.py   desk_preview.png
 python tools/art/make_zero_rising.py   rising_preview.png
+python tools/art/make_smashed_pod.py   pod_preview.png
+python tools/art/make_kai_think.py     think_preview.png
 python tools/art/make_fences_court.py  court_preview.png
 python tools/art/make_quest_art.py     src/main/resources quest_preview.png
 ```

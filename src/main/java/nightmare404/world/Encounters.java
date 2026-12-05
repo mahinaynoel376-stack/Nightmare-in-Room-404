@@ -18,15 +18,15 @@ import nightmare404.main.Settings;
 import nightmare404.map.Quadrangle;
 
 // Where the monsters are. Every room has 2 (a few have 3), the starting room (Room 404) has none,
-// and each floor has a BOSS. Beaten, a boss drops the key to its floor's way out (locked till then)
-// and some supplies for the battles ahead:
+// and each floor has a BOSS. Each floor's way out stays shut until its boss is beaten (Floor 2's is
+// always open), and a boss may drop something of its own, with some supplies for the battles ahead:
 //
 //   Floor 4  BOSS the Brute, standing in the middle of the West Stairs down: no getting past it.
 //            Asleep as a boulder until Kai reads it the janitor's pages; beaten, it clears the way down.
 //   Floor 3  BOSS the Whisperer, in Library (East): intangible until Kai brings her the three checkout
 //            cards; beaten, she drops them with every name filled in, and the haze over the east stairs clears.
-//   Floor 2  BOSS Test Subject X, in the Containment Lab. Drops a Security Keycard (the lab's
-//            lockdown has shut the west stairwell).
+//   Floor 2  BOSS Test Subject X, in a pod in the locked Containment Lab (the Lab Assistant has the
+//            keycard). Optional: it drops its tentacle, which calms Subject Zero in the last fight.
 //   Floor 1  BOSS the Principal, behind his counter, in an office that stays locked until Kai has found
 //            the floor's three books. Drops the Master Key to the front doors.
 //
@@ -160,7 +160,7 @@ public class Encounters {
             e.add(new TreeMonster(QuadrangleEnemies.HOLLOW_OAK, world.quadrangle, ts, tree.x, tree.y));
             trees++;
         }
-        // At the end of the slime trail from the labs, in front of the south gate
+        // At the end of the slime trail from the labs, on the path up from the south gate
         world.finalBoss = new SubjectZero(QuadrangleEnemies.SUBJECT_ZERO, world.quadrangle, ts,
                 Quadrangle.ZERO_COL, Quadrangle.ZERO_ROW);
         e.add(world.finalBoss);

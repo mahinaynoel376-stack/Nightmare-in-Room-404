@@ -7,6 +7,7 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -40,6 +41,13 @@ public class Player {
     // on this floor since arriving, so the clue (and its supplies) can't be kept after a lost battle.
     public final Set<String> clues = new LinkedHashSet<>();
 
+    // Breadcrumbs: where Kai has just walked in this room, oldest first, one every CRUMB_GAP pixels.
+    // A monster that loses sight of him follows them round corners (see Monster.update). They're
+    // forgotten when he leaves the room.
+    public final ArrayList<Point> crumbs = new ArrayList<>();
+    public static final int CRUMB_GAP = 16, MAX_CRUMBS = 40;
+    private Room crumbRoom;                 // The room the breadcrumbs are in
+
     // Giving up after losing a battle takes the player back to how they came onto the current floor:
     // the same spot (Room 404 at the start, then the foot of the stairs they arrived by, or just outside
     // the main entrance), the same health, kits, items, keys and clues, and the monsters they've beaten
@@ -64,6 +72,7 @@ public class Player {
     private static final String[] DIRECTIONS = {"up", "down", "left", "right"};
     private static final String[] FRAMES = {"idle", "walk1", "walk2"};
     private final BufferedImage[][] sprites = new BufferedImage[4][3];
+    private BufferedImage thinking;         // Two fingers to his temple: focusing outside (see LastStand)
 
     // Animation state
     private int direction = 1;      // Index into DIRECTIONS, starts facing down
@@ -168,6 +177,7 @@ public class Player {
         clues.clear();
         clues.addAll(savedClues);
         gp.enterRoom(checkpointRoom);
+        crumbs.clear();                  // (A fresh start: no trail to follow)
         x = checkpointX;
         y = checkpointY;
         direction = 1;
@@ -192,6 +202,11 @@ public class Player {
     }
 
     public void getPlayerImage() {
+        try (InputStream is = getClass().getResourceAsStream("/characters/player/down_think_2.png")) {
+            if (is != null) thinking = ImageIO.read(is);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         // Loads e.g. /characters/player/down_walk1.png from src/main/resources
         for (int d = 0; d < DIRECTIONS.length; d++) {
             for (int f = 0; f < FRAMES.length; f++) {
@@ -248,6 +263,7 @@ public class Player {
 
         // 3. Keep hitbox synced with visual coordinates
         syncHitbox();
+        dropCrumb();
 
         // 4. Advance the walk animation while moving, reset it when standing still
         if (moving) {
@@ -261,6 +277,21 @@ public class Player {
             spriteCounter = 0;
             walkStep = 0;
         }
+    }
+
+    // Leaves a breadcrumb where he's standing, if he's come far enough from the last one. In a new
+    // room, the old ones are forgotten.
+    private void dropCrumb() {
+        if (gp.currentRoom != crumbRoom) {
+            crumbs.clear();
+            crumbRoom = gp.currentRoom;
+        }
+        if (!crumbs.isEmpty()) {
+            Point last = crumbs.get(crumbs.size() - 1);
+            if (Math.abs(x - last.x) + Math.abs(y - last.y) < CRUMB_GAP) return;
+        }
+        crumbs.add(new Point(x, y));
+        if (crumbs.size() > MAX_CRUMBS) crumbs.remove(0);
     }
 
     // Running uses stamina up; walking or standing still gets it back
@@ -432,6 +463,9 @@ public class Player {
 
     public void draw(Graphics2D g2d) {
         BufferedImage image = sprites[direction][moving ? WALK_CYCLES[direction][walkStep] : 0];
+        if (thinking != null && gp.currentRoom.outdoors && gp.lastStand != null && gp.lastStand.focused()) {
+            image = thinking;               // Focusing outside: thinking his words at the monsters
+        }
 
         // The sprite is 1 tile wide and 2 tiles tall, so it's drawn one tile above
         // the hitbox: the feet sit on (x, y) and the head extends upward

@@ -27,7 +27,7 @@ public class Lab {
     //   shelves:      '1' '2' '3' specimen shelves   '4' smashed specimen shelf   'R' reagent shelf
     //   furniture:    'm' 'u' 'n' lab bench (microscope, burner, sink - together one 3-tile bench)
     //                 'S' skeleton  'h' stool  'H' knocked-over stool  't' table  'x' boxes
-    //                 'O' containment pod  'Q' smashed pod  'e' glowing eyes
+    //                 'O' containment pod  'Q' the smashed pod (3 x 3 tiles, as big as Subject X's: see smashedPod)  'e' glowing eyes
     //   on the floor, walkable:  'g' slime  'G' toxic puddle  'f' bloody footprints  'i' broken glass
     //                            'r' dangling wires  '*' blood  '~' crack
 
@@ -118,7 +118,24 @@ public class Lab {
             Map.entry('*', BLOOD_SPLAT), Map.entry('~', CRACK));
 
     public static TileMap build(TileSet tiles, int ts, Part part) {
-        return SingleRoom.build(tiles, ts, mapFor(part), LEGEND, Lab::underlay);
+        TileMap map = SingleRoom.build(tiles, ts, mapFor(part), LEGEND, Lab::underlay);
+        if (part == Part.CONTAINMENT) smashedPod(map, CONTAINMENT);
+        return map;
+    }
+
+    // The smashed pod (marked 'Q'): Subject Zero's. It's as big as Test Subject X's pod, so it's 3 x 3
+    // tiles, standing with the middle of its bottom row on the 'Q'.
+    private static void smashedPod(TileMap map, String[] rows) {
+        for (int row = 0; row < rows.length; row++) {
+            int col = rows[row].indexOf('Q');
+            if (col < 0) continue;
+            int size = POD_SMASHED_SIZE;
+            for (int r = 0; r < size; r++) {
+                for (int c = 0; c < size; c++) {
+                    map.setTile(LAYER_OBJECTS, col - 1 + c, row - size + 1 + r, POD_SMASHED_FIRST + r * size + c);
+                }
+            }
+        }
     }
 
     // The name plaque for the hallway wall in front of each lab (3 tiles: this ID and the next two)

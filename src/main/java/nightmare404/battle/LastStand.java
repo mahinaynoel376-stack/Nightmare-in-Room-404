@@ -491,10 +491,11 @@ public class LastStand {
         Player p = gp.kai;
         if (h instanceof TreeMonster) {
             Sound.play("voice_crack");            // The wood splits
+            int before = p.health;
             p.health = Math.min(p.maxHealth, p.health + TREE_HEAL);
             String drop = gp.director.randomDrop(h);   // It may drop an item, like any ordinary monster
             p.saveProgress();                          // (Kept, like the health)
-            gp.director.treeFelled(TREE_HEAL, gp.world.treesLeft(), drop);
+            gp.director.treeFelled(p.health - before, gp.world.treesLeft(), drop);   // (What it actually healed)
         } else if (h instanceof SubjectZero) {
             Sound.play("growl_deep");             // Its last roar
             Sound.play("thump");

@@ -11,7 +11,8 @@ import java.util.List;
 //   Kai stayed late in Room 404 and fell asleep. Anyone still in the school after midnight gets
 //   forgotten: their names fade off every register, and nobody remembers them. The monsters are what
 //   the forgotten became. Each floor's boss was someone, and the clues on its floor are pieces of who
-//   they were. Remembering them weakens them. Under it all is Project REMEMBER, an experiment in the
+//   they were, and on most floors finding them is how Kai gets past their boss. Under it all is
+//   Project REMEMBER, an experiment in the
 //   labs, and its first subject, Subject Zero, who broke out of pod 2 and went to ground in the
 //   quadrangle, under the trees the groundskeeper planted for every student who never went home.
 //
@@ -31,8 +32,38 @@ public class Story {
             think("Too late for that. I need to get out of here: down the stairs and out the front doors."),
             tip("W A S D to walk, Shift to run (only for a few seconds: then you're out of breath and have to walk). "
                     + "E, Space or Enter to read on. J opens your journal."),
-            tip("Each floor has clues hidden in its side rooms. Every clue you find before the floor's boss fight "
-                    + "takes 20% off the boss's health. The boss stands between you and the way down."));
+            tip("Each floor hides clues in its side rooms. On most floors you'll need them to get past the boss "
+                    + "in your way. Find all ten to remember everyone. The note in the corner says what to do next."));
+
+    // ---------------------------------------------------------------- what to do next (see Objectives)
+    // Shown on the note in the corner (ui.QuestTracker), one at a time, in the order of each floor
+
+    public static final String NEXT_HALLWAY = "Get out of Room 404, into the hallway.";
+    public static final String NEXT_4_PAGES = "Find the janitor's two missing logbook pages (Rooms 402 and 403).";
+    public static final String NEXT_4_RECITE = "Read the pages to the boulder on the West Stairs.";
+    public static final String NEXT_4_BRUTE = "The boulder is awake: beat the Brute.";
+    public static final String NEXT_4_DOWN = "The way down is clear: take the West Stairs.";
+    public static final String NEXT_3_CARDS = "Find the three checkout cards in the library.";
+    public static final String NEXT_3_READ = "Read the names to the Whisperer, at the library's east end.";
+    public static final String NEXT_3_BEAT = "She's solid now: beat the Whisperer.";
+    public static final String NEXT_3_DOWN = "The haze is gone: take the East Stairs down.";
+    public static final String NEXT_2 = "Take the West Stairs down. (Optional: the lab report pages, and the "
+            + "locked Containment Lab.)";
+    public static final String NEXT_2_KEYCARD = "Your keycard opens the Containment Lab. (Or just take the West "
+            + "Stairs down.)";
+    public static final String NEXT_2_PICK_UP = "Pick up what Subject X left behind.";
+    public static final String NEXT_2_DOWN = "Take the West Stairs down.";
+    public static final String NEXT_1_BOOKS = "Find the three books (Faculty Room, Records Room).";
+    public static final String NEXT_1_OFFICE = "Show the Principal what you've learned: try his office door.";
+    public static final String NEXT_1_BEAT = "Beat the Principal.";
+    public static final String NEXT_1_KEY = "Pick up the Master Key in the Principal's office.";
+    public static final String NEXT_1_OUT = "Go out the front doors.";
+    public static final String NEXT_ZERO = "Beat Subject Zero.";
+    public static final String NEXT_GATE = "Walk out the south gate.";
+
+    public static String nextTrees(int left) {
+        return "Fell the Hollow Oaks: " + left + " left.";
+    }
 
     // ---------------------------------------------------------------- the first fight, in the hallway
 
@@ -43,16 +74,16 @@ public class Story {
             kai("And what is that, are those.. monsters?!"),
             narrate("Something cold drips onto your shoulder. You look up."));
 
-    // Lost that first fight and came back out: it's still up there
+    // Lost that first fight and came back out: it's still there, on the floor where it landed
     public static final List<Line> FIRST_FIGHT_AGAIN = List.of(
-            narrate("Something drips from the ceiling again. It's still up there, waiting."));
+            narrate("The blob is still there in the hallway, waiting for you."));
 
     // The blob has dropped on him (see FirstBlob): the first time, how to fight
     public static final List<Line> FIRST_FIGHT_LANDED = List.of(
             narrate("A blob of black goo splats onto the floor beside you, and lunges!"),
             tip("A fight! Spell words with the letters on the grid: click them, or type them. ENTER (or ATTACK) "
                     + "strikes. Longer words hit much harder."),
-            tip("Each turn has a clock: when it runs out, the monster strikes first. SCRAMBLE swaps your letters "
+            tip("Each turn has a clock: when it runs out, you lose your word and the monster gets its turn. SCRAMBLE swaps your letters "
                     + "but costs your turn; shuffling and using your items are free."));
 
     public static final List<Line> AFTER_FIRST_FIGHT = List.of(
@@ -70,7 +101,7 @@ public class Story {
                     tip("This floor's clues: three old checkout cards, somewhere in the library."));
             case 2 -> List.of(
                     narrate("Floor 2. A crooked LABORATORY sign. The air smells of chemicals, and of something rotten."),
-                    narrate("A trail of slime and bloody footprints leads out of the Containment Lab and away down the hall."),
+                    narrate("A trail of slime and bloody footprints leads out of the Containment Lab, past you, toward the stairs."),
                     think("Something got out of there. Something big."),
                     tip("This floor's clues: two pages of a lab report, in the Chemistry and Biology labs."));
             case 1 -> List.of(
@@ -105,15 +136,15 @@ public class Story {
         return switch (floor) {
             case 4 -> List.of(
                     kai("The stairs down.. blocked. Of course they are."),
-                    kai("Okay, think. The janitor had the keys. If I find him, I find the way down."),
+                    kai("Okay, think. The janitor came up here that night. Maybe his missing pages say what happened."),
                     narrate("For a moment, the boulder on the stairs seems to breathe."),
                     kai("..Please don't be what I think it is."));
             case 3 -> List.of(
                     kai("The whispering's coming from back there. It's getting louder.."),
                     kai("It sounds like.. names? It's saying names."));
             case 2 -> List.of(
-                    kai("Every pod is smashed but one. There's glass everywhere."),
-                    kai("Pod 2 is empty.. but that last pod.. something's floating in it."));
+                    kai("Rows of pods.. and one of them's been smashed open from the inside."),
+                    kai("Pod 2 is empty.. but the one in the middle.. something's floating in it."));
             default -> List.of();
         };
     }
@@ -125,7 +156,7 @@ public class Story {
         if (!room.equals("Containment Lab")) return List.of();
         return List.of(
                 narrate("The Containment Lab's door won't open. A keycard reader beside it blinks red: LAB STAFF ONLY."),
-                kai("Lab staff.. that thing in the lab coat, back in the Chemistry Lab?"),
+                kai("Lab staff.. if anyone on staff is still around down here, they'll have a card."),
                 tip("You don't have to go in: the stairs down are open. But whatever's inside might help you later."));
     }
 
@@ -160,11 +191,15 @@ public class Story {
                 kai("Do I really want to open that door?"));
     }
 
-    // Test Subject X, still sealed in the last whole pod (see SleepingBoss). Walking up to it wakes it:
+    // Test Subject X, still sealed in the middle pod (see SleepingBoss). Walking up to it wakes it:
     public static final List<Line> POD = List.of(
-            narrate("Something floats in the last whole pod, curled up in green liquid. A label on the glass: SUBJECT X."),
+            narrate("In the middle pod, something floats, curled up in green liquid. A label on the glass: SUBJECT X."),
             kai("It's.. asleep. Okay. Nobody panic. I'll just back away sl-"),
             narrate("Its mouth opens. The glass cracks."));
+
+    // Walking up to the pod again, after losing to it (the scene above plays once)
+    public static final List<Line> POD_AGAIN = List.of(
+            narrate("The glass cracks again. Subject X is coming out."));
 
     // Floor 4's way down is blocked by a boulder: the Brute, asleep (see SleepingBoss). The first time the player
     // walks up to it without both of the janitor's missing pages:
@@ -226,7 +261,7 @@ public class Story {
         return switch (floor) {
             case 1 -> List.of(
                     kai("*pulls on the handles* Locked?! Come on.. come ON!"),
-                    kai("The Principal's office is right down the hall. Of course HE has the key."));
+                    kai("The Principal's office is right behind me. Of course HE has the key."));
             default -> List.of();
         };
     }
@@ -307,10 +342,10 @@ public class Story {
             kai("They didn't just forget those students.. they made themselves forget."));
     public static final List<Line> REGISTER = List.of(
             paper("Register, Room 404", "Every name on the list has been struck through. At the bottom, in fresh "
-                    + "ink: F L O R. As you watch, the R fades away."),
+                    + "ink: K A I. As you watch, the I fades away."),
             kai("That's me. I'm next."),
             kai("No no no.. I'm not fading. I'm right here. My name is Kai!"),
-            kai("*grips the register tight* I'm getting out of here before the L goes too."));
+            kai("*grips the register tight* I'm getting out of here before the A goes too."));
 
     public static final List<Line> YEARBOOK = List.of(
             paper("Yearbook: Room 404", "Every face in the class photo has been scratched out with a pen. One page is "
@@ -329,13 +364,13 @@ public class Story {
     public static List<Line> bossBefore(int floor, int found) {
         return switch (floor) {
             case 4 -> List.of(                   // (Its battle only comes after both pages are read to it)
-                    kai("Those keys... You're the janitor. You stayed up here to look for them."),
+                    kai("Those keys... You're the janitor. You stayed up here to find out who was erasing those kids."),
                     narrate("The Brute flinches. For a moment it looks almost human."));
             case 3 -> List.of(                   // (Her battle only comes after the cards' names are read to her)
                     kai("I know their names now, too. You can let them rest."),
                     narrate("The Whisperer shrieks, and every shelf in the library rattles."));
             case 2 -> switch (found) {
-                case 0 -> List.of(narrate("Something stirs among the pods. It is very, very hungry."));
+                case 0 -> List.of(narrate("Test Subject X drags itself out of the broken glass. It is very, very hungry."));
                 case 1 -> List.of(narrate("Test Subject X. A scrap of a student ID is still stuck to what's left of its sleeve."));
                 default -> List.of(kai("They called you X because they forgot your name. I'm sorry."),
                         narrate("Subject X hesitates. Its mouth closes, just for a moment."));
@@ -358,24 +393,29 @@ public class Story {
                     kai("Okay. Down we go. Don't look back, Kai."));
             case 3 -> List.of(
                     kai("It's quiet again. But a different kind of quiet.. lighter."),
-                    narrate("Far off at the east end of the floor, the haze over the stairs thins and drifts away."));
+                    narrate("Out at the east stairs, the haze over the stairs thins and drifts away."));
             case 2 -> List.of(kai("*catching his breath* It didn't want to hurt me at first.. it just looked lost."));
             case 1 -> List.of(kai("*panting* Detention's over, sir."));
             default -> List.of();
         };
     }
 
-    // Picking up what the boss dropped: what it was (the loot's own text), then what Kai makes of it
-    public static List<Line> bossAfter(int floor, String found) {
+    // Picking up what the boss dropped: what it was (the loot's own text), then what Kai makes of it.
+    // readDay40: he's read Project REMEMBER's day 40 page (Subject Zero got out of pod 2)
+    public static List<Line> bossAfter(int floor, String found, boolean readDay40) {
+        if (floor == 2) {
+            List<Line> lines = new java.util.ArrayList<>(List.of(
+                    narrate(found),
+                    kai("Its brother.. Subject Zero is X's brother?")));
+            if (readDay40) lines.add(think("Pod 2 is still empty. Whatever Subject Zero is, it's outside."));
+            lines.add(kai("If some part of it still remembers him.. maybe this will calm it down."));
+            return lines;
+        }
         List<Line> after = switch (floor) {
             case 3 -> List.of(
                     think("She was holding on to their names. I'll hold on to them now."),
                     kai("Every name.. finally written down where nobody can rub it out."),
-                    kai("The east stairs.. the OTHER end of the building. Great. *sigh*"));
-            case 2 -> List.of(
-                    think("Pod 2 is still empty. Whatever Subject Zero is, it's outside."),
-                    kai("Its brother.. Subject Zero is X's brother?"),
-                    kai("If some part of it still remembers him.. maybe this will calm it down."));
+                    kai("The east stairs are just past the library. Let's go."));
             default -> List.of(
                     think("The Master Key. The front doors are right there."),
                     kai("The Master Key.. this is it. Time to get out of here."));
@@ -390,11 +430,11 @@ public class Story {
 
     public static final List<Line> OUTSIDE = List.of(
             narrate("Cold air. The quadrangle is silent, and every gate in the fence is chained shut."),
-            narrate("The slime trail crosses the grass and fades out somewhere near the south gate."),
+            narrate("The slime trail crosses the grass and fades out on the path down to the south gate."),
             kai("Fresh air.. I almost forgot what it felt like."),
             kai("Every gate's chained.. there has to be another way out of here."),
-            narrate("Then, behind you, something tears itself out of the earth."),
-            kai("The trees... They're alive."),
+            narrate("Then the ground shudders. Out on the grass, every tree creaks."),
+            kai("The trees... are they moving?"),
             kai("Oh come ON! Can't ANYTHING in this school just stay normal?!"),
             tip("SPACE to focus: time slows, and you can type. Type the word over a tree to strike it. "
                     + "SPACE again to move. Focus runs out, so pick your moments."),
@@ -403,10 +443,10 @@ public class Story {
 
     // The first tree felled, and half of them
     public static final List<Line> FIRST_TREE = List.of(
-            kai("*panting* One down.. they're slow, but there's so many of them."),
+            kai("*panting* One down.. they're not fast, but there's so many of them."),
             kai("Keep moving, Kai. Type fast. Don't stop."));
     public static final List<Line> HALF_THE_TREES = List.of(
-            kai("Every root I cut.. they all lead the same way. Toward the south gate."),
+            kai("Every root I cut.. they all lead the same way. Down the path toward the south gate."),
             kai("Something down there is pulling the strings."));
 
     // Subject Zero, hurt, calls up its saplings for the first time; the ground cracks for the first time
@@ -418,31 +458,34 @@ public class Story {
             kai("Move, move, MOVE!"));
 
     // Notices
-    public static final String BREATHING = "Under the leaves by the south gate, something is breathing.";
-    public static final String OUT_OF_FOCUS = "You lose your focus. Catch your breath before you try again.";
+    public static final String BREATHING = "Under a heap of leaves on the path, something is breathing.";
+    public static final String OUT_OF_FOCUS = "Your focus is gone. Give it a moment to come back.";
     public static final String SAPLINGS = "Subject Zero calls up its saplings through the gates!";
 
-    public static String treeFelled(int heal, int left) {
-        return "The Hollow Oak falls. You catch your breath: +" + heal + " HP.\n"
+    // healed: the HP actually got back (none at full health)
+    public static String treeFelled(int healed, int left) {
+        return "The Hollow Oak falls." + (healed > 0 ? " You catch your breath: +" + healed + " HP." : "") + "\n"
                 + (left == 1 ? "1 tree left." : left + " trees left.");
     }
 
-    // When the last tree falls
+    // When the last tree falls (Subject Zero has risen out of its heap)
     // calmed: the player has Subject X's tentacle (see SubjectZero.CALMING_ITEM)
-    public static List<Line> awakening(boolean rememberedEveryone, boolean calmed) {
+    // readPage1, readDay40: he's read Project REMEMBER's page 1 (Subject Zero, the first) and day 40 (pod 2)
+    public static List<Line> awakening(boolean rememberedEveryone, boolean calmed, boolean readPage1, boolean readDay40) {
         List<Line> lines = new java.util.ArrayList<>(List.of(
                 narrate("The last tree falls. Every root in the quadrangle goes still."),
-                narrate("By the south gate, the heap of dead leaves sits up. Every root you cut leads back to it."),
-                say("Subject Zero", "subject_zero", "...STAY... IN... YOUR... SEAT..."),
-                kai("Subject Zero. The one that broke out of pod 2."),
-                rememberedEveryone ? kai("I remember all of them. And I'll remember you.")
-                        : kai("Nobody's forgetting me tonight."),
-                kai("So you're the first one.. the one everybody forgot the longest."),
-                kai("*grips his pen* I'm not sitting back down. Not for you, not for anyone.")));
+                narrate("On the path to the south gate, the heap of dead leaves sits up. Every root you cut leads back to it."),
+                say("Subject Zero", "subject_zero", "...STAY... IN... YOUR... SEAT...")));
+        lines.add(readDay40 ? kai("Subject Zero. The one that broke out of pod 2.")
+                : kai("So that's what the roots led back to.."));
+        lines.add(rememberedEveryone ? kai("I remember all of them. And I'll remember you.")
+                : kai("Nobody's forgetting me tonight."));
+        if (readPage1) lines.add(kai("So you're the first one.. the one everybody forgot the longest."));
+        lines.add(kai("*grips his pen* I'm not sitting back down. Not for you, not for anyone."));
         if (calmed) {
             lines.add(kai("Wait.. I've got something of your brother's."));
-            lines.add(narrate("Kai holds up Subject X's tentacle. Subject Zero freezes, and every root in the "
-                    + "quadrangle goes slack."));
+            lines.add(narrate("Kai holds up Subject X's tentacle. Subject Zero freezes, and the roots under your "
+                    + "feet loosen their grip."));
             lines.add(narrate("It still comes for you. But slower now, as if some part of it is trying to remember."));
         }
         lines.add(tip("Subject Zero's words are longer. When the ground cracks around you, get out of the way: "
@@ -522,6 +565,6 @@ public class Story {
             kai("Okay. Deep breath. Try again, smarter this time."));
 
     // Waking up after losing
-    public static final String WAKE_INSIDE = "You wake up with a gasp, back where you came onto this floor...";
+    public static final String WAKE_INSIDE = "You wake up with a gasp, back where you were last safe...";
     public static final String WAKE_OUTSIDE = "You wake up with a gasp by the main entrance...";
 }

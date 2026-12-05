@@ -277,7 +277,12 @@ public class TileSet {
     public static final int COURT_WIDTH = 14;
     public static final int COURT_HEIGHT = 11;
 
-    public static final int COUNT = 484;
+    // --- The smashed pod Subject Zero broke out of (484-492): 3 x 3 tiles in reading order, as big as
+    //     Test Subject X's pod; only its bottom row is solid (tools/art/make_smashed_pod.py) ---
+    public static final int POD_SMASHED_FIRST = 484;
+    public static final int POD_SMASHED_SIZE = 3;
+
+    public static final int COUNT = 493;
 
     private static final String CLASSROOM_DIR = "/tiles/classroom/";
     private static final String[] CLASSROOM_FILES = {
@@ -468,6 +473,9 @@ public class TileSet {
         for (int i = 0; i < COURT_WIDTH * COURT_HEIGHT; i++) {
             images[COURT_FIRST + i] = load(QUAD_DIR + "court_" + i + ".png");
         }
+        for (int i = 0; i < POD_SMASHED_SIZE * POD_SMASHED_SIZE; i++) {
+            images[POD_SMASHED_FIRST + i] = load(LAB_DIR + "pod_smashed_" + i + ".png");
+        }
 
         java.util.Arrays.fill(solid, true);
         for (int id : WALKABLE) {
@@ -496,6 +504,9 @@ public class TileSet {
         solid[BUS_FIRST + 2 * BUS_WIDTH + BUS_LADDER_COL] = false;   // ...and the ladder up to it
         for (int i = 0; i < COURT_WIDTH * COURT_HEIGHT; i++) {
             solid[COURT_FIRST + i] = false;                  // The court is painted on the ground
+        }
+        for (int i = 0; i < POD_SMASHED_SIZE * (POD_SMASHED_SIZE - 1); i++) {
+            solid[POD_SMASHED_FIRST + i] = false;            // The smashed pod's top: you walk past behind it
         }
         for (int row = 1; row < STAIRCASE_HEIGHT; row++) {
             for (int col : new int[] {1, 2, 4, 5}) {

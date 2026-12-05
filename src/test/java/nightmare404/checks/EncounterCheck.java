@@ -151,13 +151,56 @@ public class EncounterCheck {
         put(stacks, 7, 10); started = null; ticks(90);     // In the open, in its aisle
         check("in the open, in its aisle: it sees the player and comes after them", started == shelfWorm);
         gp.inBattle = false;
+
+        shelfWorm.reset();
+        putPx(stacks, shelfWorm.x + 32 * 7 / 2, shelfWorm.y);   // 3.5 tiles along its aisle, in the open
+        shelfWorm.update(p);
+        check("it notices the player 3.5 tiles away in the open (within " + Monster.NOTICE_RANGE / 32 + " tiles)",
+                shelfWorm.chasing);
+        shelfWorm.reset();
+        putPx(stacks, shelfWorm.x + 32 * 9 / 2, shelfWorm.y);   // 4.5 tiles: too far to notice
+        shelfWorm.update(p);
+        check("...but not 4.5 tiles away", !shelfWorm.chasing);
+
+        System.out.println("3c. Out of sight, a monster follows the player's breadcrumbs");
+        // The player runs from the Bookworm: right to the gap in the shelves, down, left along row 12, down
+        // past the shelves' end and back along row 14, out of its sight round two corners. (Moved 8 px for
+        // every step of the Bookworm, so they stay ahead of it.)
+        int[][] escape = {{10, 10}, {10, 12}, {3, 12}, {3, 14}, {7, 14}};
+        for (int clearTrail = 0; clearTrail < 2; clearTrail++) {
+            shelfWorm.reset();
+            put(stacks, 7, 10);
+            shelfWorm.update(p);                            // It notices them
+            boolean noticed = shelfWorm.chasing;
+            for (int[] to : escape) {
+                while (p.x != to[0] * 32 || p.y != to[1] * 32) {
+                    p.x += Integer.signum(to[0] * 32 - p.x) * Math.min(8, Math.abs(to[0] * 32 - p.x));
+                    p.y += Integer.signum(to[1] * 32 - p.y) * Math.min(8, Math.abs(to[1] * 32 - p.y));
+                    p.update();                             // (Drops a breadcrumb every 16 px)
+                    shelfWorm.update(p);
+                }
+            }
+            boolean hiddenNow = !shelfWorm.canSee(p);
+            if (clearTrail == 1) p.crumbs.clear();          // The second time: no trail to follow
+            int t = 0;
+            while (t < 400 && !shelfWorm.touches(p) && shelfWorm.chasing) { shelfWorm.update(p); t++; }
+            if (clearTrail == 0) {
+                check("round two corners and out of sight, it follows their trail and finds them (" + t + " ticks, "
+                        + p.crumbs.size() + " breadcrumbs)", noticed && hiddenNow && shelfWorm.touches(p));
+            } else {
+                check("with no trail to follow, it gives up where it last saw them", noticed && hiddenNow
+                        && !shelfWorm.chasing && !shelfWorm.touches(p));
+            }
+        }
+        check("the breadcrumbs are forgotten in another room", leaveAndCount(stacks) == 1);
         shelfWorm.reset();
         for (Monster m : others) { m.defeated = false; m.reset(); }
 
         System.out.println("4. After a battle");
         gp.endBattle(mimic, new BattleResult(true, 63, 2));
         check("won: the Desk Mimic is gone for good", mimic.defeated);
-        check("won: health and first aid kits carry over (63 HP, 2 kits)", p.health == 63 && p.kits == 2 && !gp.inBattle);
+        int kitDropped = gp.notice().contains("First Aid Kit") ? 1 : 0;   // (A beaten monster may drop one at random)
+        check("won: health and first aid kits carry over (63 HP, 2 kits)", p.health == 63 && p.kits == 2 + kitDropped && !gp.inBattle);
         Monster wraith = r402.monsters.get(1);
         put(r402, 12, 12);
         wraith.x = 12 * 32; wraith.y = 10 * 32;     // Pretend it chased the player down
@@ -476,6 +519,13 @@ public class EncounterCheck {
                 fought && p.keys.contains(key) && key.equals(f.exitKey));
     }
 
+    // Walks the player into another room and back: how many breadcrumbs are left (just the one they're on)
+    static int leaveAndCount(Room room) {
+        Room other = room.floor.head;
+        put(other, 2, 10);
+        put(room, 7, 10);
+        return p.crumbs.size();
+    }
     static void putPx(Room room, int x, int y) { gp.currentRoom = room; p.x = x; p.y = y; p.update(); }
 
     // True if the tree's own tiles are on the map where it stands

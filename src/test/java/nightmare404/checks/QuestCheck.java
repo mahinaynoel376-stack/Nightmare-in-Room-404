@@ -16,6 +16,8 @@ import nightmare404.entity.SubjectZero;
 import nightmare404.entity.TreeMonster;
 import nightmare404.main.GamePanel;
 import nightmare404.story.Line;
+import nightmare404.story.Objectives;
+import nightmare404.story.Story;
 import nightmare404.story.Quest;
 import nightmare404.story.Quests;
 import nightmare404.tile.TileSet;
@@ -59,7 +61,7 @@ public class QuestCheck {
         System.out.println("1. The opening");
         ticks(1);
         check("the game opens with the intro in Room 404", gp.dialogue.said("STAY IN YOUR SEAT") && gp.currentRoom.name.equals("Room 404"));
-        check("...which explains the controls and the clues", gp.dialogue.said("J opens your journal") && gp.dialogue.said("20%"));
+        check("...which explains the controls and the clues", gp.dialogue.said("J opens your journal") && gp.dialogue.said("Find all ten"));
 
         System.out.println("2. The dialogue box");
         DialogueBox box = new DialogueBox();
@@ -109,7 +111,7 @@ public class QuestCheck {
         started = null;
         ticks(1);                                          // (A moment back in Room 404...)
         put(hall404, 8, 8); ticks(1 + nightmare404.entity.FirstBlob.DROP_TICKS + 5);   // (...then out through the door again)
-        check("out again: it's still up there, and drops again", started == firstFight && gp.dialogue.said("still up there"));
+        check("out again: it's still there, waiting, and comes for him again", started == firstFight && gp.dialogue.said("still there in the hallway"));
         gp.inBattle = false;
         gp.endBattle(firstFight, won());
         check("winning it: Kai catches his breath and decides to look for the logbook's pages", firstFight.defeated
@@ -242,7 +244,7 @@ public class QuestCheck {
         put(hall, 7, 10); hold("D", 120);
         Room quad = w.quadrangle;
         check("through the main entrance, outside, and the scene plays", gp.currentRoom == quad
-                && gp.dialogue.said("tears itself out of the earth") && gp.dialogue.said("SPACE to focus"));
+                && gp.dialogue.said("are they moving?") && gp.dialogue.said("SPACE to focus"));
         check("going outside moves the checkpoint to the main entrance", p.checkpointRoom == quad);
         SubjectZero zero = w.finalBoss;
         check("Subject Zero sleeps up the path from the south gate, and can't be struck or grab anyone", zero.asleep()
@@ -367,7 +369,7 @@ public class QuestCheck {
         check("the last tree falls: Subject Zero wakes, with a few words of its own", zero.awake() && zero.hunting()
                 && gp.dialogue.said("STAY... IN... YOUR... SEAT") && gp.dialogue.said("I remember all of them"));
         check("  halfway through the trees, Kai saw where the roots lead; facing it, he won't sit down",
-                gp.dialogue.said("Toward the south gate") && gp.dialogue.said("I'm not sitting back down"));
+                gp.dialogue.said("toward the south gate") && gp.dialogue.said("I'm not sitting back down"));
 
         System.out.println("11. Subject Zero");
         check("without Subject X's tentacle (Test Subject X left alone), it's the full, harder fight: speed "
@@ -378,8 +380,8 @@ public class QuestCheck {
                 SubjectZero.speed(p) < SubjectZero.HUNT_SPEED && stand.rootEvery() > LastStand.ROOT_EVERY);
         p.keys.remove(SubjectZero.CALMING_ITEM);
         check("  and when it wakes, Kai holds the tentacle up to it (only if he has it)",
-                nightmare404.story.Story.awakening(true, true).stream().anyMatch(l -> l.text().contains("something of your brother's"))
-                && nightmare404.story.Story.awakening(true, false).stream().noneMatch(l -> l.text().contains("brother")));
+                nightmare404.story.Story.awakening(true, true, true, true).stream().anyMatch(l -> l.text().contains("something of your brother's"))
+                && nightmare404.story.Story.awakening(true, false, true, true).stream().noneMatch(l -> l.text().contains("brother")));
         p.items.hallPasses = 20;
         put(quad, 24, 5); ticks(40);
         ticks(5);
@@ -480,6 +482,34 @@ public class QuestCheck {
         gp4.rightPressed = gp4.sprintPressed = false;
         for (int i = 0; i < Player.STAMINA_MAX / 2 / Player.REST_STILL; i++) f.update();
         check("standing still, he gets his breath back (half full: he can run again)", !f.outOfBreath);
+
+        // The note in the corner: what to do next, step by step (see Objectives)
+        GamePanel gp5 = new GamePanel();
+        nightmare404.world.Floor top4 = gp5.world.floor4;
+        String start = Objectives.next(gp5);
+        gp5.world.firstFight.defeated = true;
+        String pages = Objectives.next(gp5);
+        for (Clue c : top4.quest.clues) gp5.kai.clues.add(c.id);
+        String recite = Objectives.next(gp5);
+        ((SleepingBoss) top4.boss).wake();
+        String bruteStep = Objectives.next(gp5);
+        top4.boss.defeated = true;
+        String down = Objectives.next(gp5);
+        check("Floor 4's next steps: the hallway, the pages, the boulder, the Brute, the stairs",
+                start.equals(Story.NEXT_HALLWAY) && pages.equals(Story.NEXT_4_PAGES) && recite.equals(Story.NEXT_4_RECITE)
+                && bruteStep.equals(Story.NEXT_4_BRUTE) && down.equals(Story.NEXT_4_DOWN));
+        gp5.peaceful();
+        gp5.currentRoom = gp5.world.quadrangle;
+        TreeMonster oneTree = gp5.world.trees().get(0);
+        oneTree.defeated = false;
+        gp5.world.finalBoss.defeated = false;
+        String trees = Objectives.next(gp5);
+        oneTree.defeated = true;
+        String zeroStep = Objectives.next(gp5);
+        gp5.dawn.begin(false);
+        String gate = Objectives.next(gp5);
+        check("outside: the trees (\"" + trees + "\"), Subject Zero, then the south gate",
+                trees.equals(Story.nextTrees(1)) && zeroStep.equals(Story.NEXT_ZERO) && gate.equals(Story.NEXT_GATE));
 
         System.out.println(fails == 0 ? "ALL PASSED" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);

@@ -132,8 +132,8 @@ public class Director {
     // into it starts its battle, like any boss.)
     private void wakeUp(SleepingBoss boss) {
         if (!boss.needsClues) {
-            play(Story.POD, () -> {
-                Sound.play("thump");             // The pod bursts
+            play(seen.add("pod") ? Story.POD : Story.POD_AGAIN, () -> {   // (The whole scene once)
+                Sound.play("glass");             // The pod bursts: its glass shatters
                 boss.wake();
             });
             return;
@@ -142,7 +142,7 @@ public class Director {
         String notice = Story.boulderNotice(q.found(gp.kai.clues), q.clues.size());
         if (q.complete(gp.kai.clues)) {
             play(Story.RECITE, () -> {
-                Sound.play("thump");             // The boulder stirs
+                Sound.play("crumble", 0.6);      // The boulder stirs: stone cracking, bits falling off
                 boss.wake();
             });
         } else if (seen.add("boulder")) {
@@ -271,7 +271,8 @@ public class Director {
     // Subject Zero has risen (GamePanel tells us): its words, with the camera still on it, then the
     // camera goes back to the player and the fight starts
     public void zeroRose() {
-        play(Story.awakening(allCluesFound(), gp.kai.keys.contains(SubjectZero.CALMING_ITEM)), gp::stopWatching);
+        play(Story.awakening(allCluesFound(), gp.kai.keys.contains(SubjectZero.CALMING_ITEM),
+                gp.kai.clues.contains("2F-1"), gp.kai.clues.contains("2F-2")), gp::stopWatching);
     }
 
     // Hurt, Subject Zero calls up its saplings (see LastStand); Kai has something to say the first time
@@ -326,7 +327,7 @@ public class Director {
         Sound.play("clue");
         String supplies = m.loot.supplies();
         String notice = "Found: " + m.loot.key() + (supplies.isEmpty() ? "" : "\n" + supplies);
-        List<Line> lines = m.boss ? Story.bossAfter(m.room.floor.number, m.loot.found())
+        List<Line> lines = m.boss ? Story.bossAfter(m.room.floor.number, m.loot.found(), gp.kai.clues.contains("2F-2"))
                 : Story.found(m.enemy.name(), m.loot.found());
         play(lines, () -> gp.showNotice(notice, 300));
     }

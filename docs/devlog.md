@@ -635,6 +635,56 @@ The script's typos were tidied in the game ("At least", "what's", a closing `*`)
 **Problems:** the first loops were measured for clicks and level jumps at the seam. The only big jumps were where the music itself starts a section (Sanctuary in the Shadows starts each 23-second section with a hit), so they were kept.
 **Checks:** the new `AudioCheck`: every loop and sound the game asks for has its file, a 16-bit WAV Java can read; the right music and loop from waking up, through each floor, the library, the haze, the labs and the Containment Lab, outside, Subject Zero awake and beaten, to the ending; a voice for every monster; the volume steps. All 14 checks pass (686 tests). The music, crossfades, sounds and volume were played through a virtual sound card and recorded. The real game was played the same way from the main menu into a new game, and so was the JAR.
 
+## 2026-12-05 — Breadcrumbs, truer dialogue, a "NEXT" step on the note, new sounds and the smashed pod
+
+**Goal:** (1) the user asked whether the monsters use breadcrumb tracking: they didn't. A monster remembered one point, where it last saw Kai, and gave up the moment it got there. (2) Make the dialogue match what the game actually does. (3) Redesign the objective note so it says what to do next. Then, added mid-way: a sound for winning a battle, the golem (the Brute) crumbling, and Test Subject X's pod glass breaking; and the other, smashed containment pod made the same size as X's.
+**What happened:**
+- **Breadcrumbs** (`Player.crumbs`, `Monster.update`): Kai leaves one every 16 px he walks (the last 40, forgotten when he changes room or wakes up after a loss). A chasing monster that loses sight of him goes to where it last saw him, then to the newest breadcrumb it can see from there, round corners, for up to 3 seconds (`SEARCH_TICKS`). With no breadcrumb in sight it gives up and walks home as before. Breadcrumbs in a doorway are skipped (monsters can't step into one). A monster stuck against a desk or shelf now steps sideways for a moment (`startSidestep`), like the quadrangle's trees do, instead of pushing until it gives up. `canSee` now also takes a point.
+- **Dialogue** (`Story`): about 25 lines fixed against the code:
+  - The intro no longer says clues take 20% off a boss: they don't any more. It now says you need them to get past the boss on most floors, and that there are ten.
+  - The register said "F L O R".
+  - The pods: most are whole.
+  - The Floor 3 east stairs are next to the library, not "the OTHER end".
+  - Kai doesn't know the Chemistry Lab yet when he tries the Containment door.
+  - Floor 4 has no "janitor's keys" mechanic.
+  - The Principal's office is right behind the front doors.
+  - The quadrangle: Subject Zero's heap is on the path, and the trees haven't moved yet when the scene plays.
+  - "Catch your breath" was mixed up with focus.
+  - The retry line for the first blob (it waits on the floor, not on the ceiling).
+  - The turn-clock tip.
+  - The heal message only counts HP actually got back.
+  - The awakening and the tentacle scene only mention "pod 2" and "the first one" if Kai read those Floor 2 pages.
+  - The pod scene plays once (then one line on retries).
+  - Test Subject X's before-fight line: it's already out of its pod.
+  - Stale comments in `Encounters` too, and the game script is re-synced.
+- **The note** (`ui/QuestTracker`, new `story/Objectives`): under the title, a red-pen "NEXT" step worked out from the game's state, floor by floor. For example: get out of Room 404; find the two pages (Rooms 402 and 403); read them to the boulder on the West Stairs; beat the Brute; take the West Stairs. Outside: fell the Oaks (N left), beat Subject Zero, walk out the south gate. When the step changes it's highlighted yellow for two seconds, like a marker pen. An unfound clue now says where it is ("??? — Room 402"). The note is a little wider (240 px).
+- **Sounds** (`tools/audio/make_extra_sfx.py`, made from scratch with numpy since they aren't in the soundtrack folder): `win` (a rising bell chime over a warm swell) when any battle is won; `crumble` (rumble, thuds, falling rocks) when the Brute is beaten, and quieter when the boulder wakes; `glass` (a crack, then tinkling shards) when Test Subject X's pod bursts, in place of the old thump.
+- **The smashed pod** (`tools/art/make_smashed_pod.py`): it was one small tile while Test Subject X's pod is drawn about 3 × 2¼ tiles. It's now X's own pod, the same size, emptied and smashed (jagged glass, the last of the liquid leaking out), as 3 × 3 tiles where the 'Q' was. Only its bottom row is solid.
+**Problems:** a check for winning a battle (63 HP, 2 kits) failed now and then. A beaten monster can drop a random First Aid Kit (about 1 time in 5), so the check now allows for it.
+**Decisions:** the breadcrumbs go no further than the room, so monsters still never chase from room to room. The objective text lives in `Story` with the rest. The battle incident-report signatures (most say "last entry") were left alone for now.
+**Checks:** EncounterCheck 3c: round two corners out of sight, the Bookworm follows the trail and catches Kai. With the trail wiped it gives up where it last saw him, and the breadcrumbs reset in another room. QuestCheck: the next steps on Floor 4 and outside. All 14 checks pass.
+
+## 2026-12-05 — Monsters notice Kai sooner, and Kai attacks by thinking
+
+**Goal:** make the monsters' pick-up radius a bit bigger, and give Kai an attack animation: two fingers to his head, thinking.
+**What happened:**
+- `Monster.NOTICE_RANGE` 3 → 4 tiles (still only if it can see him), and `GIVE_UP_RANGE` 6 → 7 tiles, so there's still room between noticing him and losing sight.
+- **The pose** (`tools/art/make_kai_think.py`): four frames from his own walking sprites. His hanging arm is painted out and drawn bent up: first his hand coming up, then two fingers at his temple with a small spark of light. Front on (`down_think_1/2`, with his eyes narrowed) and side on (`right_think_1/2`).
+  - Word battle: while he attacks (`attackPose`), the hand comes up for the first 8 frames, then the fingers go to his temple (a thrown textbook goes straight to the second frame). Before, the battle looked for a `down_idle_attack.png` that didn't exist, so he never moved.
+  - Typing race: hand up at the first letter, fingers to his temple for the rest of the word.
+  - Outside: while focusing (typing words at the trees), he holds the pose on the map.
+**Checks:** EncounterCheck: a Bookworm notices Kai 3.5 tiles away in the open, but not 4.5. All 14 checks pass. Screenshots taken of the pose in a word battle, a typing race and outside.
+
+## 2026-12-05 — A better victory sound
+
+**Goal:** the made-up chime after a battle sounded goofy and boring; find a fitting one online.
+**What happened:** searched OpenGameArt and Freesound for a dark victory sting. The best fit is the **Horror Sound Effects Library** by Little Robot Sound Factory (OpenGameArt, CC-BY 3.0): its jingles were made for horror games. Two of them are used, converted by `tools/audio/make_victory_sfx.py` (48 kHz 24-bit → 44.1 kHz 16-bit stereo, at the game's loudness):
+- `win.wav` ← `Jingle_Achievement_00`: one dark, heavy orchestral swell (3 s), after an ordinary monster (word battle and typing race).
+- `win_boss.wav` ← `Jingle_Win_00`: four heavy beats and a long tail (6.5 s), after a floor's boss (`BattleScreen.BOSSES`).
+The synthesised chime is gone from `make_extra_sfx.py` (it still makes the crumble and glass sounds).
+**Decisions:** CC-BY means the game must credit the author. `src/main/resources/CREDITS.txt` does, and it ships inside the JAR. It links the OpenGameArt page rather than the author's old website, which a comment on that page says has been taken over. The `Jingle_Lose_00` from the same library could replace the defeat sound later.
+**Checks:** all 14 pass.
+
 ## Open issues and ideas
 
 - ~~Redraw `down_idle`'s head to match the walk frames~~ (done: the new sprites, 2026-11-12; Down walks `walk1 → idle → walk2 → idle` again).

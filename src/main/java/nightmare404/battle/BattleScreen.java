@@ -30,8 +30,11 @@ public class BattleScreen {
 
     // ---- The player ----
     static final String HERO_NAME = "Kai";     
-    static final String HERO_SPRITE = "/characters/player/down_idle";   // The game's own player sprite    
-    public static final int HERO_MAX_HP = 100;          
+    static final String HERO_SPRITE = "/characters/player/down_idle";   // The game's own player sprite
+    static final String HERO_THINK_1 = "/characters/player/down_think_1";   // Attacking: hand coming up...
+    static final String HERO_THINK_2 = "/characters/player/down_think_2";   // ...two fingers to his temple    
+    public static final int HERO_MAX_HP = 100;
+    static final java.util.Set<String> BOSSES = java.util.Set.of("Brute", "Whisperer", "Test Subject X", "Principal");          
 
     // ---- First aid kits (the healing item, bottom left) ----
     public static final int START_KITS = 3;             
@@ -674,9 +677,14 @@ public class BattleScreen {
         void enemyDefeated() {
             then(20, () -> {
                 foe.dying = true;
-                Sound.play("thump");             // It collapses
+                // It collapses. The Brute, made of stone, crumbles to pieces.
+                Sound.play(enemy.name().equals("Brute") ? "crumble" : "thump");
             });
-            then(60, () -> showBanner("The " + enemy.name() + " collapses into the dark...", 120));
+            then(60, () -> {
+                showBanner("The " + enemy.name() + " collapses into the dark...", 120);
+                // Won: a dark orchestral sting; a floor's boss gets the longer one (see make_victory_sfx.py)
+                Sound.play(BOSSES.contains(enemy.name()) ? "win_boss" : "win");
+            });
             then(60, null);
             then(0, () -> won = true);
         }
@@ -873,7 +881,12 @@ public class BattleScreen {
                 // Pick the pose: name_attack.png while attacking, name_hurt.png while hit, otherwise name.png.
                 String key = isHero ? HERO_SPRITE : enemy.sprite();
                 BufferedImage img = null;
-                if (f.attackPose > 0) img = Sprites.get(key + "_attack", false);
+                if (isHero && f.attackPose > 0) {
+                    // Kai attacks by thinking: his hand comes up (the first 8 frames of a word attack),
+                    // then two fingers to his temple (see tools/art/make_kai_think.py)
+                    img = Sprites.get(f.attackPose > 32 ? HERO_THINK_1 : HERO_THINK_2, false);
+                }
+                else if (f.attackPose > 0) img = Sprites.get(key + "_attack", false);
                 else if (f.shake > 0) img = Sprites.get(key + "_hurt", false);
                 if (img == null) img = Sprites.get(key, true);
                 if (img != null) Sprites.drawFit(g2, img, x + dx, y, isHero ? 150 : 170);

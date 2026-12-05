@@ -33,3 +33,32 @@ Java can only play WAV files by itself, so everything becomes a 16-bit WAV:
 - **Footsteps and typewriter keys** are picked out of longer recordings: the four clearest single steps (or clacks) in each.
 
 To use a different part of a track, or another file, change its line in `MUSIC`, `AMBIENCE` or `SFX`: the file (part of its name), where to start, how long, and how loud. Which sound plays when is decided in the game's code: `audio/Music.java` (the music and the loops) and wherever `Sound.play` is called.
+
+## Sounds made from scratch
+
+`make_extra_sfx.py` makes two sounds that aren't in the soundtrack folder, out of simple waves and noise
+(no files needed, just numpy), at the same loudness as the rest:
+
+| Sound | What | Played |
+|---|---|---|
+| `sfx/crumble.wav` | a deep rumble, heavy thuds, and rocks clattering down | the Brute crumbling when it's beaten; quieter, when the boulder wakes |
+| `sfx/glass.wav` | a sharp crack, then glass shards tinkling down | Test Subject X's pod bursting |
+
+```
+python tools/audio/make_extra_sfx.py
+```
+
+## Victory stings (from a sound library)
+
+`make_victory_sfx.py` takes two jingles from the **Horror Sound Effects Library** by Little Robot Sound Factory
+(https://opengameart.org/content/horror-sound-effects-library, **CC-BY 3.0**: the game credits them in
+`src/main/resources/CREDITS.txt`, which goes into the JAR). Download its zip, then:
+
+```
+python tools/audio/make_victory_sfx.py "C:\Users\<you>\Downloads\Horror Sound Library.zip"
+```
+
+| Sound | From | Played |
+|---|---|---|
+| `sfx/win.wav` | `Jingle_Achievement_00`: one dark, heavy orchestral swell (3 s) | after beating an ordinary monster (word battle and typing race) |
+| `sfx/win_boss.wav` | `Jingle_Win_00`: four heavy beats and a long tail (6.5 s) | after beating a floor's boss (the Brute, the Whisperer, Test Subject X, the Principal) |
