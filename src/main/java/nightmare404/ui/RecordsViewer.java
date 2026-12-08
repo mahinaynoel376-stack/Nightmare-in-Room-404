@@ -6,38 +6,45 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import javax.swing.JPanel;
+
+import nightmare404.main.Main;
 
 // The main menu's Journal when there's no game to look at: just the records (the monsters' photo cards,
 // place by place, and the clues and endings, from every game ever played: see main.Records), on the
 // journal's paper.
 // A / D turn the page; J, Esc or Enter go back to the menu.
-public class RecordsViewer extends JPanel {
-    private final Runnable back;
+public class RecordsViewer extends JPanel implements KeyListener {
     private int page = 1;                   // As in Journal: 1 to 5 the places' cards, then the clues and endings
 
-    public RecordsViewer(Runnable back) {
-        this.back = back;
+    public RecordsViewer() {
         setPreferredSize(new Dimension(800, 608));
         setBackground(Color.BLACK);
         setFocusable(true);
-        addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent e) {
-                int k = e.getKeyCode();
-                if (k == KeyEvent.VK_A || k == KeyEvent.VK_LEFT) turn(-1);
-                if (k == KeyEvent.VK_D || k == KeyEvent.VK_RIGHT) turn(1);
-                if (k == KeyEvent.VK_ESCAPE || k == KeyEvent.VK_J || k == KeyEvent.VK_ENTER) back.run();
-            }
-        });
+        addKeyListener(this);
+    }
+
+    public void keyPressed(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k == KeyEvent.VK_A || k == KeyEvent.VK_LEFT) turn(-1);
+        if (k == KeyEvent.VK_D || k == KeyEvent.VK_RIGHT) turn(1);
+        if (k == KeyEvent.VK_ESCAPE || k == KeyEvent.VK_J || k == KeyEvent.VK_ENTER) Main.showMenu();
+    }
+
+    public void keyReleased(KeyEvent e) {
+    }
+
+    public void keyTyped(KeyEvent e) {
     }
 
     // The page before or after (there's no "This game" page here: it goes round 1 to the last)
     public void turn(int step) {
         int pages = Journal.PAGES.length - 1;
-        page = Math.floorMod(page - 1 + step, pages) + 1;
+        page = page + step;
+        if (page < 1) page = pages;             // (Round from the last page to the first, and back)
+        if (page > pages) page = 1;
         repaint();
     }
 

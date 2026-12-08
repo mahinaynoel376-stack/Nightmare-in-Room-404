@@ -6,6 +6,7 @@ import java.awt.geom.*;
 import javax.swing.*;
 
 import nightmare404.audio.Sound;
+import nightmare404.main.Main;
 import nightmare404.main.SaveGame;
 import nightmare404.main.Settings;
 
@@ -14,7 +15,7 @@ import nightmare404.main.Settings;
  *  It's drawn on a 1280 x 720 stage, scaled to fit the window. In the game's 800 x 608 window the
  *  stage is wider than the window is tall, so the hallway carries on above and below it.
  *  Continue is greyed out until there's a game to go back to (see Main). */
-public class MainMenu extends JPanel {
+public class MainMenu extends JPanel implements ActionListener, KeyListener, MouseListener, MouseMotionListener {
     private static final int STAGE_W = 1280, STAGE_H = 720;
     private static final Color BLOOD = new Color(156, 15, 23), TAPE = new Color(242, 194, 0);
     private static final Color INK = new Color(207, 216, 210), DIM = new Color(111, 127, 120),
@@ -24,7 +25,6 @@ public class MainMenu extends JPanel {
             "Your clues, and every creature and ending", "Turn timer, lights, music and sounds", "Close the game"};
     private static final int START = 0, CONTINUE = 1, LOAD = 2, JOURNAL = 3, OPTIONS = 4, QUIT = 5;
 
-    private final Runnable start, cont, load, journal, quit;
     private boolean inProgress;            // There's a game to continue
     private boolean options;               // The Options list is showing instead of the main one
     private boolean picking;               // The difficulty list is showing (after Start Game)
@@ -34,43 +34,77 @@ public class MainMenu extends JPanel {
     private double scale = 1, offX, offY;  // How the stage was fitted into the window when last drawn
     private final Timer timer;
 
-    public MainMenu(Runnable start, Runnable cont, Runnable load, Runnable journal, Runnable quit) {
-        this.start = start;
-        this.cont = cont;
-        this.load = load;
-        this.journal = journal;
-        this.quit = quit;
+    public MainMenu() {
         setPreferredSize(new Dimension(STAGE_W, STAGE_H));
         setBackground(Color.BLACK);
         setFocusable(true);
-        addMouseMotionListener(new MouseMotionAdapter() {
-            public void mouseMoved(MouseEvent e) {
-                hover = lineAt(e.getPoint());
-                if (hover >= 0 && enabled(hover)) sel = hover;
-            }
-        });
-        addMouseListener(new MouseAdapter() {
-            public void mousePressed(MouseEvent e) {
-                requestFocusInWindow();
-                int line = lineAt(e.getPoint());
-                if (line >= 0) choose(line);
-            }
-        });
-        addKeyListener(new KeyAdapter() {
-            public void keyPressed(KeyEvent e) {
-                int k = e.getKeyCode();
-                if (k == KeyEvent.VK_W || k == KeyEvent.VK_UP) move(-1);
-                if (k == KeyEvent.VK_S || k == KeyEvent.VK_DOWN) move(1);
-                if (k == KeyEvent.VK_ENTER || k == KeyEvent.VK_SPACE || k == KeyEvent.VK_E) choose(sel);
-                if (k == KeyEvent.VK_ESCAPE && options) showOptions(false);
-                if (k == KeyEvent.VK_ESCAPE && picking) showPicking(false);
-            }
-        });
-        timer = new Timer(40, e -> {
-            drip = Math.min(1f, drip + 0.004f);
-            flicker = (Settings.flicker && Math.random() < 0.015) ? 6 : Math.max(0, flicker - 1);
-            repaint();
-        });
+        addMouseMotionListener(this);
+        addMouseListener(this);
+        addKeyListener(this);
+        timer = new Timer(40, this);       // The animation: actionPerformed runs 25 times a second
+    }
+
+    // The animation only runs while the menu is on screen (see Main.show)
+    public void startAnimation() {
+        timer.start();
+    }
+
+    public void stopAnimation() {
+        timer.stop();
+    }
+
+    // One step of the animation: the blood runs down, and now and then the light flickers
+    public void actionPerformed(ActionEvent e) {
+        drip = Math.min(1f, drip + 0.004f);
+        if (Settings.flicker && Math.random() < 0.015) {
+            flicker = 6;
+        } else {
+            flicker = Math.max(0, flicker - 1);
+        }
+        repaint();
+    }
+
+    // ---------------------------------------------------------------- keys and mouse
+
+    public void keyPressed(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k == KeyEvent.VK_W || k == KeyEvent.VK_UP) move(-1);
+        if (k == KeyEvent.VK_S || k == KeyEvent.VK_DOWN) move(1);
+        if (k == KeyEvent.VK_ENTER || k == KeyEvent.VK_SPACE || k == KeyEvent.VK_E) choose(sel);
+        if (k == KeyEvent.VK_ESCAPE && options) showOptions(false);
+        if (k == KeyEvent.VK_ESCAPE && picking) showPicking(false);
+    }
+
+    public void keyReleased(KeyEvent e) {
+    }
+
+    public void keyTyped(KeyEvent e) {
+    }
+
+    public void mouseMoved(MouseEvent e) {
+        hover = lineAt(e.getPoint());
+        if (hover >= 0 && enabled(hover)) sel = hover;
+    }
+
+    public void mousePressed(MouseEvent e) {
+        requestFocusInWindow();
+        int line = lineAt(e.getPoint());
+        if (line >= 0) choose(line);
+    }
+
+    public void mouseDragged(MouseEvent e) {
+    }
+
+    public void mouseClicked(MouseEvent e) {
+    }
+
+    public void mouseReleased(MouseEvent e) {
+    }
+
+    public void mouseEntered(MouseEvent e) {
+    }
+
+    public void mouseExited(MouseEvent e) {
     }
 
     /** Whether there's a game to continue (in progress, or saved), so Continue can be chosen. Called each time
@@ -82,10 +116,6 @@ public class MainMenu extends JPanel {
         hover = -1;
         sel = inProgress ? CONTINUE : START;
     }
-
-    // The animation only runs while the menu is on screen
-    @Override public void addNotify() { super.addNotify(); timer.start(); }
-    @Override public void removeNotify() { timer.stop(); super.removeNotify(); }
 
     // ---------------------------------------------------------------- choosing
 
@@ -100,20 +130,20 @@ public class MainMenu extends JPanel {
 
     private String hint(int i) {
         if (picking) {
-            return switch (i) {
-                case 0 -> "Slower outside, fewer monsters, more explosions";
-                case 1 -> "Tougher monsters, shorter timers, full fight";
-                default -> "Back to the menu";
-            };
+            if (i == 0) return "Slower outside, fewer monsters, more explosions";
+            if (i == 1) return "Tougher monsters, shorter timers, full fight";
+            return "Back to the menu";
         }
-        if (!options) return !enabled(i) ? (i == LOAD ? "No saves yet" : "Start a game first") : HINTS[i];
-        return switch (i) {
-            case 0 -> "A clock on each of your turns in the word battles";
-            case 1 -> "Flickering lights in the hallways and the battles";
-            case 2 -> "How loud the music is";
-            case 3 -> "How loud the sounds are: footsteps, doors, monsters";
-            default -> "Back to the menu";
-        };
+        if (!options) {
+            if (enabled(i)) return HINTS[i];
+            if (i == LOAD) return "No saves yet";
+            return "Start a game first";
+        }
+        if (i == 0) return "A clock on each of your turns in the word battles";
+        if (i == 1) return "Flickering lights in the hallways and the battles";
+        if (i == 2) return "How loud the music is";
+        if (i == 3) return "How loud the sounds are: footsteps, doors, monsters";
+        return "Back to the menu";
     }
 
     private boolean enabled(int i) {
@@ -127,7 +157,9 @@ public class MainMenu extends JPanel {
     private void move(int step) {
         int n = lines().length;
         for (int k = 0; k < n; k++) {
-            sel = Math.floorMod(sel + step, n);
+            sel = sel + step;                           // (Round from the top to the bottom, and back)
+            if (sel < 0) sel = n - 1;
+            if (sel >= n) sel = 0;
             if (enabled(sel)) {
                 Sound.play("key");
                 return;
@@ -140,32 +172,35 @@ public class MainMenu extends JPanel {
         sel = i;
         Sound.play("tick");
         if (picking) {
-            switch (i) {
-                case 0 -> { Settings.hard = false; picking = false; start.run(); }
-                case 1 -> { Settings.hard = true; picking = false; start.run(); }
-                default -> showPicking(false);
+            if (i == 0 || i == 1) {
+                Settings.hard = i == 1;
+                picking = false;
+                Main.startGame();
+            } else {
+                showPicking(false);
             }
             return;
         }
         if (options) {
-            switch (i) {
-                case 0 -> Settings.turnTimer = !Settings.turnTimer;
-                case 1 -> Settings.flicker = !Settings.flicker;
-                case 2 -> Settings.musicVolume = Settings.nextVolume(Settings.musicVolume);   // (Heard at once:
-                case 3 -> Settings.soundVolume = Settings.nextVolume(Settings.soundVolume);   //  the menu's music plays)
-                default -> showOptions(false);
+            if (i == 0) {
+                Settings.turnTimer = !Settings.turnTimer;
+            } else if (i == 1) {
+                Settings.flicker = !Settings.flicker;
+            } else if (i == 2) {          // (Heard at once: the menu's music plays)
+                Settings.musicVolume = Settings.nextVolume(Settings.musicVolume);
+            } else if (i == 3) {
+                Settings.soundVolume = Settings.nextVolume(Settings.soundVolume);
+            } else {
+                showOptions(false);
             }
             return;
         }
-        switch (i) {
-            case START -> showPicking(true);
-            case CONTINUE -> cont.run();
-            case LOAD -> load.run();
-            case JOURNAL -> journal.run();
-            case OPTIONS -> showOptions(true);
-            case QUIT -> quit.run();
-            default -> { }
-        }
+        if (i == START) showPicking(true);
+        if (i == CONTINUE) Main.continueGame();
+        if (i == LOAD) Main.loadGame();
+        if (i == JOURNAL) Main.openJournal();
+        if (i == OPTIONS) showOptions(true);
+        if (i == QUIT) Main.quit();
     }
 
     private void showPicking(boolean show) {

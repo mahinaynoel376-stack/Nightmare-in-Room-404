@@ -7,53 +7,65 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.util.function.IntConsumer;
+import java.awt.event.KeyListener;
 import javax.swing.JPanel;
 
+import nightmare404.main.Main;
 import nightmare404.main.SaveGame;
 
 // The main menu's Load Game: the save slots' boxes (see SaveSlots). W / S choose a slot, E or Enter
 // loads it, X (or Delete) deletes it (press it twice: the first time it asks), Esc goes back.
-public class LoadScreen extends JPanel {
+public class LoadScreen extends JPanel implements KeyListener {
     private static final Color BLOOD = new Color(156, 15, 23);
     private static final Color PALE = new Color(206, 200, 184);
     private static final Color DIM = new Color(130, 124, 112);
     private static final Color GOLD = new Color(232, 184, 70);
 
-    private final IntConsumer load;         // Loads the slot it's given (see Main)
-    private final Runnable back;
+    public int picked;                      // The slot last picked to load (0: none yet)
+    public boolean wentBack;                // Esc was pressed
     private int slot;
     private boolean askingToDelete;         // X once: X again deletes
     private String message = "";
 
-    public LoadScreen(IntConsumer load, Runnable back) {
-        this.load = load;
-        this.back = back;
+    public LoadScreen() {
         slot = Math.max(1, SaveGame.newest());   // Start on the newest save
         setPreferredSize(new Dimension(800, 608));
         setBackground(Color.BLACK);
         setFocusable(true);
-        addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent e) {
-                key(e.getKeyCode());
-                repaint();
-            }
-        });
+        addKeyListener(this);
+    }
+
+    public void keyPressed(KeyEvent e) {
+        key(e.getKeyCode());
+        repaint();
+    }
+
+    public void keyReleased(KeyEvent e) {
+    }
+
+    public void keyTyped(KeyEvent e) {
     }
 
     // What a key does here (the checks call it too)
     public void key(int k) {
         if (k == KeyEvent.VK_W || k == KeyEvent.VK_UP || k == KeyEvent.VK_S || k == KeyEvent.VK_DOWN) {
-            int step = k == KeyEvent.VK_W || k == KeyEvent.VK_UP ? -1 : 1;
-            slot = Math.floorMod(slot - 1 + step, SaveGame.SLOTS) + 1;
+            if (k == KeyEvent.VK_W || k == KeyEvent.VK_UP) {
+                slot--;
+            } else {
+                slot++;
+            }
+            if (slot < 1) slot = SaveGame.SLOTS;            // (Round from the top to the bottom, and back)
+            if (slot > SaveGame.SLOTS) slot = 1;
             askingToDelete = false;
             message = "";
         } else if (k == KeyEvent.VK_E || k == KeyEvent.VK_ENTER || k == KeyEvent.VK_SPACE) {
-            if (SaveGame.exists(slot)) load.accept(slot);
-            else message = "Slot " + slot + " is empty.";
+            if (SaveGame.exists(slot)) {
+                picked = slot;
+                if (Main.isOpen()) Main.loadSlot(slot);
+            } else {
+                message = "Slot " + slot + " is empty.";
+            }
         } else if (k == KeyEvent.VK_X || k == KeyEvent.VK_DELETE) {
             if (!SaveGame.exists(slot)) {
                 message = "Slot " + slot + " is empty.";
@@ -66,7 +78,8 @@ public class LoadScreen extends JPanel {
                 message = "Slot " + slot + " deleted.";
             }
         } else if (k == KeyEvent.VK_ESCAPE) {
-            back.run();
+            wentBack = true;
+            if (Main.isOpen()) Main.showMenu();
         }
     }
 

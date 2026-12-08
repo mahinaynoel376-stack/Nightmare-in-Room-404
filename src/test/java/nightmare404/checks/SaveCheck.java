@@ -163,22 +163,20 @@ public class SaveCheck {
         Settings.hard = false;
 
         System.out.println("3. Load Game, deleting, and the old save");
-        int[] picked = {0};
-        boolean[] backed = {false};
-        LoadScreen screen = new LoadScreen(slot -> picked[0] = slot, () -> backed[0] = true);
+        LoadScreen screen = new LoadScreen();
         check("Load Game starts on the newest save (slot 2)", screen.slot() == 2);
         screen.key(KeyEvent.VK_S);
         screen.key(KeyEvent.VK_E);
-        check("an empty slot doesn't load (it says it's empty)", picked[0] == 0 && screen.message().contains("empty"));
+        check("an empty slot doesn't load (it says it's empty)", screen.picked == 0 && screen.message().contains("empty"));
         screen.key(KeyEvent.VK_W);
         screen.key(KeyEvent.VK_ENTER);
-        check("Enter on slot 2 loads it", picked[0] == 2);
+        check("Enter on slot 2 loads it", screen.picked == 2);
         screen.key(KeyEvent.VK_X);
         check("X asks before deleting", SaveGame.exists(2) && screen.message().contains("again"));
         screen.key(KeyEvent.VK_X);
         check("X again deletes it", !SaveGame.exists(2) && SaveGame.exists(1) && SaveGame.newest() == 1);
         screen.key(KeyEvent.VK_ESCAPE);
-        check("Esc goes back to the menu", backed[0]);
+        check("Esc goes back to the menu", screen.wentBack);
 
         gp = new GamePanel();
         gp.update();
@@ -255,7 +253,7 @@ public class SaveCheck {
                 g.dispose();
                 next.journal.turn(1);
             }
-            RecordsViewer viewer = new RecordsViewer(() -> { });
+            RecordsViewer viewer = new RecordsViewer();
             viewer.setSize(800, 608);
             for (int p = 0; p < Journal.PAGES.length - 1; p++) {
                 Graphics2D g = img.createGraphics();
@@ -263,7 +261,7 @@ public class SaveCheck {
                 g.dispose();
                 viewer.turn(1);
             }
-            LoadScreen load = new LoadScreen(s -> { }, () -> { });
+            LoadScreen load = new LoadScreen();
             load.setSize(800, 608);
             Graphics2D g = img.createGraphics();
             load.paint(g);
