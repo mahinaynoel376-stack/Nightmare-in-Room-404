@@ -60,12 +60,26 @@ public class TreeMonster extends Hunter {
         nudge(ts / 2);
     }
 
-    public boolean asleep() { return asleep; }
-    public boolean popping() { return popping > 0; }
+    public boolean asleep() {
+        return asleep;
+    }
+
+    public boolean popping() {
+        return popping > 0;
+    }
+
     @Override
-    public boolean hunting() { return !defeated && !asleep && popping == 0; }
-    public int treeCol() { return treeCol; }
-    public int treeRow() { return treeRow; }
+    public boolean hunting() {
+        return !defeated && !asleep && popping == 0;
+    }
+
+    public int treeCol() {
+        return treeCol;
+    }
+
+    public int treeRow() {
+        return treeRow;
+    }
 
     // Back in its place as a tree, asleep (unless it's been beaten: then it stays gone)
     @Override
@@ -98,9 +112,13 @@ public class TreeMonster extends Hunter {
     public void update(Player player) {
         if (defeated) return;
         if (asleep) {
-            if (untilWake > 0 && --untilWake == 0) wake();
+            if (untilWake > 0) {
+                untilWake--;
+                if (untilWake == 0) wake();
+            }
         } else if (popping > 0) {
-            if (++popping >= POP_TICKS) {
+            popping++;
+            if (popping >= POP_TICKS) {
                 popping = 0;
                 chasing = true;
             }

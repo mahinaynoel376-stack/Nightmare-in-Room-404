@@ -18,7 +18,6 @@ import java.util.Properties;
 public class Records {
     private static Properties data;     // Read from the file the first time it's needed
 
-
     private static File file() {
         return new File(Settings.dataFolder, "records.properties");
     }

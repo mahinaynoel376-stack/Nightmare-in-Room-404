@@ -10,7 +10,6 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 
-
 // Every health bar in the game, drawn from the pixel-art frames in src/main/resources/ui:
 //   hp_lead_1.png ... hp_lead_7.png    the player's (PLAYER): a heart that drains along with the bar
 //   hp_enemy_1.png ... hp_enemy_7.png  every monster's (ENEMY): a skull that fades as the bar empties

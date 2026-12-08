@@ -17,7 +17,6 @@ public class Lab {
     public static final int PART_BIOLOGY = 1;
     public static final int PART_CONTAINMENT = 2;
 
-
     // LEGEND
     //   ' ' void   '.' lab floor   'w' tiled wall   '_' wall base
     //   doors (bottom wall):  'D' 'd' steel lab door (left, right half)   'Z' 'z' sealed with caution tape

@@ -11,7 +11,6 @@ import java.awt.TexturePaint;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 
-
 // A sheet of old paper: what the janitor's notes, the pages Kai finds (see DialogueBox) and the note
 // in the corner (see QuestTracker) are written on. Aged yellow, grainy, with torn edges that go darker
 // where the paper has been handled, a few stains and a coffee ring, and the bottom-right corner
@@ -33,7 +32,6 @@ public class OldPaper {
 
     private static BufferedImage grain;
     private static boolean loaded;
-
 
     // The sheet, filling (x, y, w, h). rough: how deep the tears go (in pixels). ruled: faint lines,
     // starting firstRule pixels down, every gap pixels.

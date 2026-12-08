@@ -6,7 +6,6 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
-
 import nightmare404.world.Room;
 
 // The janitor's night log, lying on the teacher's desk in Room 404 when the game starts. It's the

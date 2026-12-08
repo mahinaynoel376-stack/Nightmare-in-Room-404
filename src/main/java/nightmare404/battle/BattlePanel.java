@@ -137,7 +137,6 @@ public class BattlePanel extends JPanel implements ActionListener, KeyListener, 
     int flickerTicks;
     double[][] dust = new double[34][];   // Each speck: x, y, size, speed, phase
 
-
     public BattlePanel(GamePanel game, EnemyDef enemy, int heroHp, int kits, Items items) {
         this.game = game;
         this.enemy = enemy;
@@ -264,7 +263,7 @@ public class BattlePanel extends JPanel implements ActionListener, KeyListener, 
             case FOE_FALLING:
                 showBanner("The " + enemy.name + " collapses into the dark...", 120);
                 // Won: a dark orchestral sting; a floor's boss gets the longer one
-                if (BattleScreen.BOSSES.contains(enemy.name)) Sound.play("win_boss");
+                if (BattleScreen.isBoss(enemy.name)) Sound.play("win_boss");
                 else Sound.play("win");
                 setPhase(FOE_GONE, 120);
                 break;

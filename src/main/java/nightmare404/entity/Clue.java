@@ -7,7 +7,6 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 
-
 import nightmare404.story.Line;
 import nightmare404.world.Room;
 

@@ -500,7 +500,8 @@ public class LastStand {
     // later roots burst up there
     private void roots(SubjectZero zero) {
         Player p = gp.kai;
-        if (freeze == 0 && --rootTimer <= 0) {
+        if (freeze == 0) rootTimer--;                   // (A Hall Pass stops the clock too)
+        if (freeze == 0 && rootTimer <= 0) {
             double weakness = 1 - (double) healthOf(zero) / zero.enemy.maxHp;
             rootTimer = (int) Math.round(rootEvery() * (1 - 0.4 * weakness));
             int px = (int) p.solidArea.getCenterX(), py = (int) p.solidArea.getCenterY();
@@ -517,7 +518,8 @@ public class LastStand {
         for (int i = eruptions.size() - 1; i >= 0; i--) {
             Eruption e = eruptions.get(i);
             if (e.warn > 0) {
-                if (--e.warn == 0) {
+                e.warn--;
+                if (e.warn == 0) {
                     e.burst = ROOT_BURST;
                     Sound.once("impact_big");                   // ...and the roots burst up (once for them all)
                     double d = Math.hypot(p.solidArea.getCenterX() - e.x, p.solidArea.getCenterY() - e.y);
@@ -526,8 +528,9 @@ public class LastStand {
                         lastHitBy = zero;
                     }
                 }
-            } else if (--e.burst <= 0) {
-                eruptions.remove(i);
+            } else {
+                e.burst--;
+                if (e.burst <= 0) eruptions.remove(i);
             }
         }
     }

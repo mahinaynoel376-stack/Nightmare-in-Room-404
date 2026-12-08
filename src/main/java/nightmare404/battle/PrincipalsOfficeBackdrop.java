@@ -1,10 +1,8 @@
 package nightmare404.battle;
 
-
 import java.awt.*;
 import java.awt.geom.*;
 import java.util.*;
-
 
 // A battle background, from Lobby/Principals office in the Battle_Screens folder.
 // It's the original drawRoom code; the battle calls draw() behind the fighters (see BattlePanel.drawRoom).
@@ -52,14 +50,21 @@ public class PrincipalsOfficeBackdrop extends Backdrop {
             g.setColor(new Color(58, 56, 50));
             if (broken) {                                                            // hanging loose at one end
                 Path2D slat = new Path2D.Double();
-                slat.moveTo(240, y); slat.lineTo(400, y); slat.lineTo(420, y + 14); slat.lineTo(420, y + 17); slat.lineTo(400, y + 4); slat.lineTo(240, y + 4); slat.closePath();
+                slat.moveTo(240, y);
+                slat.lineTo(400, y);
+                slat.lineTo(420, y + 14);
+                slat.lineTo(420, y + 17);
+                slat.lineTo(400, y + 4);
+                slat.lineTo(240, y + 4);
+                slat.closePath();
                 g.fill(slat);
             } else g.fillRect(240, y, 320, 5);
             g.setColor(new Color(150, 170, 200, 45));
             g.fillRect(240, y + 5, 320, 1);                                          // thin line of moonlight
         }
         g.setColor(new Color(70, 64, 54));
-        g.drawLine(330, 72, 330, 186); g.drawLine(470, 72, 470, 186);                // cords
+        g.drawLine(330, 72, 330, 186);   // cords
+        g.drawLine(470, 72, 470, 186);
 
         // ---- high-backed leather chair and the desk
         g.setPaint(new GradientPaint(0, 148, new Color(90, 26, 26), 0, 210, new Color(48, 12, 14)));
@@ -71,9 +76,11 @@ public class PrincipalsOfficeBackdrop extends Backdrop {
         g.setPaint(new GradientPaint(0, 192, new Color(120, 72, 44), 0, 200, new Color(80, 46, 28)));
         g.fillRect(244, 192, 312, 8);                                                // desk top
         g.setColor(new Color(26, 14, 8));
-        g.drawRect(262, 206, 80, 34); g.drawRect(458, 206, 80, 34);                  // drawers
+        g.drawRect(262, 206, 80, 34);   // drawers
+        g.drawRect(458, 206, 80, 34);
         g.setColor(new Color(170, 140, 70));
-        g.fill(el(298, 220, 6, 4)); g.fill(el(494, 220, 6, 4));
+        g.fill(el(298, 220, 6, 4));
+        g.fill(el(494, 220, 6, 4));
         g.setPaint(new GradientPaint(0, 182, new Color(186, 156, 86), 0, 192, new Color(120, 96, 46)));
         g.fillRect(370, 182, 60, 10);                                                // name plate
         g.setFont(new Font(SERIF, Font.BOLD, 7));
@@ -84,13 +91,16 @@ public class PrincipalsOfficeBackdrop extends Backdrop {
             g.fillRect(470 - k, 184 - k * 3, 40, 3);
         }
         g.setColor(new Color(90, 70, 40));
-        g.fill(el(446, 184, 10, 9)); g.setColor(new Color(60, 70, 30)); g.fillRect(450, 181, 2, 4);   // rotten apple
+        g.fill(el(446, 184, 10, 9));   // rotten apple
+        g.setColor(new Color(60, 70, 30));
+        g.fillRect(450, 181, 2, 4);
         // green banker's lamp, glowing
         g.setPaint(new RadialGradientPaint(new Point2D.Double(300, 182), 110f, new float[] { 0f, 1f },
                 new Color[] { new Color(255, 214, 140, 70), new Color(255, 214, 140, 0) }));
         g.fill(el(190, 72, 220, 220));
         g.setColor(new Color(150, 124, 60));
-        g.fillRect(297, 176, 4, 16); g.fillRect(288, 189, 22, 3);
+        g.fillRect(297, 176, 4, 16);
+        g.fillRect(288, 189, 22, 3);
         g.setPaint(new GradientPaint(0, 168, new Color(40, 120, 70), 0, 178, new Color(20, 70, 40)));
         g.fill(new Arc2D.Double(280, 164, 38, 22, 0, 180, Arc2D.CHORD));
         g.setColor(new Color(255, 230, 170));
@@ -104,7 +114,9 @@ public class PrincipalsOfficeBackdrop extends Backdrop {
             g.setColor(new Color(24, 26, 28));
             for (int d = 0; d < 4; d++) {
                 g.drawRect(x + 3, 134 + d * 27, 38, 24);
-                g.setColor(new Color(150, 154, 154)); g.fillRect(x + 16, 144 + d * 27, 12, 3); g.setColor(new Color(24, 26, 28));
+                g.setColor(new Color(150, 154, 154));
+                g.fillRect(x + 16, 144 + d * 27, 12, 3);
+                g.setColor(new Color(24, 26, 28));
             }
         }
         g.setColor(new Color(44, 46, 48));
@@ -114,7 +126,8 @@ public class PrincipalsOfficeBackdrop extends Backdrop {
         for (int[] f : new int[][] { { 70, 230, 20 }, { 96, 236, -15 } }) {         // files on the floor
             Graphics2D fg = (Graphics2D) g.create();
             fg.rotate(Math.toRadians(f[2]), f[0], f[1]);
-            fg.setColor(new Color(186, 158, 100)); fg.fillRect(f[0] - 10, f[1] - 6, 20, 12);
+            fg.setColor(new Color(186, 158, 100));
+            fg.fillRect(f[0] - 10, f[1] - 6, 20, 12);
             fg.dispose();
         }
         // portrait of a past principal, face scratched out
@@ -135,11 +148,14 @@ public class PrincipalsOfficeBackdrop extends Backdrop {
         for (int[] f : frames) {
             Graphics2D dg = (Graphics2D) g.create();
             dg.rotate(Math.toRadians(f[2]), f[0] + 20, f[1] + 15);
-            dg.setColor(new Color(40, 28, 18)); dg.fillRect(f[0], f[1], 40, 30);
-            dg.setColor(new Color(206, 196, 168)); dg.fillRect(f[0] + 3, f[1] + 3, 34, 24);
+            dg.setColor(new Color(40, 28, 18));
+            dg.fillRect(f[0], f[1], 40, 30);
+            dg.setColor(new Color(206, 196, 168));
+            dg.fillRect(f[0] + 3, f[1] + 3, 34, 24);
             dg.setColor(new Color(120, 100, 70));
             for (int l = 0; l < 3; l++) dg.fillRect(f[0] + 8, f[1] + 8 + l * 5, 24, 1);
-            dg.setColor(new Color(170, 30, 30)); dg.fill(el(f[0] + 26, f[1] + 19, 6, 6));   // seal
+            dg.setColor(new Color(170, 30, 30));   // seal
+            dg.fill(el(f[0] + 26, f[1] + 19, 6, 6));
             dg.dispose();
         }
         // coat stand in the corner, with a long coat and a hat... or is it?
@@ -148,7 +164,8 @@ public class PrincipalsOfficeBackdrop extends Backdrop {
         g.drawLine(740, FLOOR_TOP - 2, 768, FLOOR_TOP - 2);
         g.setColor(new Color(24, 22, 26));
         g.fillPolygon(new int[] { 742, 766, 776, 732 }, new int[] { 96, 96, 214, 214 }, 4);
-        g.fill(el(740, 76, 28, 10)); g.fillRect(745, 66, 18, 14);                  // hat
+        g.fill(el(740, 76, 28, 10));   // hat
+        g.fillRect(745, 66, 18, 14);
         g.setColor(new Color(16, 14, 18));
         g.fill(el(744, 86, 20, 14));                                                 // where a face would be
 
@@ -159,8 +176,11 @@ public class PrincipalsOfficeBackdrop extends Backdrop {
         g.setColor(new Color(110, 80, 40, 120));
         g.setStroke(new BasicStroke(2));
         Path2D border = new Path2D.Double();
-        border.moveTo(px(vpx, vpy, 40, 252), 252); border.lineTo(px(vpx, vpy, 760, 252), 252);
-        border.lineTo(px(vpx, vpy, 760, 286), 286); border.lineTo(px(vpx, vpy, 40, 286), 286); border.closePath();
+        border.moveTo(px(vpx, vpy, 40, 252), 252);
+        border.lineTo(px(vpx, vpy, 760, 252), 252);
+        border.lineTo(px(vpx, vpy, 760, 286), 286);
+        border.lineTo(px(vpx, vpy, 40, 286), 286);
+        border.closePath();
         g.draw(border);
         for (int k = 0; k < 24; k++) { double x = px(vpx, vpy, 60 + k * 30, 269); g.fill(el(x - 2, 267, 4, 4)); }
         g.setPaint(new GradientPaint(0, FLOOR_TOP, new Color(0, 0, 0, 170), 0, STAGE_BOTTOM, new Color(0, 0, 0, 20)));

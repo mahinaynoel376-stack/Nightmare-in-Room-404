@@ -25,7 +25,6 @@ public class SaveSlots {
     private static final Color PALE = new Color(206, 200, 184);
     private static final Color DIM = new Color(130, 124, 112);
 
-
     // Draws the boxes w pixels wide, the first one's top-left at (x, y). selected: the chosen slot (1 to SLOTS).
     public static void draw(Graphics2D g, int x, int y, int w, int selected) {
         for (int slot = 1; slot <= SaveGame.SLOTS; slot++) {

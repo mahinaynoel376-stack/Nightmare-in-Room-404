@@ -1,6 +1,5 @@
 package nightmare404.battle;
 
-
 // The monsters of Floor 1, the offices (Lobby in the Battle_Screens folder).
 // Where each one stands in the game is set in nightmare404.world.Encounters.
 public class LobbyEnemies {

@@ -43,18 +43,29 @@ public class Hunter extends Monster {
         int oldX = x, oldY = y;
         for (int moves = 0; moves < speed; moves++) {
             if (sidestep > 0) {
-                if (!tryMove(sideX, sideY)) { sideX = -sideX; sideY = -sideY; }   // Blocked that way too: turn
+                if (!tryStep(sideX, sideY)) {       // Blocked that way too: turn
+                    sideX = -sideX;
+                    sideY = -sideY;
+                }
                 continue;
             }
             int dx = Integer.signum(player.x - x), dy = Integer.signum(player.y - y);
             boolean acrossFirst = Math.abs(player.x - x) >= Math.abs(player.y - y);
-            boolean moved = acrossFirst ? tryMove(dx, 0) || tryMove(0, dy) : tryMove(0, dy) || tryMove(dx, 0);
+            boolean moved;                      // The longer way first; if that's blocked, the other
+            if (acrossFirst) {
+                moved = tryStep(dx, 0);
+                if (!moved) moved = tryStep(0, dy);
+            } else {
+                moved = tryStep(0, dy);
+                if (!moved) moved = tryStep(dx, 0);
+            }
             if (!moved) break;
         }
         if (sidestep > 0) {
             sidestep--;
         } else if (x == oldX && y == oldY) {
-            if (++stuck > STUCK_LIMIT) {        // Step round: at right angles to the way it's trying to go
+            stuck++;
+            if (stuck > STUCK_LIMIT) {        // Step round: at right angles to the way it's trying to go
                 boolean acrossFirst = Math.abs(player.x - x) >= Math.abs(player.y - y);
                 int way = (phase + stuck) % 2 == 0 ? 1 : -1;
                 sideX = acrossFirst ? 0 : way;
@@ -70,25 +81,11 @@ public class Hunter extends Monster {
     // Knocked dx, dy pixels (by an exploding word: see battle.LastStand), stopping at anything in the way
     public void shove(int dx, int dy) {
         for (int i = 0; i < Math.abs(dx); i++) {
-            if (!tryMove(Integer.signum(dx), 0)) break;
+            if (!tryStep(Integer.signum(dx), 0)) break;
         }
         for (int i = 0; i < Math.abs(dy); i++) {
-            if (!tryMove(0, Integer.signum(dy))) break;
+            if (!tryStep(0, Integer.signum(dy))) break;
         }
-    }
-
-    private boolean tryMove(int dx, int dy) {
-        if (dx == 0 && dy == 0) return false;
-        x += dx;
-        y += dy;
-        syncHitbox();
-        if (blocked()) {
-            x -= dx;
-            y -= dy;
-            syncHitbox();
-            return false;
-        }
-        return true;
     }
 
     // Its middle, in pixels: where strikes fly to

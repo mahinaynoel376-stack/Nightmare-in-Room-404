@@ -1,6 +1,5 @@
 package nightmare404.battle;
 
-
 // The monsters of Floor 4, the classrooms (Fourth_Floor in the Battle_Screens folder).
 // Where each one stands in the game is set in nightmare404.world.Encounters.
 public class FourthFloorEnemies {

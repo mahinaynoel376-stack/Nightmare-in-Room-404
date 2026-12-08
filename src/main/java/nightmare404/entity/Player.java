@@ -233,10 +233,22 @@ public class Player {
             animTicks = WALK_ANIM_TICKS + 4;
         }
         int dx = 0, dy = 0;
-        if (gp.upPressed) { dy -= speed; direction = 0; }
-        if (gp.downPressed) { dy += speed; direction = 1; }
-        if (gp.leftPressed) { dx -= speed; direction = 2; }
-        if (gp.rightPressed) { dx += speed; direction = 3; }
+        if (gp.upPressed) {
+            dy -= speed;
+            direction = 0;
+        }
+        if (gp.downPressed) {
+            dy += speed;
+            direction = 1;
+        }
+        if (gp.leftPressed) {
+            dx -= speed;
+            direction = 2;
+        }
+        if (gp.rightPressed) {
+            dx += speed;
+            direction = 3;
+        }
         if (dizzy && (dx != 0 || dy != 0)) {   // ...and every step sways a little to the side
             int sway = (int) Math.round(2 * Math.sin(gp.ticks / 18.0));
             if (dy != 0) dx += sway;

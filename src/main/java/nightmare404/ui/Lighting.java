@@ -29,7 +29,6 @@ public class Lighting {
     private static final int STRETCH = 150;      // A flicker can come once in every stretch of 150 frames (2.5 s)
     private static final int[] NIGHT = {6, 8, 18};   // The dark is a little blue
 
-
     // Darkens a view `width` x `height` pixels for the player in `room`, standing at (playerX, playerY)
     // on screen. ticks: frames since the game began (the flicker follows them).
     public static void draw(Graphics2D g2d, Room room, int playerX, int playerY, long ticks, int width, int height) {

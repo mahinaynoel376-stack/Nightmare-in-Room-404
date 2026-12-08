@@ -1,10 +1,8 @@
 package nightmare404.battle;
 
-
 import java.awt.*;
 import java.awt.geom.*;
 import java.util.*;
-
 
 // A battle background, from the Fourth_Floor screens (Room 1, Room 2, Brute) in the Battle_Screens folder.
 // It's the original drawRoom code; the battle calls draw() behind the fighters (see BattlePanel.drawRoom).
@@ -33,7 +31,8 @@ public class ClassroomBackdrop extends Backdrop {
             int n = 8;
             for (int k = 0; k < n; k++) {
                 double a = k * 2 * Math.PI / n, rr = 8 + r.nextInt(16);
-                if (k == 0) p.moveTo(px + Math.cos(a) * rr * 1.5, py + Math.sin(a) * rr); else p.lineTo(px + Math.cos(a) * rr * 1.5, py + Math.sin(a) * rr);
+                if (k == 0) p.moveTo(px + Math.cos(a) * rr * 1.5, py + Math.sin(a) * rr);
+                else p.lineTo(px + Math.cos(a) * rr * 1.5, py + Math.sin(a) * rr);
             }
             p.closePath();
             g.setColor(new Color(76, 86, 72));
@@ -116,12 +115,19 @@ public class ClassroomBackdrop extends Backdrop {
         g.fill(el(737, 84, 16, 16)); // crescent
         g.setColor(new Color(4, 4, 6));
         Path2D hole = new Path2D.Double();
-        hole.moveTo(694, 150); hole.lineTo(708, 140); hole.lineTo(714, 156); hole.lineTo(726, 146);
-        hole.lineTo(730, 184); hole.lineTo(694, 184); hole.closePath();
+        hole.moveTo(694, 150);
+        hole.lineTo(708, 140);
+        hole.lineTo(714, 156);
+        hole.lineTo(726, 146);
+        hole.lineTo(730, 184);
+        hole.lineTo(694, 184);
+        hole.closePath();
         g.fill(hole);
         g.setColor(new Color(170, 180, 200, 120));
         g.setStroke(new BasicStroke(1));
-        g.draw(new Line2D.Double(708, 140, 718, 128)); g.draw(new Line2D.Double(714, 156, 728, 132)); g.draw(new Line2D.Double(726, 146, 732, 156));
+        g.draw(new Line2D.Double(708, 140, 718, 128));
+        g.draw(new Line2D.Double(714, 156, 728, 132));
+        g.draw(new Line2D.Double(726, 146, 732, 156));
         g.setColor(new Color(18, 16, 14));
         g.fillRect(730, 76, 4, 108);
         g.fillRect(694, 128, 76, 4);
@@ -135,8 +141,11 @@ public class ClassroomBackdrop extends Backdrop {
             for (int ci = -10; ci < 20; ci++) {
                 double y0 = rows[ri], y1 = rows[ri + 1], xb0 = ci * 64 - 120, xb1 = xb0 + 64;
                 Path2D q = new Path2D.Double();
-                q.moveTo(px(vpx, vpy, xb0, y0), y0); q.lineTo(px(vpx, vpy, xb1, y0), y0);
-                q.lineTo(px(vpx, vpy, xb1, y1), y1); q.lineTo(px(vpx, vpy, xb0, y1), y1); q.closePath();
+                q.moveTo(px(vpx, vpy, xb0, y0), y0);
+                q.lineTo(px(vpx, vpy, xb1, y0), y0);
+                q.lineTo(px(vpx, vpy, xb1, y1), y1);
+                q.lineTo(px(vpx, vpy, xb0, y1), y1);
+                q.closePath();
                 g.setColor((ri + ci) % 2 == 0 ? new Color(58, 60, 54) : new Color(34, 36, 33));
                 g.fill(q);
             }
@@ -156,7 +165,11 @@ public class ClassroomBackdrop extends Backdrop {
         }
         // moonlight through the window
         Path2D beam = new Path2D.Double();
-        beam.moveTo(694, 184); beam.lineTo(770, 184); beam.lineTo(700, STAGE_BOTTOM); beam.lineTo(560, STAGE_BOTTOM); beam.closePath();
+        beam.moveTo(694, 184);
+        beam.lineTo(770, 184);
+        beam.lineTo(700, STAGE_BOTTOM);
+        beam.lineTo(560, STAGE_BOTTOM);
+        beam.closePath();
         g.setPaint(new GradientPaint(0, 184, new Color(160, 180, 220, 40), 0, STAGE_BOTTOM, new Color(160, 180, 220, 6)));
         g.fill(beam);
         g.setClip(oldClip);

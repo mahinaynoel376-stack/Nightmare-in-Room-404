@@ -1,10 +1,8 @@
 package nightmare404.battle;
 
-
 import java.awt.*;
 import java.awt.geom.*;
 import java.util.*;
-
 
 // A battle background, from the Laboratory screens (Lab 2, Lab 3, Test Subject X) in the Battle_Screens folder.
 // It's the original drawRoom code; the battle calls draw() behind the fighters (see BattlePanel.drawRoom).
@@ -69,7 +67,11 @@ public class LabBackdrop extends Backdrop {
         }
         g.setColor(new Color(255, 255, 255, 16)); // reflection on the glass
         Path2D shine = new Path2D.Double();
-        shine.moveTo(300, 80); shine.lineTo(340, 80); shine.lineTo(280, 178); shine.lineTo(240, 178); shine.closePath();
+        shine.moveTo(300, 80);
+        shine.lineTo(340, 80);
+        shine.lineTo(280, 178);
+        shine.lineTo(240, 178);
+        shine.closePath();
         g.fill(shine);
         g.setColor(new Color(210, 230, 220, 90)); // spiderweb crack
         g.setStroke(new BasicStroke(1));
@@ -89,7 +91,10 @@ public class LabBackdrop extends Backdrop {
         Graphics2D ws = (Graphics2D) g.create();
         ws.rotate(Math.toRadians(7), 66, 104);
         Path2D tri = new Path2D.Double();
-        tri.moveTo(66, 82); tri.lineTo(91, 124); tri.lineTo(41, 124); tri.closePath();
+        tri.moveTo(66, 82);
+        tri.lineTo(91, 124);
+        tri.lineTo(41, 124);
+        tri.closePath();
         ws.setColor(new Color(196, 166, 40));
         ws.fill(tri);
         ws.setColor(new Color(20, 18, 10));
@@ -134,7 +139,8 @@ public class LabBackdrop extends Backdrop {
                 new Color[] { new Color(80, 200, 120, 60), new Color(80, 200, 120, 0) }));
         g.fill(el(622, 40, 220, 220));
         g.setColor(new Color(44, 46, 44));
-        g.fillRect(712, TOP_H, 8, 18); g.fillRect(744, TOP_H, 8, 18);
+        g.fillRect(712, TOP_H, 8, 18);
+        g.fillRect(744, TOP_H, 8, 18);
         g.setPaint(new GradientPaint(0, 96, new Color(70, 150, 96, 190), 0, 222, new Color(24, 70, 44, 220)));
         g.fillRect(688, 96, 88, 126);
         double bob = Math.sin(battle.ticks / 40.0) * 3;
@@ -180,7 +186,13 @@ public class LabBackdrop extends Backdrop {
         Graphics2D fl = (Graphics2D) g.create();
         fl.rotate(Math.toRadians(-80), 556, 188);
         Path2D flask = new Path2D.Double();
-        flask.moveTo(552, 172); flask.lineTo(560, 172); flask.lineTo(560, 180); flask.lineTo(570, 194); flask.lineTo(542, 194); flask.lineTo(552, 180); flask.closePath();
+        flask.moveTo(552, 172);
+        flask.lineTo(560, 172);
+        flask.lineTo(560, 180);
+        flask.lineTo(570, 194);
+        flask.lineTo(542, 194);
+        flask.lineTo(552, 180);
+        flask.closePath();
         fl.setColor(new Color(170, 200, 190, 120));
         fl.fill(flask);
         fl.dispose();
@@ -198,8 +210,11 @@ public class LabBackdrop extends Backdrop {
             for (int ci = -10; ci < 20; ci++) {
                 double y0 = rows[ri], y1 = rows[ri + 1], xb0 = ci * 64 - 120, xb1 = xb0 + 64;
                 Path2D q = new Path2D.Double();
-                q.moveTo(px(vpx, vpy, xb0, y0), y0); q.lineTo(px(vpx, vpy, xb1, y0), y0);
-                q.lineTo(px(vpx, vpy, xb1, y1), y1); q.lineTo(px(vpx, vpy, xb0, y1), y1); q.closePath();
+                q.moveTo(px(vpx, vpy, xb0, y0), y0);
+                q.lineTo(px(vpx, vpy, xb1, y0), y0);
+                q.lineTo(px(vpx, vpy, xb1, y1), y1);
+                q.lineTo(px(vpx, vpy, xb0, y1), y1);
+                q.closePath();
                 g.setColor((ri + ci) % 2 == 0 ? new Color(60, 66, 66) : new Color(46, 50, 50));
                 g.fill(q);
                 g.setColor(new Color(20, 22, 22));

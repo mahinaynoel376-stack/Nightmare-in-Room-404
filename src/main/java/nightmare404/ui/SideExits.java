@@ -16,7 +16,6 @@ public class SideExits {
     private static final Font LABEL = new Font(Font.SANS_SERIF, Font.BOLD, 12);
     private static final Color SHADE = new Color(8, 6, 6, 170);
 
-
     // Draws the arrows for this room. width, height: the play area (the screen above the bottom bar).
     public static void draw(Graphics2D g2d, Room room, long ticks, int width, int height) {
         if (room.outdoors || room.floor == null) return;

@@ -48,7 +48,6 @@ public class Bestiary {
 
     private static final HashMap<String, BufferedImage> silhouettes = new HashMap<>();   // Made once per picture
 
-
     // The monsters of place number `place` (0: Floor 4 ... 4: Outside)
     public static ArrayList<EnemyDef> monsters(int place) {
         EnemyDef[] list;

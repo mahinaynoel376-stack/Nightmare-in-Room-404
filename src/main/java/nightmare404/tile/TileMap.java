@@ -2,10 +2,7 @@ package nightmare404.tile;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.GraphicsConfiguration;
-import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
-import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 
@@ -327,7 +324,7 @@ public class TileMap {
 
     // Draws every layer and the shading into one new image, tile by tile (the old per-frame work)
     private BufferedImage render() {
-        BufferedImage image = newScreenImage(cols * ts, rows * ts);
+        BufferedImage image = new BufferedImage(cols * ts, rows * ts, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         for (int[][] layer : layers) {
             for (int row = 0; row < rows; row++) {
@@ -344,19 +341,5 @@ public class TileMap {
         }
         g.dispose();                    // Free the drawing tool we made for this image
         return image;
-    }
-
-    // Makes an empty image in the screen's own pixel format ("compatible" image).
-    // Java can then copy it to the screen without converting every pixel, and can keep it
-    // on the graphics card. Every map cell is filled (void is a black tile), so the image
-    // doesn't need transparency: OPAQUE is the fastest kind.
-    // Without a screen (the headless debug tools) there's no screen format, so use a plain image.
-    private static BufferedImage newScreenImage(int width, int height) {
-        if (GraphicsEnvironment.isHeadless()) {
-            return new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-        }
-        GraphicsConfiguration screen = GraphicsEnvironment.getLocalGraphicsEnvironment()
-                .getDefaultScreenDevice().getDefaultConfiguration();
-        return screen.createCompatibleImage(width, height, Transparency.OPAQUE);
     }
 }

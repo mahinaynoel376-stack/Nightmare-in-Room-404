@@ -288,13 +288,20 @@ public class Monster {
             int dx = Integer.signum(tx - x), dy = Integer.signum(ty - y);
             if (dx == 0 && dy == 0) return;
             boolean acrossFirst = Math.abs(tx - x) >= Math.abs(ty - y);
-            boolean moved = acrossFirst ? tryStep(dx, 0) || tryStep(0, dy) : tryStep(0, dy) || tryStep(dx, 0);
+            boolean moved;                      // The longer way first; if that's blocked, the other
+            if (acrossFirst) {
+                moved = tryStep(dx, 0);
+                if (!moved) moved = tryStep(0, dy);
+            } else {
+                moved = tryStep(0, dy);
+                if (!moved) moved = tryStep(dx, 0);
+            }
             if (!moved) return;
         }
     }
 
-    // One pixel, if nothing's in the way
-    private boolean tryStep(int dx, int dy) {
+    // One pixel, if nothing's in the way (Hunter uses it too)
+    protected boolean tryStep(int dx, int dy) {
         if (dx == 0 && dy == 0) return false;
         x += dx;
         y += dy;
@@ -316,14 +323,22 @@ public class Monster {
             int dx = Integer.signum(tx - x);
             x += dx;
             syncHitbox();
-            if (blocked()) { x -= dx; syncHitbox(); break; }
+            if (blocked()) {
+                x -= dx;
+                syncHitbox();
+                break;
+            }
             moves--;
         }
         while (moves > 0 && y != ty) {
             int dy = Integer.signum(ty - y);
             y += dy;
             syncHitbox();
-            if (blocked()) { y -= dy; syncHitbox(); break; }
+            if (blocked()) {
+                y -= dy;
+                syncHitbox();
+                break;
+            }
             moves--;
         }
     }
@@ -419,11 +434,13 @@ public class Monster {
         k.setColor(new Color(60, 40, 10));
         k.fillOval(-11, -6, 12, 12);                       // The bow (the ring)
         k.fillRect(-1, -2, 14, 4);                         // The shaft
-        k.fillRect(8, 2, 3, 5); k.fillRect(12, 2, 2, 4);   // The teeth
+        k.fillRect(8, 2, 3, 5);   // The teeth
+        k.fillRect(12, 2, 2, 4);
         k.setColor(new Color(232, 184, 70));
         k.fillOval(-10, -5, 10, 10);
         k.fillRect(0, -1, 12, 2);
-        k.fillRect(9, 1, 2, 4); k.fillRect(12, 1, 1, 3);
+        k.fillRect(9, 1, 2, 4);
+        k.fillRect(12, 1, 1, 3);
         k.setColor(new Color(60, 40, 10));
         k.fillOval(-7, -2, 4, 4);                          // The hole in the bow
     }

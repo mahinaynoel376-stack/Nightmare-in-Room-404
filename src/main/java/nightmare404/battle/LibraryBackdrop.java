@@ -1,10 +1,8 @@
 package nightmare404.battle;
 
-
 import java.awt.*;
 import java.awt.geom.*;
 import java.util.*;
-
 
 // A battle background, from the Library screens (Lib 1, Lib 2, Whisperer) in the Battle_Screens folder.
 // It's the original drawRoom code; the battle calls draw() behind the fighters (see BattlePanel.drawRoom).
@@ -50,7 +48,8 @@ public class LibraryBackdrop extends Backdrop {
         g.draw(new Line2D.Double(486, 70, 476, 76));
         g.draw(new QuadCurve2D.Double(548, 150, 520, 156, 506, 172));
         g.setColor(new Color(40, 28, 20)); // window bars
-        g.fillRect(346, 70, 5, 118); g.fillRect(449, 70, 5, 118);
+        g.fillRect(346, 70, 5, 118);
+        g.fillRect(449, 70, 5, 118);
         g.fillRect(256, 126, 288, 5);
         g.setClip(before);
         g.setColor(new Color(58, 40, 28));
@@ -105,8 +104,11 @@ public class LibraryBackdrop extends Backdrop {
         for (int ci = -16; ci < 30; ci++) {
             double xb0 = ci * 36 - 120, xb1 = xb0 + 36;
             Path2D plank = new Path2D.Double();
-            plank.moveTo(px(vpx, vpy, xb0, FLOOR_TOP), FLOOR_TOP); plank.lineTo(px(vpx, vpy, xb1, FLOOR_TOP), FLOOR_TOP);
-            plank.lineTo(px(vpx, vpy, xb1, STAGE_BOTTOM), STAGE_BOTTOM); plank.lineTo(px(vpx, vpy, xb0, STAGE_BOTTOM), STAGE_BOTTOM); plank.closePath();
+            plank.moveTo(px(vpx, vpy, xb0, FLOOR_TOP), FLOOR_TOP);
+            plank.lineTo(px(vpx, vpy, xb1, FLOOR_TOP), FLOOR_TOP);
+            plank.lineTo(px(vpx, vpy, xb1, STAGE_BOTTOM), STAGE_BOTTOM);
+            plank.lineTo(px(vpx, vpy, xb0, STAGE_BOTTOM), STAGE_BOTTOM);
+            plank.closePath();
             int shade = r.nextInt(3);
             if (shade == 0) {
                 g.setColor(new Color(50, 34, 22));
@@ -122,16 +124,25 @@ public class LibraryBackdrop extends Backdrop {
         }
         // worn rug
         Path2D rug = new Path2D.Double();
-        rug.moveTo(250, 252); rug.lineTo(550, 252); rug.lineTo(610, 286); rug.lineTo(190, 286); rug.closePath();
+        rug.moveTo(250, 252);
+        rug.lineTo(550, 252);
+        rug.lineTo(610, 286);
+        rug.lineTo(190, 286);
+        rug.closePath();
         g.setColor(new Color(70, 18, 20));
         g.fill(rug);
         Path2D inner = new Path2D.Double();
-        inner.moveTo(266, 256); inner.lineTo(534, 256); inner.lineTo(584, 282); inner.lineTo(216, 282); inner.closePath();
+        inner.moveTo(266, 256);
+        inner.lineTo(534, 256);
+        inner.lineTo(584, 282);
+        inner.lineTo(216, 282);
+        inner.closePath();
         g.setColor(new Color(112, 64, 32, 160));
         g.setStroke(new BasicStroke(2));
         g.draw(inner);
         g.setColor(new Color(30, 10, 10, 160));
-        g.fill(el(330, 262, 34, 8)); g.fill(el(470, 272, 26, 7));
+        g.fill(el(330, 262, 34, 8));
+        g.fill(el(470, 272, 26, 7));
         g.setPaint(new GradientPaint(0, FLOOR_TOP, new Color(0, 0, 0, 170), 0, STAGE_BOTTOM, new Color(0, 0, 0, 20)));
         g.fillRect(0, FLOOR_TOP, W, STAGE_BOTTOM - FLOOR_TOP);
         g.setColor(new Color(60, 8, 10, 110)); // a dark stain where the monster stands
@@ -156,7 +167,11 @@ public class LibraryBackdrop extends Backdrop {
         }
         // moonlight through the window
         Path2D beam = new Path2D.Double();
-        beam.moveTo(300, 188); beam.lineTo(500, 188); beam.lineTo(540, STAGE_BOTTOM); beam.lineTo(330, STAGE_BOTTOM); beam.closePath();
+        beam.moveTo(300, 188);
+        beam.lineTo(500, 188);
+        beam.lineTo(540, STAGE_BOTTOM);
+        beam.lineTo(330, STAGE_BOTTOM);
+        beam.closePath();
         g.setPaint(new GradientPaint(0, 188, new Color(160, 180, 220, 30), 0, STAGE_BOTTOM, new Color(160, 180, 220, 5)));
         g.fill(beam);
         g.setClip(oldClip);
@@ -171,7 +186,10 @@ public class LibraryBackdrop extends Backdrop {
             int x = x0 + 8;
             while (x < x1 - 14) {
                 int w = 6 + r.nextInt(9), h = 24 + r.nextInt(14);
-                if (r.nextInt(9) == 0) { x += 10 + r.nextInt(16); continue; } // gap where books are missing
+                if (r.nextInt(9) == 0) {   // gap where books are missing
+                    x += 10 + r.nextInt(16);
+                    continue;
+                }
                 Color c = spines[r.nextInt(spines.length)];
                 Shape book = new Rectangle2D.Double(x, bottom - h, w, h);
                 if (r.nextInt(14) == 0) book = AffineTransform.getRotateInstance(Math.toRadians(-14), x, bottom).createTransformedShape(book);
@@ -180,7 +198,10 @@ public class LibraryBackdrop extends Backdrop {
                 g.setColor(new Color(10, 6, 4));
                 g.setStroke(new BasicStroke(1));
                 g.draw(book);
-                if (r.nextInt(3) == 0) { g.setColor(new Color(150, 120, 60, 90)); g.fillRect(x + 1, bottom - h + 5, w - 2, 2); }
+                if (r.nextInt(3) == 0) {
+                    g.setColor(new Color(150, 120, 60, 90));
+                    g.fillRect(x + 1, bottom - h + 5, w - 2, 2);
+                }
                 x += w + 1;
             }
             g.setPaint(new GradientPaint(0, bottom, new Color(78, 54, 34), 0, bottom + 6, new Color(40, 26, 16)));
@@ -207,7 +228,8 @@ public class LibraryBackdrop extends Backdrop {
             for (int k = 0; k <= 4; k++) {
                 double a = Math.toRadians(k * 22.5);
                 double x = cx + dx * Math.cos(a) * rr, y = cy + dy * Math.sin(a) * rr;
-                if (k == 0) p.moveTo(x, y); else p.quadTo(cx + dx * Math.cos(a - 0.2) * rr * 0.88, cy + dy * Math.sin(a - 0.2) * rr * 0.88, x, y);
+                if (k == 0) p.moveTo(x, y);
+                else p.quadTo(cx + dx * Math.cos(a - 0.2) * rr * 0.88, cy + dy * Math.sin(a - 0.2) * rr * 0.88, x, y);
             }
             g.draw(p);
         }

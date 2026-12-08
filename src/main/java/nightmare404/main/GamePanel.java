@@ -43,10 +43,8 @@ import nightmare404.world.World;
 public class GamePanel extends JPanel implements ActionListener, KeyListener {
     // Screen size is derived from the tile grid so the map always fits exactly
     public final int tileSize = 32;
-    public final int maxScreenCol = 25;
-    public final int maxScreenRow = 19;
-    public final int screenWidth = tileSize * maxScreenCol;  // 800
-    public final int screenHeight = tileSize * maxScreenRow; // 608
+    public final int screenWidth = tileSize * 25;   // 25 tiles across: 800 pixels
+    public final int screenHeight = tileSize * 19;  // 19 tiles down: 608 pixels
     
     final int FPS = 60;
     private Timer timer;                    // The game loop (see startGameLoop)
@@ -450,10 +448,22 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
     // The journal is open: W and S choose a clue, E reads it again, A and D turn the page, J or Esc closes it
     private void updateJournal(boolean advance, boolean close) {
-        if (upPressed && !wasUp) { journal.move(-1); Sound.play("key"); }
-        if (downPressed && !wasDown) { journal.move(1); Sound.play("key"); }
-        if (leftPressed && !wasLeft) { journal.turn(-1); Sound.type(); }   // (A page turning)
-        if (rightPressed && !wasRight) { journal.turn(1); Sound.type(); }
+        if (upPressed && !wasUp) {
+            journal.move(-1);
+            Sound.play("key");
+        }
+        if (downPressed && !wasDown) {
+            journal.move(1);
+            Sound.play("key");
+        }
+        if (leftPressed && !wasLeft) {   // (A page turning)
+            journal.turn(-1);
+            Sound.type();
+        }
+        if (rightPressed && !wasRight) {
+            journal.turn(1);
+            Sound.type();
+        }
         wasUp = upPressed;
         wasDown = downPressed;
         wasLeft = leftPressed;
@@ -474,8 +484,14 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
     // The pause menu is open: W and S choose, E (or Space, or Enter) picks, Esc resumes
     private void updatePause(boolean pick, boolean back) {
-        if (upPressed && !wasUp) { pauseMenu.move(-1); Sound.play("key"); }
-        if (downPressed && !wasDown) { pauseMenu.move(1); Sound.play("key"); }
+        if (upPressed && !wasUp) {
+            pauseMenu.move(-1);
+            Sound.play("key");
+        }
+        if (downPressed && !wasDown) {
+            pauseMenu.move(1);
+            Sound.play("key");
+        }
         wasUp = upPressed;
         wasDown = downPressed;
         if (back) {

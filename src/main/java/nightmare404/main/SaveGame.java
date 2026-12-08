@@ -34,7 +34,6 @@ import nightmare404.world.Room;
 public class SaveGame {
     public static final int SLOTS = 3;
 
-
     public static File file(int slot) {
         return new File(Settings.dataFolder, "save" + slot + ".properties");
     }

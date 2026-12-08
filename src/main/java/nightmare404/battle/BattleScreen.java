@@ -21,12 +21,9 @@ public class BattleScreen {
     public static final int HERO_MAX_HP = 100;
 
     // ---- The floor bosses ----
-    static final HashSet<String> BOSSES = new HashSet<String>();
-    static {
-        BOSSES.add("Brute");
-        BOSSES.add("Whisperer");
-        BOSSES.add("Test Subject X");
-        BOSSES.add("Principal");
+    static boolean isBoss(String name) {
+        return name.equals("Brute") || name.equals("Whisperer") || name.equals("Test Subject X")
+                || name.equals("Principal");
     }
 
     // ---- First aid kits (the healing item, bottom left) ----
@@ -68,7 +65,7 @@ public class BattleScreen {
     public static int turnSeconds(EnemyDef enemy) {
         int health = enemy.maxHp;
         if (Settings.hard) health = (int) Math.round(health / Settings.HARD_HEALTH);
-        if (BOSSES.contains(enemy.name)) health = (int) Math.round(health / BOSS_HEALTH);   // (Their old health)
+        if (isBoss(enemy.name)) health = (int) Math.round(health / BOSS_HEALTH);   // (Their old health)
         int seconds = TURN_MOST - (health - 80) / 4;
         if (seconds > TURN_MOST) seconds = TURN_MOST;
         if (seconds < TURN_LEAST) seconds = TURN_LEAST;

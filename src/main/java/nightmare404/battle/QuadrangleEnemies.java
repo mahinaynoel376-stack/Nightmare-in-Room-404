@@ -1,6 +1,5 @@
 package nightmare404.battle;
 
-
 // The monsters outside, in the quadrangle: its trees (see nightmare404.entity.TreeMonster), Subject
 // Zero and its saplings. They're fought out on the map (see LastStand), not in a battle screen: an
 // attack's damage is what the player takes when the monster grabs them ("scratch" and "heal" aren't

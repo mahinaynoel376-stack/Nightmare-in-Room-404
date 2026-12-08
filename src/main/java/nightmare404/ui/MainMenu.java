@@ -242,12 +242,18 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
                 (int) Math.ceil(getWidth() / scale) + 2, (int) Math.ceil(getHeight() / scale) + 2);
         // The same layers as the HTML design: the hallway and the door, the flicker, the vignette,
         // and the words on top, so the dark never swallows them
-        drawHallway(g, view); drawDoor(g);
-        if (flicker > 0) { g.setColor(new Color(0, 0, 0, 120)); g.fill(view); }
+        drawHallway(g, view);
+        drawDoor(g);
+        if (flicker > 0) {
+            g.setColor(new Color(0, 0, 0, 120));
+            g.fill(view);
+        }
         g.setPaint(new RadialGradientPaint(new Point2D.Float(900, 360), 760, new float[]{0.35f, 1f},
                 new Color[]{new Color(0, 0, 0, 0), new Color(0, 0, 0, 225)}));
         g.fill(view);
-        drawTitle(g); drawMenu(g); drawFooter(g, view);
+        drawTitle(g);
+        drawMenu(g);
+        drawFooter(g, view);
         g.dispose();
     }
 
@@ -267,7 +273,8 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
         }
         g.setPaint(new GradientPaint(0, 560, new Color(13, 21, 19), 0, Math.max(720, bottom), new Color(3, 5, 5)));
         g.fillRect(left, 560, view.width, bottom - 560);                          // floor
-        g.setColor(new Color(0, 0, 0)); g.fillRect(left, 558, view.width, 3);
+        g.setColor(new Color(0, 0, 0));
+        g.fillRect(left, 558, view.width, 3);
         // the pale light on the wall behind the door
         g.setPaint(new RadialGradientPaint(new Point2D.Float(922, 396), 480, new float[]{0f, 1f},
                 new Color[]{new Color(120, 150, 130, 64), new Color(120, 150, 130, 0)}));
@@ -275,28 +282,37 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
     }
 
     private void drawTitle(Graphics2D g) {
-        g.setFont(new Font("Serif", Font.ITALIC, 22)); g.setColor(DIM);
+        g.setFont(new Font("Serif", Font.ITALIC, 22));
+        g.setColor(DIM);
         g.drawString("Top floor. Locked from the outside.", 80, 90);
         g.setFont(new Font("Serif", Font.BOLD, 64));
-        g.setColor(Color.BLACK); g.drawString("Nightmare in", 84, 168);
-        g.setColor(new Color(230, 236, 231)); g.drawString("Nightmare in", 80, 164);
+        g.setColor(Color.BLACK);
+        g.drawString("Nightmare in", 84, 168);
+        g.setColor(new Color(230, 236, 231));
+        g.drawString("Nightmare in", 80, 164);
         g.setFont(new Font("Serif", Font.BOLD, 92));
-        g.setColor(Color.BLACK); g.drawString("Room 404", 83, 262);
-        g.setColor(BLOOD); g.drawString("Room 404", 80, 259);
+        g.setColor(Color.BLACK);
+        g.drawString("Room 404", 83, 262);
+        g.setColor(BLOOD);
+        g.drawString("Room 404", 80, 259);
     }
 
     private void drawMenu(Graphics2D g) {
         String[] lines = lines();
         for (int i = 0; i < hit.length; i++) hit[i] = null;
         if (options || picking) {
-            g.setFont(new Font("Monospaced", Font.BOLD, 20)); g.setColor(TAPE);
+            g.setFont(new Font("Monospaced", Font.BOLD, 20));
+            g.setColor(TAPE);
             g.drawString(picking ? "DIFFICULTY" : "OPTIONS", 80, 310);
         }
         for (int i = 0; i < lines.length; i++) {
             int y = 352 + i * 56;
             boolean on = i == sel && enabled(i);
             hit[i] = new Rectangle(50, y - 34, 470, 54);
-            if (on) { g.setColor(BLOOD); g.fillRect(56, y - 14, 26, 5); }
+            if (on) {
+                g.setColor(BLOOD);
+                g.fillRect(56, y - 14, 26, 5);
+            }
             g.setFont(new Font("Monospaced", Font.PLAIN, 32));
             if (on) {
                 g.setColor(Color.WHITE);
@@ -307,7 +323,8 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
             }
             g.drawString(lines[i], on ? 96 : 80, y);
             if (i == sel) {                                     // what the chosen line does, under it
-                g.setFont(new Font("Monospaced", Font.PLAIN, 17)); g.setColor(DIM);
+                g.setFont(new Font("Monospaced", Font.PLAIN, 17));
+                g.setColor(DIM);
                 g.drawString(hint(i), on ? 98 : 82, y + 22);
             }
         }
@@ -323,12 +340,15 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
         for (String[] group : keys) {
             for (int i = 0; i < group.length - 1; i++) {        // each key in a little box
                 int w = fm.stringWidth(group[i]) + 14;
-                g.setColor(new Color(58, 73, 68)); g.setStroke(new BasicStroke(1.6f));
+                g.setColor(new Color(58, 73, 68));
+                g.setStroke(new BasicStroke(1.6f));
                 g.drawRoundRect(x, y - 19, w, 26, 6, 6);
-                g.setColor(INK); g.drawString(group[i], x + 7, y);
+                g.setColor(INK);
+                g.drawString(group[i], x + 7, y);
                 x += w + 5;
             }
-            g.setColor(DIM); g.drawString(group[group.length - 1], x + 4, y);
+            g.setColor(DIM);
+            g.drawString(group[group.length - 1], x + 4, y);
             x += fm.stringWidth(group[group.length - 1]) + 30;
         }
         g.drawString("Find every clue for the good ending.", 80, y + 34);
@@ -337,29 +357,39 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
     private void drawDoor(Graphics2D g) {
         int x = 800, y = 60, w = 300, h = 600;
         AffineTransform old = g.getTransform();                                              // red glow beneath:
-        g.translate(x + w / 2.0, y + h + 4); g.scale(1, 0.17);                               // a circle, squashed
+        g.translate(x + w / 2.0, y + h + 4);   // a circle, squashed
+        g.scale(1, 0.17);
         g.setPaint(new RadialGradientPaint(new Point2D.Float(0, 0), 250, new float[]{0f, 1f},
                 new Color[]{new Color(200, 40, 40, 80), new Color(200, 40, 40, 0)}));
         g.fill(new Ellipse2D.Float(-250, -250, 500, 500));
         g.setTransform(old);
-        g.setPaint(new Color(0, 0, 0, 140)); g.fillOval(x - 60, y + h - 20, w + 120, 50);   // shadow
-        g.setColor(new Color(10, 15, 13)); g.fillRect(x - 14, y - 14, w + 28, h + 14);       // frame
+        g.setPaint(new Color(0, 0, 0, 140));   // shadow
+        g.fillOval(x - 60, y + h - 20, w + 120, 50);
+        g.setColor(new Color(10, 15, 13));   // frame
+        g.fillRect(x - 14, y - 14, w + 28, h + 14);
         g.setPaint(new GradientPaint(x, 0, new Color(43, 58, 51), x + w, 0, new Color(16, 24, 20)));
         g.fillRect(x, y, w, h);
-        g.setColor(new Color(10, 17, 14)); g.setStroke(new BasicStroke(5));
-        g.drawRect(x + 36, y + 40, w - 72, 190); g.drawRect(x + 36, y + 270, w - 72, 290);
-        g.setColor(new Color(207, 216, 210)); g.fillRoundRect(x + 95, y + 56, 110, 26, 4, 4);   // plate
-        g.setColor(new Color(26, 26, 26)); g.setFont(new Font("Monospaced", Font.BOLD, 16));
+        g.setColor(new Color(10, 17, 14));
+        g.setStroke(new BasicStroke(5));
+        g.drawRect(x + 36, y + 40, w - 72, 190);
+        g.drawRect(x + 36, y + 270, w - 72, 290);
+        g.setColor(new Color(207, 216, 210));   // plate
+        g.fillRoundRect(x + 95, y + 56, 110, 26, 4, 4);
+        g.setColor(new Color(26, 26, 26));
+        g.setFont(new Font("Monospaced", Font.BOLD, 16));
         g.drawString("ROOM 404", x + 112, y + 75);
         // blood 404
         g.setFont(new Font("Serif", Font.BOLD, 150));
         FontMetrics fm = g.getFontMetrics();
         int tx = x + (w - fm.stringWidth("404")) / 2, ty = y + 215;
-        g.setColor(new Color(92, 7, 12)); g.drawString("404", tx + 3, ty + 3);
-        g.setColor(BLOOD); g.drawString("404", tx, ty);
+        g.setColor(new Color(92, 7, 12));
+        g.drawString("404", tx + 3, ty + 3);
+        g.setColor(BLOOD);
+        g.drawString("404", tx, ty);
         int[][] d = {{62, 150}, {118, 80}, {166, 190}, {218, 110}};         // x offset, length
         for (int[] r : d) g.fill(new RoundRectangle2D.Float(x + r[0], ty - 8, 9, r[1] * drip, 9, 9));
-        g.setColor(new Color(150, 156, 140)); g.fillOval(x + w - 56, y + 300, 22, 22);       // knob
+        g.setColor(new Color(150, 156, 140));   // knob
+        g.fillOval(x + w - 56, y + 300, 22, 22);
         // tape bands (rotated around door centre)
         drawTape(g, x + w / 2, y + 250, -24, "NO ENTRY   DO NOT CROSS   NO ENTRY   DO NOT CROSS   ");
         drawTape(g, x + w / 2, y + 400, 21, "DO NOT CROSS   NO ENTRY   DO NOT CROSS   NO ENTRY   ");
@@ -370,22 +400,34 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
     private void drawTape(Graphics2D g, int cx, int cy, double deg, String txt) {
         AffineTransform old = g.getTransform();
         Shape oldClip = g.getClip();
-        g.translate(cx, cy); g.rotate(Math.toRadians(deg));
-        g.setColor(new Color(0, 0, 0, 120)); g.fillRect(-300, 6, 600, 44);
-        g.setColor(TAPE); g.fillRect(-300, -2, 600, 44);
-        g.setColor(new Color(22, 19, 10)); g.setFont(new Font("Monospaced", Font.BOLD, 24));
-        g.clipRect(-300, -2, 600, 44); g.drawString(txt + txt, -290, 30);
-        g.setTransform(old); g.setClip(oldClip);   // (the clip is put back in the space it was taken in)
+        g.translate(cx, cy);
+        g.rotate(Math.toRadians(deg));
+        g.setColor(new Color(0, 0, 0, 120));
+        g.fillRect(-300, 6, 600, 44);
+        g.setColor(TAPE);
+        g.fillRect(-300, -2, 600, 44);
+        g.setColor(new Color(22, 19, 10));
+        g.setFont(new Font("Monospaced", Font.BOLD, 24));
+        g.clipRect(-300, -2, 600, 44);
+        g.drawString(txt + txt, -290, 30);
+        g.setTransform(old);   // (the clip is put back in the space it was taken in)
+        g.setClip(oldClip);
     }
 
     private void drawSign(Graphics2D g, int x, int y) {
         AffineTransform old = g.getTransform();
         g.rotate(Math.sin(System.currentTimeMillis() / 800.0) * 0.08, x + 45, y);   // swings
-        g.setColor(new Color(34, 34, 34)); g.setStroke(new BasicStroke(3)); g.drawLine(x + 45, y, x + 45, y + 16);
-        g.setColor(TAPE); g.fillRoundRect(x, y + 16, 90, 100, 8, 8);
-        g.setColor(BLOOD); g.setStroke(new BasicStroke(8));
-        g.drawOval(x + 20, y + 30, 50, 50); g.drawLine(x + 28, y + 38, x + 62, y + 72);
-        g.setColor(new Color(22, 19, 10)); g.setFont(new Font("Monospaced", Font.BOLD, 14));
+        g.setColor(new Color(34, 34, 34));
+        g.setStroke(new BasicStroke(3));
+        g.drawLine(x + 45, y, x + 45, y + 16);
+        g.setColor(TAPE);
+        g.fillRoundRect(x, y + 16, 90, 100, 8, 8);
+        g.setColor(BLOOD);
+        g.setStroke(new BasicStroke(8));
+        g.drawOval(x + 20, y + 30, 50, 50);
+        g.drawLine(x + 28, y + 38, x + 62, y + 72);
+        g.setColor(new Color(22, 19, 10));
+        g.setFont(new Font("Monospaced", Font.BOLD, 14));
         g.drawString("NO ENTRY", x + 10, y + 106);
         g.setTransform(old);
     }
