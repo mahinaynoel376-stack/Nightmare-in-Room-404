@@ -18,7 +18,7 @@ public class MapBuilder {
     private final List<int[]> edgeWalls = new ArrayList<>();    // {col, row0, row1}: along a column's left edge
     private final List<int[]> edgeWallsH = new ArrayList<>();   // {row, col0, col1}: along a row's top edge
     private Staircase staircase;                                // null = no working stairs on this map
-    private final List<TileMap.View> views = new ArrayList<>();
+    private final List<View> views = new ArrayList<>();
 
     // One screen: 25 x 18 tiles
     public MapBuilder() {
@@ -179,10 +179,10 @@ public class MapBuilder {
         return this;
     }
 
-    // Marks a rectangle as a VIEW of another map (see TileMap.View): scenery that will show that
+    // Marks a rectangle as a VIEW of another map (see View): scenery that will show that
     // map's rows from sourceRow0 down. Whatever is placed here now is only a stand-in until then.
     public MapBuilder view(int col0, int row0, int col1, int row1, int sourceRow0) {
-        views.add(new TileMap.View(col0, row0, col1, row1, sourceRow0));
+        views.add(new View(col0, row0, col1, row1, sourceRow0));
         return this;
     }
 

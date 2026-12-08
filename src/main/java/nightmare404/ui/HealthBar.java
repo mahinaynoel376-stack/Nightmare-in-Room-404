@@ -8,45 +8,66 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
+import java.net.URL;
+
 import javax.imageio.ImageIO;
 
 // Every health bar in the game, drawn from the pixel-art frames in src/main/resources/ui:
-//   hp_lead_1.png ... hp_lead_7.png    the player's: a heart that drains along with the bar
-//   hp_enemy_1.png ... hp_enemy_7.png  every monster's: a skull that fades as the bar empties
+//   hp_lead_1.png ... hp_lead_7.png    the player's (PLAYER): a heart that drains along with the bar
+//   hp_enemy_1.png ... hp_enemy_7.png  every monster's (ENEMY): a skull that fades as the bar empties
 // Frame 1 is full health and frame 7 is empty; the five in between each take away one more of the
 // bar's six segments. Any health left at all shows at least one segment, so only 0 shows empty.
 //
 // Each frame is 64 x 32 with empty space around the bar. It's cut down to the part that's drawn (the
 // same box for all seven frames, so the bar doesn't shift as it empties) and scaled up by a whole
 // number, with no smoothing, so the pixels stay sharp.
-public final class HealthBar {
-    public enum Style {
-        LEAD("hp_lead"),     // The player
-        ENEMY("hp_enemy");   // The monsters
-
-        private final String file;
-        private BufferedImage[] frames;   // Loaded the first time this style is drawn
-        private Rectangle box;            // The part of the 64 x 32 frames that has anything in it
-
-        Style(String file) {
-            this.file = file;
-        }
-    }
+public class HealthBar {
+    public static final HealthBar PLAYER = new HealthBar("hp_lead", new Color(160, 14, 16));
+    public static final HealthBar ENEMY = new HealthBar("hp_enemy", new Color(120, 26, 140));
 
     public static final int FRAMES = 7;
     private static final Font NUMBER_FONT = new Font(Font.MONOSPACED, Font.BOLD, 13);
 
-    private HealthBar() { }
+    private BufferedImage[] frames = new BufferedImage[FRAMES];
+    private Rectangle box;            // The part of the 64 x 32 frames that has anything in it
+    private Color plainColor;         // The colour of the plain bar drawn if a picture is missing
 
-    // The size of the bar on screen at this scale
-    public static int width(Style style, int scale) {
-        return box(style).width * scale;
+    // Reads the seven frames, and finds the box around everything drawn in any of them
+    private HealthBar(String file, Color plainColor) {
+        this.plainColor = plainColor;
+        BufferedImage[] full = new BufferedImage[FRAMES];
+        for (int i = 0; i < FRAMES; i++) {
+            String path = "/ui/" + file + "_" + (i + 1) + ".png";
+            URL url = HealthBar.class.getResource(path);
+            if (url == null) {
+                System.err.println("Could not find " + path);
+                continue;
+            }
+            try {
+                full[i] = ImageIO.read(url);
+            } catch (Exception e) {
+                System.err.println("Could not load " + path + ": " + e.getMessage());
+                continue;
+            }
+            Rectangle drawn = drawnPart(full[i]);
+            if (drawn != null) {
+                if (box == null) box = drawn;
+                else box = box.union(drawn);
+            }
+        }
+        if (box == null) box = new Rectangle(0, 0, 56, 10);   // Nothing loaded: the plain bar's size
+        for (int i = 0; i < FRAMES; i++) {
+            if (full[i] != null) frames[i] = full[i].getSubimage(box.x, box.y, box.width, box.height);
+        }
     }
 
-    public static int height(Style style, int scale) {
-        return box(style).height * scale;
+    // The size of the bar on screen at this scale
+    public int width(int scale) {
+        return box.width * scale;
+    }
+
+    public int height(int scale) {
+        return box.height * scale;
     }
 
     // Which frame shows this much health: 0 (the first, full) to 6 (the last, empty)
@@ -57,27 +78,26 @@ public final class HealthBar {
     }
 
     // Draws the bar for `hp` out of `max` with its top-left corner at (x, y)
-    public static void draw(Graphics2D g, Style style, double hp, double max, int x, int y, int scale) {
-        draw(g, style, hp, max, x, y, scale, 1f);
+    public void draw(Graphics2D g, double hp, double max, int x, int y, int scale) {
+        draw(g, hp, max, x, y, scale, 1f);
     }
 
-    // The same, see-through: alpha 0 (invisible) to 1 (solid)
-    public static void draw(Graphics2D g, Style style, double hp, double max, int x, int y, int scale, float alpha) {
-        load(style);
-        Rectangle box = style.box;
-        int w = box.width * scale, h = box.height * scale;
+    // The same, see-through: opacity 0 (invisible) to 1 (solid)
+    public void draw(Graphics2D g, double hp, double max, int x, int y, int scale, float opacity) {
+        int w = box.width * scale;
+        int h = box.height * scale;
         Graphics2D g2 = (Graphics2D) g.create();
-        if (alpha < 1f) g2.setComposite(AlphaComposite.SrcOver.derive(Math.max(0f, alpha)));
-        BufferedImage img = style.frames[frame(hp, max)];
+        if (opacity < 1f) g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.max(0f, opacity)));
+        BufferedImage img = frames[frame(hp, max)];
         if (img != null) {
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
             g2.drawImage(img, x, y, w, h, null);
         } else {                                  // The picture is missing: a plain bar instead
             g2.setColor(Color.BLACK);
             g2.fillRect(x, y, w, h);
-            g2.setColor(style == Style.LEAD ? new Color(160, 14, 16) : new Color(120, 26, 140));
-            g2.fillRect(x + scale, y + scale, (int) Math.round((w - 2 * scale) * Math.max(0, Math.min(1, hp / max))),
-                    h - 2 * scale);
+            g2.setColor(plainColor);
+            double part = Math.max(0, Math.min(1, hp / max));
+            g2.fillRect(x + scale, y + scale, (int) Math.round((w - 2 * scale) * part), h - 2 * scale);
         }
         g2.dispose();
     }
@@ -85,70 +105,45 @@ public final class HealthBar {
     // The bar with its numbers beside it ("73 / 100"), for the battle screens: the numbers go to the
     // right of the bar, or to its left when the bar sits against the right edge (the monster's).
     // The bar shows `shown`, which can be part way between two numbers while it slides to `hp`.
-    public static void drawWithNumbers(Graphics2D g, Style style, double shown, int hp, int max, int x, int y,
-                                       int scale, boolean numbersLeft) {
-        draw(g, style, shown, max, x, y, scale);
+    public void drawWithNumbers(Graphics2D g, double shown, int hp, int max, int x, int y, int scale, boolean numbersLeft) {
+        draw(g, shown, max, x, y, scale);
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g2.setFont(NUMBER_FONT);
         FontMetrics fm = g2.getFontMetrics();
         String s = Math.max(0, hp) + " / " + max;
         int gap = 2 * scale + 4;
-        int tx = numbersLeft ? x - gap - fm.stringWidth(s) : x + width(style, scale) + gap;
-        int ty = y + (height(style, scale) + fm.getAscent() - fm.getDescent()) / 2;
+        int tx = x + width(scale) + gap;
+        if (numbersLeft) tx = x - gap - fm.stringWidth(s);
+        int ty = y + (height(scale) + fm.getAscent() - fm.getDescent()) / 2;
         g2.setColor(new Color(0, 0, 0, 220));     // A dark outline, so the number reads over anything
         for (int ox = -1; ox <= 1; ox++) {
-            for (int oy = -1; oy <= 1; oy++) if (ox != 0 || oy != 0) g2.drawString(s, tx + ox, ty + oy);
+            for (int oy = -1; oy <= 1; oy++) {
+                if (ox != 0 || oy != 0) g2.drawString(s, tx + ox, ty + oy);
+            }
         }
         g2.setColor(Color.WHITE);
         g2.drawString(s, tx, ty);
         g2.dispose();
     }
 
-    private static Rectangle box(Style style) {
-        load(style);
-        return style.box;
-    }
-
-    // Reads the seven frames once, and finds the box around everything drawn in any of them
-    private static synchronized void load(Style style) {
-        if (style.frames != null) return;
-        BufferedImage[] full = new BufferedImage[FRAMES];
-        Rectangle box = null;
-        for (int i = 0; i < FRAMES; i++) {
-            String path = "/ui/" + style.file + "_" + (i + 1) + ".png";
-            try (InputStream in = HealthBar.class.getResourceAsStream(path)) {
-                if (in == null) System.err.println("Could not find " + path);
-                else full[i] = ImageIO.read(in);
-            } catch (IOException e) {
-                System.err.println("Could not load " + path + ": " + e.getMessage());
-            }
-            if (full[i] != null) {
-                Rectangle drawn = drawnPart(full[i]);
-                if (drawn != null) box = box == null ? drawn : box.union(drawn);
-            }
-        }
-        if (box == null) box = new Rectangle(0, 0, 56, 10);   // Nothing loaded: the plain bar's size
-        BufferedImage[] frames = new BufferedImage[FRAMES];
-        for (int i = 0; i < FRAMES; i++) {
-            if (full[i] != null) frames[i] = full[i].getSubimage(box.x, box.y, box.width, box.height);
-        }
-        style.box = box;
-        style.frames = frames;
-    }
-
     // The smallest box around the pixels that aren't see-through (null if there are none)
     private static Rectangle drawnPart(BufferedImage img) {
-        int left = img.getWidth(), top = img.getHeight(), right = -1, bottom = -1;
+        int left = img.getWidth();
+        int top = img.getHeight();
+        int right = -1;
+        int bottom = -1;
         for (int y = 0; y < img.getHeight(); y++) {
             for (int x = 0; x < img.getWidth(); x++) {
-                if ((img.getRGB(x, y) >>> 24) == 0) continue;
+                int alpha = new Color(img.getRGB(x, y), true).getAlpha();
+                if (alpha == 0) continue;
                 left = Math.min(left, x);
                 top = Math.min(top, y);
                 right = Math.max(right, x);
                 bottom = Math.max(bottom, y);
             }
         }
-        return right < 0 ? null : new Rectangle(left, top, right - left + 1, bottom - top + 1);
+        if (right < 0) return null;
+        return new Rectangle(left, top, right - left + 1, bottom - top + 1);
     }
 }

@@ -68,31 +68,34 @@ public class Hallway {
     // It decides where the pillars go: ONE pillar between two rooms, standing right on the seam
     // between their screens (see seamPillars). Next to a stairwell there's no pillar, because the
     // stairwell's own wall already stands there.
-    public enum Position { FIRST, MIDDLE, LAST }
+    // Where a hallway screen is along the hallway
+    public static final int FIRST_SCREEN = 0;
+    public static final int MIDDLE_SCREEN = 1;
+    public static final int LAST_SCREEN = 2;
 
     // The pillar between two rooms is split across the seam between their hallway screens: its left
     // strip is the right half of the left screen's last column, its right strip the left half of the
     // right screen's first column. The camera scrolls across the seam, so the halves show as one pillar.
-    private static void seamPillars(MapBuilder b, Position pos) {
-        if (pos != Position.FIRST) b.wallVLeft(LAYER_OBJECTS, 0, CAP_ROW, BASE_ROW);     // Right half of the pillar on the left seam
-        if (pos != Position.LAST) b.wallVRight(LAYER_WALLS_V, LAST, CAP_ROW, BASE_ROW);  // Left half of the pillar on the right seam
+    private static void seamPillars(MapBuilder b, int pos) {
+        if (pos != FIRST_SCREEN) b.wallVLeft(LAYER_OBJECTS, 0, CAP_ROW, BASE_ROW);     // Right half of the pillar on the left seam
+        if (pos != LAST_SCREEN) b.wallVRight(LAYER_WALLS_V, LAST, CAP_ROW, BASE_ROW);  // Left half of the pillar on the right seam
     }
 
     // The hallway screen in front of one classroom (Floor 4).
     // Its doors copy the classroom's bottom wall: same order, broken in the same places.
-    public static TileMap outside(TileSet tiles, int ts, TileMap classroom, Position pos, int[] windowCols, int[] curtainCols) {
+    public static TileMap outside(TileSet tiles, int ts, TileMap classroom, int pos, int[] windowCols, int[] curtainCols) {
         MapBuilder b = corridorScreen(false);
         seamPillars(b, pos);
         copyDoors(b, tiles, classroom);
         windows(b, windowCols, curtainCols, false);
-        scatter(b, 400 + pos.ordinal(), CLASSROOM_LITTER, CLASSROOM_JUNK);
+        scatter(b, 400 + pos, CLASSROOM_LITTER, CLASSROOM_JUNK);
         return b.build(tiles, ts);
     }
 
     // The hallway screen in front of a one-screen room with a name plaque (the labs and the offices):
     // pillars between rooms, the room's doors, two windows, and the plaque in the middle of the wall.
     // ground: true on the ground floor, where the corridor looks out on grass instead of the floor below.
-    private static MapBuilder namedRoomFront(TileSet tiles, TileMap room, Position pos, int sign, boolean ground) {
+    private static MapBuilder namedRoomFront(TileSet tiles, TileMap room, int pos, int sign, boolean ground) {
         MapBuilder b = corridorScreen(ground);
         seamPillars(b, pos);
         copyDoors(b, tiles, room);
@@ -104,20 +107,18 @@ public class Hallway {
     }
 
     // The hallway screen in front of one office (Floor 1, the ground floor)
-    public static TileMap officeFront(TileSet tiles, int ts, TileMap office, Office.Part part, Position pos) {
+    public static TileMap officeFront(TileSet tiles, int ts, TileMap office, int part, int pos) {
         MapBuilder b = namedRoomFront(tiles, office, pos, Office.sign(part), true);
-        switch (part) {
-            case FACULTY -> b.set(LAYER_OBJECTS, 7, 9, BLOOD_SPLAT);
-            case PRINCIPAL -> {
-                b.set(LAYER_OBJECTS, 12, WINDOW_ROW, FIRE_ALARM);
-                mainEntrance(b);                                      // The middle of the building
-            }
-            case RECORDS -> {
-                b.set(LAYER_OBJECTS, 2, WINDOW_ROW, SCRATCHES);       // Claw marks over the broken door
-                b.set(LAYER_OBJECTS, 10, 10, CRACK);
-            }
+        if (part == Office.PART_FACULTY) {
+            b.set(LAYER_OBJECTS, 7, 9, BLOOD_SPLAT);
+        } else if (part == Office.PART_PRINCIPAL) {
+            b.set(LAYER_OBJECTS, 12, WINDOW_ROW, FIRE_ALARM);
+            mainEntrance(b);                                      // The middle of the building
+        } else if (part == Office.PART_RECORDS) {
+            b.set(LAYER_OBJECTS, 2, WINDOW_ROW, SCRATCHES);       // Claw marks over the broken door
+            b.set(LAYER_OBJECTS, 10, 10, CRACK);
         }
-        scatter(b, 100 + part.ordinal(), OFFICE_LITTER, OFFICE_JUNK);
+        scatter(b, 100 + part, OFFICE_LITTER, OFFICE_JUNK);
         return b.build(tiles, ts);
     }
 
@@ -142,28 +143,24 @@ public class Hallway {
 
     // The hallway screen in front of one lab (Floor 2): like a classroom's, plus a name plaque
     // in the middle of the wall and some signs of what happened.
-    public static TileMap labFront(TileSet tiles, int ts, TileMap lab, Lab.Part part, Position pos) {
+    public static TileMap labFront(TileSet tiles, int ts, TileMap lab, int part, int pos) {
         MapBuilder b = namedRoomFront(tiles, lab, pos, Lab.sign(part), false);
-        switch (part) {
-            case CHEMISTRY -> {
-                b.set(LAYER_OBJECTS, 13, WINDOW_ROW, HAZARD_DECAL);  // Warning sign over the sealed door
-                b.set(LAYER_OBJECTS, 7, 9, TOXIC_PUDDLE);
-            }
-            case BIOLOGY -> {
-                b.set(LAYER_OBJECTS, 12, WINDOW_ROW, HANDPRINT);
-                b.set(LAYER_OBJECTS, 9, 10, FOOTPRINTS);
-            }
-            case CONTAINMENT -> {
-                b.set(LAYER_OBJECTS, 2, WINDOW_ROW, HAZARD_DECAL);   // Warning sign over the sealed door
-                // The trail from the smashed pod carries on out of the door and along the corridor,
-                // towards the collapsed east stairs
-                int[][] trail = {{13, 7}, {14, 8}, {15, 9}, {16, 10}};
-                for (int i = 0; i < trail.length; i++) {
-                    b.set(LAYER_OBJECTS, trail[i][0], trail[i][1], i % 2 == 0 ? FOOTPRINTS : SLIME);
-                }
+        if (part == Lab.PART_CHEMISTRY) {
+            b.set(LAYER_OBJECTS, 13, WINDOW_ROW, HAZARD_DECAL);  // Warning sign over the sealed door
+            b.set(LAYER_OBJECTS, 7, 9, TOXIC_PUDDLE);
+        } else if (part == Lab.PART_BIOLOGY) {
+            b.set(LAYER_OBJECTS, 12, WINDOW_ROW, HANDPRINT);
+            b.set(LAYER_OBJECTS, 9, 10, FOOTPRINTS);
+        } else if (part == Lab.PART_CONTAINMENT) {
+            b.set(LAYER_OBJECTS, 2, WINDOW_ROW, HAZARD_DECAL);   // Warning sign over the sealed door
+            // The trail from the smashed pod carries on out of the door and along the corridor,
+            // towards the collapsed east stairs
+            int[][] trail = {{13, 7}, {14, 8}, {15, 9}, {16, 10}};
+            for (int i = 0; i < trail.length; i++) {
+                b.set(LAYER_OBJECTS, trail[i][0], trail[i][1], i % 2 == 0 ? FOOTPRINTS : SLIME);
             }
         }
-        scatter(b, 200 + part.ordinal(), LAB_LITTER, LAB_JUNK);
+        scatter(b, 200 + part, LAB_LITTER, LAB_JUNK);
         return b.build(tiles, ts);
     }
 
@@ -187,30 +184,26 @@ public class Hallway {
     // The library is one long room, so there are no pillars between its screens (and its two ends
     // meet the stairwells, whose walls are already there). The only way in is the big double door
     // on the middle screen.
-    public static TileMap libraryFront(TileSet tiles, int ts, Library.Part part) {
+    public static TileMap libraryFront(TileSet tiles, int ts, int part) {
         MapBuilder b = corridorScreen(false);
-        switch (part) {
-            case WEST -> {
-                windows(b, new int[] {2, 6, 10, 14}, new int[] {}, false);
-                b.set(LAYER_OBJECTS, 0, CAP_ROW + 1, COBWEB_LEFT);
-                b.set(LAYER_OBJECTS, 5, CAP_ROW + 1, SCRATCHES);        // Claw marks on the wall...
-                b.set(LAYER_OBJECTS, 10, 9, BLOOD_SPLAT);               // ...and blood on the floor
-            }
-            case ENTRANCE -> {
-                b.bigDoor(6, WINDOW_ROW, FLOOR);                        // The only way into the library
-                b.set(LAYER_OBJECTS, 7, CAP_ROW + 1, LIBRARY_PLAQUE_L);
-                b.set(LAYER_OBJECTS, 8, CAP_ROW + 1, LIBRARY_PLAQUE_R);
-                windows(b, new int[] {3, 13}, new int[] {}, false);
-                b.set(LAYER_OBJECTS, 11, WINDOW_ROW, HANDPRINT);        // A bloody handprint beside the door
-                b.set(LAYER_OBJECTS, 4, 10, CRACK);
-            }
-            case EAST -> {
-                windows(b, new int[] {2, 6, 10, 14}, new int[] {}, false);
-                b.set(LAYER_OBJECTS, LAST, CAP_ROW + 1, COBWEB_RIGHT);
-                b.set(LAYER_OBJECTS, 6, 8, BLOOD_DRIPS);
-            }
+        if (part == Library.PART_WEST) {
+            windows(b, new int[] {2, 6, 10, 14}, new int[] {}, false);
+            b.set(LAYER_OBJECTS, 0, CAP_ROW + 1, COBWEB_LEFT);
+            b.set(LAYER_OBJECTS, 5, CAP_ROW + 1, SCRATCHES);        // Claw marks on the wall...
+            b.set(LAYER_OBJECTS, 10, 9, BLOOD_SPLAT);               // ...and blood on the floor
+        } else if (part == Library.PART_ENTRANCE) {
+            b.bigDoor(6, WINDOW_ROW, FLOOR);                        // The only way into the library
+            b.set(LAYER_OBJECTS, 7, CAP_ROW + 1, LIBRARY_PLAQUE_L);
+            b.set(LAYER_OBJECTS, 8, CAP_ROW + 1, LIBRARY_PLAQUE_R);
+            windows(b, new int[] {3, 13}, new int[] {}, false);
+            b.set(LAYER_OBJECTS, 11, WINDOW_ROW, HANDPRINT);        // A bloody handprint beside the door
+            b.set(LAYER_OBJECTS, 4, 10, CRACK);
+        } else if (part == Library.PART_EAST) {
+            windows(b, new int[] {2, 6, 10, 14}, new int[] {}, false);
+            b.set(LAYER_OBJECTS, LAST, CAP_ROW + 1, COBWEB_RIGHT);
+            b.set(LAYER_OBJECTS, 6, 8, BLOOD_DRIPS);
         }
-        scatter(b, 300 + part.ordinal(), LIBRARY_LITTER, LIBRARY_JUNK);
+        scatter(b, 300 + part, LIBRARY_LITTER, LIBRARY_JUNK);
         return b.build(tiles, ts);
     }
 

@@ -15,7 +15,10 @@ import nightmare404.tile.TileSet;
 // The rooms tell a story without any text: in the Containment Lab one pod has been smashed from
 // the inside, and a trail of slime and footprints leads out of the door towards the east stairs.
 public class Lab {
-    public enum Part { CHEMISTRY, BIOLOGY, CONTAINMENT }
+    // Which lab
+    public static final int PART_CHEMISTRY = 0;
+    public static final int PART_BIOLOGY = 1;
+    public static final int PART_CONTAINMENT = 2;
 
 
     // LEGEND
@@ -117,9 +120,9 @@ public class Lab {
             Map.entry('i', BROKEN_GLASS), Map.entry('r', DANGLING_WIRES),
             Map.entry('*', BLOOD_SPLAT), Map.entry('~', CRACK));
 
-    public static TileMap build(TileSet tiles, int ts, Part part) {
+    public static TileMap build(TileSet tiles, int ts, int part) {
         TileMap map = SingleRoom.build(tiles, ts, mapFor(part), LEGEND, Lab::underlay);
-        if (part == Part.CONTAINMENT) smashedPod(map, CONTAINMENT);
+        if (part == PART_CONTAINMENT) smashedPod(map, CONTAINMENT);
         return map;
     }
 
@@ -139,20 +142,16 @@ public class Lab {
     }
 
     // The name plaque for the hallway wall in front of each lab (3 tiles: this ID and the next two)
-    public static int sign(Part part) {
-        return switch (part) {
-            case CHEMISTRY -> SIGN_CHEMISTRY;
-            case BIOLOGY -> SIGN_BIOLOGY;
-            case CONTAINMENT -> SIGN_CONTAINMENT;
-        };
+    public static int sign(int part) {
+        if (part == PART_CHEMISTRY) return SIGN_CHEMISTRY;
+        if (part == PART_BIOLOGY) return SIGN_BIOLOGY;
+        return SIGN_CONTAINMENT;
     }
 
-    private static String[] mapFor(Part part) {
-        return switch (part) {
-            case CHEMISTRY -> CHEMISTRY;
-            case BIOLOGY -> BIOLOGY;
-            case CONTAINMENT -> CONTAINMENT;
-        };
+    private static String[] mapFor(int part) {
+        if (part == PART_CHEMISTRY) return CHEMISTRY;
+        if (part == PART_BIOLOGY) return BIOLOGY;
+        return CONTAINMENT;
     }
 
     // Tiled wall on rows 3-4, the wall base on row 5, lab floor below (two tiles mixed, like the library)

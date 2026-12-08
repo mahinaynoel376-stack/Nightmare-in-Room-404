@@ -16,7 +16,7 @@ public class DoorSafetyCheck {
         Floor f2 = gp.world.floor2;
         boolean refused = false;
         try {   // The library's west screen has no door, so linking it by a door must be refused
-            f2.addRoomBehind("Doorless room", Library.build(gp.tiles, 32, Library.Part.WEST), f2.find("Hallway (Biology Lab)"));
+            f2.addRoomBehind("Doorless room", Library.build(gp.tiles, 32, Library.PART_WEST), f2.find("Hallway (Biology Lab)"));
         } catch (IllegalStateException e) {
             refused = true;
             System.out.println("  refused with: " + e.getMessage());

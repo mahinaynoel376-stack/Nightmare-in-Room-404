@@ -7,7 +7,6 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.ArrayList;
-import java.util.List;
 
 import nightmare404.entity.Clue;
 import nightmare404.entity.SubjectZero;
@@ -48,28 +47,38 @@ public class QuestTracker {
         this.gp = gp;
     }
 
-    // One line on the note: its text, and its checkbox (null: no box; true: ticked)
-    private record Row(String text, Boolean ticked) {}
-
     public void draw(Graphics2D g2d) {
         String title;
-        List<Row> rows = new ArrayList<>();
+        // The lines of the checklist: their text, and whether their box is ticked
+        ArrayList<String> rows = new ArrayList<String>();
+        ArrayList<Boolean> ticked = new ArrayList<Boolean>();
         World world = gp.world;
         if (gp.currentRoom.outdoors) {
             SubjectZero zero = world.finalBoss;
             title = "The Quadrangle";
-            int trees = world.trees().size(), left = world.treesLeft();
-            rows.add(new Row("Fell the trees: " + (trees - left) + " of " + trees, left == 0));
-            if (left == 0) rows.add(new Row("Beat Subject Zero", zero != null && zero.defeated));
-            if (gp.dawn.on()) rows.add(new Row("Walk out the south gate", false));
+            int trees = world.trees().size();
+            int left = world.treesLeft();
+            rows.add("Fell the trees: " + (trees - left) + " of " + trees);
+            ticked.add(left == 0);
+            if (left == 0) {
+                rows.add("Beat Subject Zero");
+                ticked.add(zero != null && zero.defeated);
+            }
+            if (gp.dawn.on()) {
+                rows.add("Walk out the south gate");
+                ticked.add(false);
+            }
         } else {
             Floor floor = gp.currentRoom.floor;
             Quest quest = floor.quest;
             if (quest == null) return;
             title = quest.title;
-            for (Clue c : quest.clues) {
+            for (int i = 0; i < quest.clues.size(); i++) {
+                Clue c = quest.clues.get(i);
                 boolean found = gp.kai.clues.contains(c.id);
-                rows.add(new Row(found ? c.title : "???  — " + c.room.name, found));   // Where to look
+                if (found) rows.add(c.title);
+                else rows.add("???  — " + c.room.name);   // Where to look
+                ticked.add(found);
             }
         }
         String total = "Clues found: " + gp.director.cluesFound() + " / " + gp.director.cluesInAll();
@@ -82,12 +91,13 @@ public class QuestTracker {
         }
         FontMetrics labelFm = g2d.getFontMetrics(LABEL);
         int labelW = labelFm.stringWidth("NEXT ") + 2;
-        List<String> nextLines = next.isEmpty() ? new ArrayList<>()
-                : DialogueBox.wrap(next, g2d.getFontMetrics(HAND), WIDTH - TEXT_X - labelW - 10);
+        ArrayList<String> nextLines = new ArrayList<String>();
+        if (!next.isEmpty()) nextLines = DialogueBox.wrap(next, g2d.getFontMetrics(HAND), WIDTH - TEXT_X - labelW - 10);
 
         int lines = nextLines.size() + rows.size();
         int h = TOP + lines * LINE + 30;
-        int x = gp.screenWidth - WIDTH - 16, y = 10;
+        int x = gp.screenWidth - WIDTH - 16;
+        int y = 10;
         Graphics2D g = (Graphics2D) g2d.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
@@ -121,30 +131,29 @@ public class QuestTracker {
             g.setColor(RED_PEN);
             g.drawString("NEXT", x + TEXT_X, ly - 1);
             g.setFont(HAND);
-            for (String line : nextLines) {
-                g.drawString(line, x + TEXT_X + labelW, ly);
+            for (int i = 0; i < nextLines.size(); i++) {
+                g.drawString(nextLines.get(i), x + TEXT_X + labelW, ly);
                 ly += LINE;
             }
         }
 
         // The checklist
         g.setFont(HAND);
-        for (Row row : rows) {
+        for (int i = 0; i < rows.size(); i++) {
             int tx = x + TEXT_X;
-            if (row.ticked() != null) {
-                g.setColor(INK);
-                g.drawRect(tx, ly - 10, 9, 9);
-                if (row.ticked()) {                                      // A red tick
-                    g.setColor(RED_PEN);
-                    g.setStroke(new BasicStroke(2f));
-                    g.drawLine(tx + 1, ly - 5, tx + 4, ly - 1);
-                    g.drawLine(tx + 4, ly - 1, tx + 11, ly - 12);
-                    g.setStroke(new BasicStroke(1.2f));
-                }
-                tx += 15;
+            g.setColor(INK);
+            g.drawRect(tx, ly - 10, 9, 9);
+            if (ticked.get(i)) {                                     // A red tick
+                g.setColor(RED_PEN);
+                g.setStroke(new BasicStroke(2f));
+                g.drawLine(tx + 1, ly - 5, tx + 4, ly - 1);
+                g.drawLine(tx + 4, ly - 1, tx + 11, ly - 12);
+                g.setStroke(new BasicStroke(1.2f));
             }
-            g.setColor(row.ticked() == null ? RED_PEN : row.ticked() ? INK : FADED);
-            g.drawString(row.text(), tx, ly);
+            tx += 15;
+            if (ticked.get(i)) g.setColor(INK);
+            else g.setColor(FADED);
+            g.drawString(rows.get(i), tx, ly);
             ly += LINE;
         }
 

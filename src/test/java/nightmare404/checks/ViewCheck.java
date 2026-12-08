@@ -4,6 +4,7 @@ import java.awt.Rectangle;
 
 import nightmare404.main.GamePanel;
 import nightmare404.tile.TileMap;
+import nightmare404.tile.View;
 import nightmare404.world.Floor;
 import nightmare404.world.Room;
 
@@ -35,11 +36,11 @@ public class ViewCheck {
                 }
                 screens++;
                 int bad = 0;
-                for (TileMap.View v : map.views()) {
-                    for (int row = v.row0(); row <= v.row1(); row++) {
-                        for (int col = v.col0(); col <= v.col1(); col++) {
+                for (View v : map.views()) {
+                    for (int row = v.row0; row <= v.row1; row++) {
+                        for (int col = v.col0; col <= v.col1; col++) {
                             cells++;
-                            int src = v.sourceRow0() + row - v.row0();
+                            int src = v.sourceRow0 + row - v.row0;
                             if (down != null) {
                                 for (int layer = 0; layer < TileMap.LAYERS; layer++)
                                     if (map.tileAt(layer, col, row) != down.map.tileAt(layer, col, src)) bad++;

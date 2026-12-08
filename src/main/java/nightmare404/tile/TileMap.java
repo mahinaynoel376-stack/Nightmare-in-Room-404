@@ -59,15 +59,7 @@ public class TileMap {
     public final Staircase stairs;       // Working stairs on this map, or null
     private final List<View> views;      // Areas that show another map (the floor below)
 
-    // A VIEW is an area of this map that shows part of another map: the floor below, seen over
-    // the hallway's railing. Rows row0..row1 (columns col0..col1) show the other map's rows from
-    // sourceRow0 down, in the same columns. A view is only scenery: always solid, never a door.
-    // (A "record" is a short way to write a small class that just holds some values.)
-    public record View(int col0, int row0, int col1, int row1, int sourceRow0) {
-        boolean contains(int col, int row) {
-            return col >= col0 && col <= col1 && row >= row0 && row <= row1;
-        }
-    }
+    // (See View: an area of this map that shows the floor below)
 
     TileMap(TileSet tiles, int ts, int[][][] layers, List<Rectangle> shade, List<Rectangle> edgeWalls,
             Staircase stairs, List<View> views) {
@@ -116,9 +108,9 @@ public class TileMap {
     // Views are solid and never doors, so copying a working door from below can't create a way through.
     public void showFloorBelow(TileMap below) {
         for (View view : views) {
-            for (int row = view.row0(); row <= view.row1(); row++) {
-                int sourceRow = view.sourceRow0() + (row - view.row0());
-                for (int col = view.col0(); col <= view.col1(); col++) {
+            for (int row = view.row0; row <= view.row1; row++) {
+                int sourceRow = view.sourceRow0 + (row - view.row0);
+                for (int col = view.col0; col <= view.col1; col++) {
                     for (int layer = 0; layer < LAYERS; layer++) {
                         layers[layer][row][col] = below.layers[layer][sourceRow][col];
                     }
@@ -133,9 +125,9 @@ public class TileMap {
     // c + colShift; columns that fall outside the other map keep their stand-in (plain grass).
     public void showOutside(TileMap outside, int colShift) {
         for (View view : views) {
-            for (int row = view.row0(); row <= view.row1(); row++) {
-                int sourceRow = view.sourceRow0() + (row - view.row0());
-                for (int col = view.col0(); col <= view.col1(); col++) {
+            for (int row = view.row0; row <= view.row1; row++) {
+                int sourceRow = view.sourceRow0 + (row - view.row0);
+                for (int col = view.col0; col <= view.col1; col++) {
                     int sourceCol = col + colShift;
                     if (sourceCol < 0 || sourceCol >= outside.cols) continue;
                     for (int layer = 0; layer < LAYERS; layer++) {

@@ -85,7 +85,7 @@ public class Floor1Check {
         check("Principal's Office: the counter blocks elsewhere", in("Principal's Office") && row() == 11);
 
         System.out.println("5. The way out: both side exits are boarded up, the main entrance is in the middle");
-        int west = Stairs.exitMiddle(Stairs.Side.WEST), east = Stairs.exitMiddle(Stairs.Side.EAST);
+        int west = Stairs.exitMiddle(Stairs.WEST_SIDE), east = Stairs.exitMiddle(Stairs.EAST_SIDE);
         check("the side exits are in the middle of each stairwell (cols " + west + " and " + east + ")",
                 west == 7 && east == 9 && f1.find("West Stairs").map.tileAt(TileMap.LAYER_OBJECTS, west, 16) == TileSet.EXIT_BLOCKED_M
                         && f1.find("East Stairs").map.tileAt(TileMap.LAYER_OBJECTS, east, 16) == TileSet.EXIT_BLOCKED_M);

@@ -787,8 +787,8 @@ public class LastStand {
             int max = h.enemy.maxHp;
             if (max > 1) {                              // Its health, under the word (see HealthBar)
                 int hp = health.getOrDefault(h, max);
-                int barW = HealthBar.width(HealthBar.Style.ENEMY, 1);
-                HealthBar.draw(g, HealthBar.Style.ENEMY, hp, max, cx - barW / 2, top + 22, 1, alpha / 255f);
+                int barW = HealthBar.ENEMY.width(1);
+                HealthBar.ENEMY.draw(g, hp, max, cx - barW / 2, top + 22, 1, alpha / 255f);
             }
         }
         g.setFont(FLOAT_FONT);

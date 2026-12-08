@@ -1088,7 +1088,7 @@ public class BattlePanel extends JPanel implements ActionListener, KeyListener, 
         String name = enemy.name.toUpperCase();
         g.setFont(new Font(MONO, Font.BOLD, 16));
         shadowText(g, name, 782 - g.getFontMetrics().stringWidth(name), 20, PALE);
-        healthBar(g, 782 - HealthBar.width(HealthBar.Style.ENEMY, BAR_SCALE), 24, foe, false);
+        healthBar(g, 782 - HealthBar.ENEMY.width(BAR_SCALE), 24, foe, false);
 
         // The door sign of the room the fight is in
         if (!enemy.room.isBlank()) {
@@ -1120,19 +1120,19 @@ public class BattlePanel extends JPanel implements ActionListener, KeyListener, 
     // A fighter's health bar (see HealthBar), with the numbers beside it. It empties a segment at a
     // time as `shown` slides down to the new health. Nearly dead, the player's bar throbs red.
     void healthBar(Graphics2D g, int x, int y, Fighter f, boolean isHero) {
-        HealthBar.Style style = HealthBar.Style.ENEMY;
-        if (isHero) style = HealthBar.Style.LEAD;
+        HealthBar bar = HealthBar.ENEMY;
+        if (isHero) bar = HealthBar.PLAYER;
         if (isHero && f.hp > 0 && f.hp <= f.max * 0.3) {
             // A red glow behind the bar that beats like a heart
             double beat = Math.pow(Math.max(0, Math.sin(ticks / 9.0)), 4);
-            int w = HealthBar.width(style, BAR_SCALE);
-            int h = HealthBar.height(style, BAR_SCALE);
+            int w = bar.width(BAR_SCALE);
+            int h = bar.height(BAR_SCALE);
             for (int i = 3; i >= 1; i--) {
                 g.setColor(new Color(220, 24, 24, (int) ((14 + 46 * beat) / i)));
                 g.fillRoundRect(x - 2 - 3 * i, y - 1 - 3 * i, w + 4 + 6 * i, h + 2 + 6 * i, 8 + 4 * i, 8 + 4 * i);
             }
         }
-        HealthBar.drawWithNumbers(g, style, f.shown, (int) Math.ceil(f.shown), f.max, x, y, BAR_SCALE, !isHero);
+        bar.drawWithNumbers(g, f.shown, (int) Math.ceil(f.shown), f.max, x, y, BAR_SCALE, !isHero);
     }
 
     // The word being spelled, above the letters (or, after an attack, its letters flying at the monster)

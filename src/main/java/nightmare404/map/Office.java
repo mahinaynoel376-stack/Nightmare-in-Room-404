@@ -13,7 +13,10 @@ import nightmare404.tile.TileSet;
 // Besides the ground sheet's own furniture they use the building's standard chairs and teacher's desk,
 // which have see-through backgrounds and so fit on any floor.
 public class Office {
-    public enum Part { FACULTY, PRINCIPAL, RECORDS }
+    // Which room
+    public static final int PART_FACULTY = 0;
+    public static final int PART_PRINCIPAL = 1;
+    public static final int PART_RECORDS = 2;
 
     // LEGEND
     //   ' ' void   '.' stone floor   'w' wall   '_' wall base
@@ -105,22 +108,18 @@ public class Office {
             Map.entry('H', TEACHER_CHAIR_TOP), Map.entry('J', TEACHER_CHAIR_BOTTOM),
             Map.entry('e', GLOWING_EYES), Map.entry('*', BLOOD_SPLAT), Map.entry('~', CRACK));
 
-    public static TileMap build(TileSet tiles, int ts, Part part) {
-        String[] map = switch (part) {
-            case FACULTY -> FACULTY;
-            case PRINCIPAL -> PRINCIPAL;
-            case RECORDS -> RECORDS;
-        };
+    public static TileMap build(TileSet tiles, int ts, int part) {
+        String[] map = RECORDS;
+        if (part == PART_FACULTY) map = FACULTY;
+        if (part == PART_PRINCIPAL) map = PRINCIPAL;
         return SingleRoom.build(tiles, ts, map, LEGEND, Office::underlay);
     }
 
     // The name plaque for the hallway wall in front of each room (3 tiles: this ID and the next two)
-    public static int sign(Part part) {
-        return switch (part) {
-            case FACULTY -> SIGN_FACULTY;
-            case PRINCIPAL -> SIGN_PRINCIPAL;
-            case RECORDS -> SIGN_RECORDS;
-        };
+    public static int sign(int part) {
+        if (part == PART_FACULTY) return SIGN_FACULTY;
+        if (part == PART_PRINCIPAL) return SIGN_PRINCIPAL;
+        return SIGN_RECORDS;
     }
 
     // Brick wall on rows 3-4, the wall base on row 5, stone floor below (two tiles mixed)

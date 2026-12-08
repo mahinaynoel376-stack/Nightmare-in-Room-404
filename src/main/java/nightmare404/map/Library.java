@@ -18,7 +18,10 @@ import nightmare404.tile.TileSet;
 // What's underneath each character (brick wall or wooden floor) depends only on its row,
 // and the stone wall strips around the room are added by code, like the classrooms have.
 public class Library {
-    public enum Part { WEST, ENTRANCE, EAST }
+    // Which part of the library
+    public static final int PART_WEST = 0;
+    public static final int PART_ENTRANCE = 1;
+    public static final int PART_EAST = 2;
 
     private static final int TOP_WALL_ROW = 2;
     private static final int BOTTOM_WALL_ROW = 16;
@@ -102,17 +105,15 @@ public class Library {
         "                         ",
     };
 
-    public static TileMap build(TileSet tiles, int ts, Part part) {
-        String[] map = switch (part) {
-            case WEST -> WEST;
-            case ENTRANCE -> ENTRANCE;
-            case EAST -> EAST;
-        };
+    public static TileMap build(TileSet tiles, int ts, int part) {
+        String[] map = EAST;
+        if (part == PART_WEST) map = WEST;
+        if (part == PART_ENTRANCE) map = ENTRANCE;
         MapBuilder b = new MapBuilder();
         b.fill(LAYER_FLOOR, 0, 0, 24, 17, VOID);
         b.paint(map, LEGEND, Library::underlay);
         frame(b, part);
-        if (part == Part.ENTRANCE) {
+        if (part == PART_ENTRANCE) {
             b.bigDoor(DOOR_COL, DOOR_ROW, LIB_FLOOR_1);
         }
         return b.build(tiles, ts);
@@ -143,17 +144,17 @@ public class Library {
 
     // The stone frame every room in the building has: a top wall, a bottom wall, and side walls
     // at the library's two ends. Between the three screens there's no wall: it's one room.
-    private static void frame(MapBuilder b, Part part) {
-        int first = part == Part.WEST ? 3 : 0;     // First and last columns inside the room
-        int last = part == Part.EAST ? 21 : 24;
+    private static void frame(MapBuilder b, int part) {
+        int first = part == PART_WEST ? 3 : 0;     // First and last columns inside the room
+        int last = part == PART_EAST ? 21 : 24;
         b.wallH(TOP_WALL_ROW, first, last);
         b.wallH(BOTTOM_WALL_ROW, first, last);
-        if (part == Part.WEST) {
+        if (part == PART_WEST) {
             b.set(LAYER_WALLS_H, 2, TOP_WALL_ROW, WALL_CORNER_LEFT);
             b.set(LAYER_WALLS_H, 2, BOTTOM_WALL_ROW, WALL_CORNER_LEFT);
             b.wallVRight(LAYER_WALLS_V, 2, TOP_WALL_ROW + 1, BOTTOM_WALL_ROW);
         }
-        if (part == Part.EAST) {
+        if (part == PART_EAST) {
             b.set(LAYER_WALLS_H, 22, TOP_WALL_ROW, WALL_CORNER_RIGHT);
             b.set(LAYER_WALLS_H, 22, BOTTOM_WALL_ROW, WALL_CORNER_RIGHT);
             b.wallVLeft(LAYER_WALLS_V, 22, TOP_WALL_ROW + 1, BOTTOM_WALL_ROW);
