@@ -1,6 +1,5 @@
 package nightmare404.audio;
 
-import java.awt.GraphicsEnvironment;
 import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -18,18 +17,13 @@ import nightmare404.main.Settings;
 // the Clip is kept in a HashMap to be played again. A Clip that's stopped remembers where it was, so a
 // loop picks up where it left off when it's started again.
 //
-// With no screen (the checks) there's no sound at all; and with no sound card the game carries on
-// silently: sound is never worth crashing over.
+// With no sound card the game carries on silently: sound is never worth crashing over.
 public class Audio {
-    // On unless there's no screen (the checks), or the game was run with -Dnightmare.mute=true
-    static boolean on = !GraphicsEnvironment.isHeadless() && !Boolean.getBoolean("nightmare.mute");
-
     private static HashMap<String, Clip> clips = new HashMap<String, Clip>();
     private static boolean complained;
 
     // The Clip for audio/<name>.wav, or null if there's no sound (or it can't be opened)
     static Clip clip(String name) {
-        if (!on) return null;
         if (clips.containsKey(name)) return clips.get(name);   // (null if it couldn't be opened before)
         Clip clip = null;
         try {

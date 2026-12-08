@@ -64,21 +64,9 @@ public class TreeMonster extends Hunter {
         return asleep;
     }
 
-    public boolean popping() {
-        return popping > 0;
-    }
-
     @Override
     public boolean hunting() {
         return !defeated && !asleep && popping == 0;
-    }
-
-    public int treeCol() {
-        return treeCol;
-    }
-
-    public int treeRow() {
-        return treeRow;
     }
 
     // Back in its place as a tree, asleep (unless it's been beaten: then it stays gone)

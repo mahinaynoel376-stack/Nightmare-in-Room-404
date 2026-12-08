@@ -4,7 +4,6 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
-import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
@@ -44,8 +43,7 @@ public class DialogueBox {
     // Director does when it's over, or null for nothing. Returns false if there was nothing to show:
     // then the caller has to do `after` itself, straight away.
     public boolean open(Line[] lines, String after) {
-        for (int i = 0; i < lines.length; i++) log.add(lines[i]);
-        if (autoSkip || lines.length == 0) return false;
+        if (lines.length == 0) return false;
         for (int i = 0; i < lines.length; i++) queue.add(lines[i]);
         if (after != null) actions.add(after);
         if (current == null) {
@@ -109,24 +107,6 @@ public class DialogueBox {
     private double shown;           // How many of its letters have been typed out so far
     private int wait;               // Ticks left before a key press counts
     private long ticks;             // For the blinking arrow
-
-    // With no screen (the checks and debug tools run headless) nobody can press a key, so every
-    // conversation is skipped at once: its lines are still logged, and its action still happens.
-    public boolean autoSkip = GraphicsEnvironment.isHeadless();
-    private ArrayList<Line> log = new ArrayList<Line>();   // Every line ever opened, oldest first (for the checks)
-
-    // How many lines have been opened so far (for the checks)
-    public int linesSaid() {
-        return log.size();
-    }
-
-    // True if any line ever opened contains this text (for the checks)
-    public boolean said(String text) {
-        for (int i = 0; i < log.size(); i++) {
-            if (log.get(i).text.contains(text)) return true;
-        }
-        return false;
-    }
 
     // ------------------------------------------------------------------------------------ drawing
 

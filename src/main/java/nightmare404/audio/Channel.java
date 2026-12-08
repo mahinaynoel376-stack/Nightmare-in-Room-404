@@ -29,10 +29,8 @@ public class Channel implements ActionListener {
     Channel(String folder, boolean isMusic) {
         this.folder = folder;
         this.isMusic = isMusic;
-        if (Audio.on) {
-            Timer timer = new Timer(16, this);
-            timer.start();
-        }
+        Timer timer = new Timer(16, this);
+        timer.start();
     }
 
     // Plays this loop (by name, e.g. "menu"), or null for silence. Asking again for what's already

@@ -1,6 +1,5 @@
 package nightmare404.main;
 
-import java.awt.GraphicsEnvironment;
 import java.io.File;
 
 import nightmare404.battle.Attack;
@@ -12,11 +11,8 @@ public class Settings {
     // ".nightmare404" folder in the player's home folder (on Windows, Users/<name>/.nightmare404).
     // Not next to the game itself: a JAR can't be written into, and an installed EXE's folder usually
     // can't either, but everyone can write in their own home folder, so it works the same in Eclipse,
-    // from the JAR and from the EXE. The checks run with no screen, and they get a folder of their own
-    // in the temporary folder, so they never touch the player's real save or records.
-    public static File dataFolder = GraphicsEnvironment.isHeadless()
-            ? new File(System.getProperty("java.io.tmpdir"), "nightmare404-checks")
-            : new File(System.getProperty("user.home"), ".nightmare404");
+    // and from the JAR.
+    public static File dataFolder = new File(System.getProperty("user.home"), ".nightmare404");
     // The difficulty, chosen after Start Game:
     //   Normal  the floors as they are. Outside, the monsters are slower, there are fewer of them, and a
     //           finishing word is often an EXPLODING word (see battle.LastStand).

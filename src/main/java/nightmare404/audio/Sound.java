@@ -1,6 +1,5 @@
 package nightmare404.audio;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Random;
 import javax.sound.sampled.Clip;
@@ -83,30 +82,6 @@ public class Sound {
         String name = VOICES.get(monster);
         if (name == null) name = "voice_roar";
         once(name);
-    }
-
-    // Whether this monster has a voice picked for it (for the checks)
-    public static boolean hasVoice(String monster) {
-        return VOICES.containsKey(monster);
-    }
-
-    // Every sound the game uses (for the checks: each must have its file)
-    public static ArrayList<String> all() {
-        String[] fixed = {"door", "door_big", "door_locked", "clue", "jump_scare", "growl_deep", "thump",
-                "slowdown", "wind", "punch", "impact", "impact_big", "whoosh", "grunt", "tick", "key", "wrong",
-                "buzz", "times_up", "no_focus", "far_knocks", "far_knocks2", "far_moans", "far_door"};
-        ArrayList<String> names = new ArrayList<String>();
-        for (String name : fixed) names.add(name);
-        for (String v : VOICES.values()) {
-            if (!names.contains(v)) names.add(v);
-        }
-        for (int i = 1; i <= 4; i++) {
-            names.add("step_hall" + i);
-            names.add("step_room" + i);
-            names.add("step_out" + i);
-            names.add("type" + i);
-        }
-        return names;
     }
 
     // A footstep (see Player): the sound depends on where Kai is. Outside on the paving, in a hallway

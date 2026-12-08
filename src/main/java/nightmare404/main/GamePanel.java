@@ -74,7 +74,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     private boolean wasUp, wasDown;   // W and S a frame ago, so the journal and pause menu move once per press
     private boolean wasLeft, wasRight;   // A and D a frame ago, so the journal turns one page per press
 
-    // Entities (public: the UI and the checks in other packages read the player)
+    // Entities (public: the UI in other packages reads the player)
     public Player kai;
     BottomUI bottomUI;
 
@@ -98,7 +98,6 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
     // The main menu (see Main and MainMenu). Esc, or Enter after the ending, goes back to it (see
     // goToMenu), and the game waits, paused, until Continue calls resume().
-    public boolean wentToMenu;              // (For the checks, which have no menu to go to)
     private boolean paused;
     private boolean journalFromMenu;        // The journal was opened from the menu: closing it goes back there
 
@@ -114,7 +113,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     public boolean inBattle;
     private int calm;
     private Room lastRoom;
-    public Monster battleMonster;           // The monster being fought...
+    private Monster battleMonster;          // The monster being fought...
     private JFrame battleWindow;            // ...and the window the battle is shown in
 
     // The camera can be sent somewhere else for a moment (Subject Zero rising, see Director.treeFelled):
@@ -156,27 +155,6 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         BattleScreen.dictionary();
     }
 
-    // Every monster beaten and every floor's key in the player's pocket: for the checks that only test walking
-    public void peaceful() {
-        if (world.firstFight != null) world.firstFight.defeated = true;   // (No first fight in the hallway either)
-        director.remember("nightLog");   // (And the night log already picked up)
-        for (Monster m : world.monsters) {
-            m.defeated = true;
-            if (m.loot != null) {
-                m.lootTaken = true;
-                kai.addKey(m.loot.key);
-            }
-        }
-        // ...and every locked room open (the Containment Lab, the Principal's office)
-        for (nightmare404.world.Floor f = world.top; f != null; f = f.below) {
-            for (Room r = f.head; r != null; r = r.right) {
-                for (Room behind : r.linkedRooms()) {
-                    if (behind.lockedWith != null) kai.addKey(behind.lockedWith);
-                }
-            }
-        }
-    }
-
     public static final int NOTICE_TICKS = 150;   // How long a note shows: 2.5 seconds
 
     public void showNotice(String text) {
@@ -186,12 +164,6 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     public void showNotice(String text, int ticks) {
         notice = text;
         noticeTicks = ticks;
-    }
-
-    // The notice on screen right now ("" if none)
-    public String notice() {
-        if (noticeTicks > 0) return notice;
-        return "";
     }
 
     private void releaseKeys() {
@@ -442,8 +414,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     public void beginBattle(Monster m) {
         Records.met(m.enemy.name);       // (Kept for good, in the journal's records)
         inBattle = true;
-        battleMonster = m;
-        if (Main.isOpen()) openBattle(m);   // (The checks have no window: they just look at battleMonster)
+        openBattle(m);
     }
 
     // The journal is open: W and S choose a clue, E reads it again, A and D turn the page, J or Esc closes it
@@ -591,8 +562,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
     // Back to the main menu (see Main)
     private void goToMenu() {
-        wentToMenu = true;
-        if (Main.isOpen()) Main.showMenu();
+        Main.showMenu();
     }
 
     // Stops this game for good (a new game was started from the menu)

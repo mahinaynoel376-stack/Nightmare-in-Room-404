@@ -43,10 +43,6 @@ public class Whisperer extends Monster {
         return intangible;
     }
 
-    public boolean solidifying() {
-        return solidifying > 0;
-    }
-
     // Kai has read her the names: she starts to turn solid
     public void solidify() {
         if (intangible) {

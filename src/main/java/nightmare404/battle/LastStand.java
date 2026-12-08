@@ -119,7 +119,6 @@ public class LastStand {
     private int hurt, freeze, mistakeFlash, rootTimer = ROOT_EVERY, saplingWaves;
     private double clock;                   // Slow motion: the world moves one step each time this reaches 1
     private long now;                       // Frames since the player came out (for the floating text)
-    public Monster lastHitBy;               // The last monster to hit the player (for the checks)
     private HashMap<Hunter, String> words = new HashMap<Hunter, String>();     // Each hunting monster's word
     private HashMap<Hunter, Integer> health = new HashMap<Hunter, Integer>();  // ...and its health
     private ArrayList<Sapling> saplings = new ArrayList<Sapling>();
@@ -128,7 +127,6 @@ public class LastStand {
     private ArrayList<FloatText> floats = new ArrayList<FloatText>();
     private HashSet<Hunter> exploding = new HashSet<Hunter>();   // The monsters whose word is an exploding one
     private ArrayList<Blast> blasts = new ArrayList<Blast>();
-    public double explodeChance = Settings.hard ? HARD_EXPLODE_CHANCE : NORMAL_EXPLODE_CHANCE;
 
     public LastStand(GamePanel gp) {
         this.gp = gp;
@@ -138,10 +136,6 @@ public class LastStand {
 
     public boolean focused() {
         return focused;
-    }
-
-    public double focus() {
-        return focus;
     }
 
     // SPACE: start focusing (if there's enough focus), or stop
@@ -368,7 +362,6 @@ public class LastStand {
         Attack attack = pickAttack(h.enemy);
         hit(attack.damage, h.centreX(), h.y + 24);
         h.stunned = REEL;
-        lastHitBy = h;
     }
 
     private void hit(int damage, double fromX, double fromY) {
@@ -525,7 +518,6 @@ public class LastStand {
                     double d = Math.hypot(p.solidArea.getCenterX() - e.x, p.solidArea.getCenterY() - e.y);
                     if (hurt == 0 && d <= ROOT_RADIUS + 6) {
                         hit(ROOT_DAMAGE, e.x, e.y + 8);
-                        lastHitBy = zero;
                     }
                 }
             } else {
@@ -562,13 +554,10 @@ public class LastStand {
             if (s.target == h) left -= s.damage;
         }
         boolean finishing = word.length() * DAMAGE_PER_LETTER >= left;
+        double explodeChance = NORMAL_EXPLODE_CHANCE;
+        if (Settings.hard) explodeChance = HARD_EXPLODE_CHANCE;
         if (finishing && random.nextDouble() < explodeChance) exploding.add(h);
         else exploding.remove(h);
-    }
-
-    // True if this monster's word is an exploding one (for the checks)
-    public boolean exploding(Hunter h) {
-        return exploding.contains(h);
     }
 
     // A new word for a monster: short for the trees (longer as they weaken), long for Subject Zero, very
@@ -661,35 +650,11 @@ public class LastStand {
         return foes;
     }
 
-    // For the checks and the drawing
-    public String wordOf(Hunter h) {
-        return words.get(h);
-    }
-
+    // A monster's health out here
     public int healthOf(Hunter h) {
         Integer hp = health.get(h);
         if (hp == null) return h.enemy.maxHp;   // (Not hurt yet)
         return hp;
-    }
-
-    public Hunter target() {
-        return target;
-    }
-
-    public int strikesInFlight() {
-        return strikes.size();
-    }
-
-    public int eruptions() {
-        return eruptions.size();
-    }
-
-    public ArrayList<Sapling> saplings() {
-        return new ArrayList<Sapling>(saplings);
-    }
-
-    public boolean frozen() {
-        return freeze > 0;
     }
 
     // True on the frames the player should blink (just hit: can't be hit again yet)

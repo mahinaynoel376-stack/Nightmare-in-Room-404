@@ -247,25 +247,4 @@ public class World {
             col += r.map.cols;
         }
     }
-
-    // Prints every floor by walking both linked lists: floors (top to bottom), then each floor's
-    // hallway (left to right), then the rooms behind each door. Handy for checking the links.
-    public void print(Room current) {
-        for (Floor f = top; f != null; f = f.below) {
-            System.out.println("Floor " + f.number + " (" + f.size + " hallway screens):");
-            for (Room r = f.head; r != null; r = r.right) {
-                System.out.println("  " + r.name + here(r, current));
-                for (Room linked : r.linkedRooms()) {
-                    for (Room side = Floor.leftEnd(linked); side != null; side = side.right) {
-                        String link = side == linked ? "door -> " : "        ";
-                        System.out.println("      " + link + side.name + here(side, current));
-                    }
-                }
-            }
-        }
-    }
-
-    private static String here(Room r, Room current) {
-        return r == current ? "   <- you are here" : "";
-    }
 }

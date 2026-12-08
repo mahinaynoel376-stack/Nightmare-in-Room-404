@@ -146,14 +146,4 @@ public class Records {
         return data().getProperty("ending." + ending + ".first");
     }
 
-    // Forgets everything and deletes the file (for the checks)
-    public static void forget() {
-        data = new Properties();
-        file().delete();
-    }
-
-    // Reads the file again (for the checks: as if the game had been closed and opened again)
-    public static void reload() {
-        data = null;
-    }
 }

@@ -160,28 +160,4 @@ public class BattleScreen {
     static boolean isVowel(char c) {
         return "aeiou".indexOf(c) >= 0;
     }
-
-    // =====================================================================================
-    //  For the checks
-    // =====================================================================================
-
-    // A picture of a fight against this enemy, frames frames in, without opening a window
-    public static java.awt.image.BufferedImage preview(EnemyDef enemy, int frames) {
-        BattlePanel battle = new BattlePanel(null, enemy, HERO_MAX_HP, START_KITS, new Items(1, 1, 1));
-        battle.setSize(BattlePanel.W, BattlePanel.H);
-        for (int i = 0; i < frames; i++) battle.tick();
-        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(BattlePanel.W, BattlePanel.H, java.awt.image.BufferedImage.TYPE_INT_RGB);
-        java.awt.Graphics2D g = image.createGraphics();
-        battle.paint(g);
-        g.dispose();
-        return image;
-    }
-
-    // A fight where the player does nothing for `seconds` seconds. Returns how many turns the monster
-    // took meanwhile (it gets one every time the player's time runs out).
-    public static int enemyTurnsWhileIdle(EnemyDef enemy, double seconds) {
-        BattlePanel battle = new BattlePanel(null, enemy, HERO_MAX_HP, START_KITS, new Items());
-        for (int i = 0; i < seconds * TICKS_PER_SECOND; i++) battle.tick();
-        return battle.enemyTurns;
-    }
 }

@@ -67,10 +67,6 @@ public class Journal {
         if (page >= PAGES.length) page = 0;
     }
 
-    public int page() {
-        return page;
-    }
-
     public void move(int step) {
         int n = found().size();
         if (n > 0) {

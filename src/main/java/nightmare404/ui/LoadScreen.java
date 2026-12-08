@@ -22,8 +22,6 @@ public class LoadScreen extends JPanel implements KeyListener {
     private static final Color DIM = new Color(130, 124, 112);
     private static final Color GOLD = new Color(232, 184, 70);
 
-    public int picked;                      // The slot last picked to load (0: none yet)
-    public boolean wentBack;                // Esc was pressed
     private int slot;
     private boolean askingToDelete;         // X once: X again deletes
     private String message = "";
@@ -47,8 +45,8 @@ public class LoadScreen extends JPanel implements KeyListener {
     public void keyTyped(KeyEvent e) {
     }
 
-    // What a key does here (the checks call it too)
-    public void key(int k) {
+    // What a key does here
+    private void key(int k) {
         if (k == KeyEvent.VK_W || k == KeyEvent.VK_UP || k == KeyEvent.VK_S || k == KeyEvent.VK_DOWN) {
             if (k == KeyEvent.VK_W || k == KeyEvent.VK_UP) {
                 slot--;
@@ -61,8 +59,7 @@ public class LoadScreen extends JPanel implements KeyListener {
             message = "";
         } else if (k == KeyEvent.VK_E || k == KeyEvent.VK_ENTER || k == KeyEvent.VK_SPACE) {
             if (SaveGame.exists(slot)) {
-                picked = slot;
-                if (Main.isOpen()) Main.loadSlot(slot);
+                Main.loadSlot(slot);
             } else {
                 message = "Slot " + slot + " is empty.";
             }
@@ -78,17 +75,8 @@ public class LoadScreen extends JPanel implements KeyListener {
                 message = "Slot " + slot + " deleted.";
             }
         } else if (k == KeyEvent.VK_ESCAPE) {
-            wentBack = true;
-            if (Main.isOpen()) Main.showMenu();
+            Main.showMenu();
         }
-    }
-
-    public int slot() {
-        return slot;
-    }
-
-    public String message() {
-        return message;
     }
 
     @Override

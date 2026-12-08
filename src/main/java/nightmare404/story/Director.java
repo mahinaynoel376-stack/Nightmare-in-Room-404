@@ -75,8 +75,7 @@ public class Director {
 
     // A conversation, then a note at the bottom of the screen for `ticks` frames
     private void playThenNotice(Line[] lines, String text, int ticks) {
-        if (lines.length == 0 || gp.dialogue.autoSkip) {
-            gp.dialogue.open(lines, null);   // (Nothing will be shown, but the lines are kept for the checks)
+        if (lines.length == 0) {
             gp.showNotice(text, ticks);      // Nothing to read first: the note straight away
             return;
         }

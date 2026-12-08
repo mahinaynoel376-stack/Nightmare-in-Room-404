@@ -114,10 +114,6 @@ public class PauseMenu {
         message = text;
     }
 
-    public String message() {
-        return message;
-    }
-
     public void draw(Graphics2D g2d, int width, int height) {
         if (!open) return;
         Graphics2D g = (Graphics2D) g2d.create();

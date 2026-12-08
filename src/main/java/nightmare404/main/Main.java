@@ -93,11 +93,6 @@ public class Main {
         Music.menu();
     }
 
-    // True once the window is open (it isn't in the checks, which build the screens without it)
-    public static boolean isOpen() {
-        return window != null;
-    }
-
     private static void show(JComponent screen) {
         if (screen == menu) {               // The menu's animation only runs while it's on screen
             menu.startAnimation();

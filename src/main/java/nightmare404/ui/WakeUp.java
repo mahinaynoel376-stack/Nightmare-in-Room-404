@@ -7,7 +7,6 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
-import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -64,8 +63,7 @@ public class WakeUp {
         stepping = load("up_walk1");
         facingUp = load("up_idle");
         facingDown = load("down_idle");
-        // With no screen (the checks and debug tools) nobody would see it, so it's already over
-        ticks = GraphicsEnvironment.isHeadless() ? LENGTH : 0;
+        ticks = 0;
     }
 
     private BufferedImage load(String name) {
@@ -77,11 +75,6 @@ public class WakeUp {
         } catch (IOException e) {
             throw new IllegalStateException("Can't read " + path, e);
         }
-    }
-
-    // Plays it from the start (the screenshot tools use this, since it's skipped without a screen)
-    public void start() {
-        ticks = 0;
     }
 
     // Skips it (a saved game, loaded: Kai woke up long ago)

@@ -119,14 +119,4 @@ public class Music {
         }
     }
 
-    // Every loop the game uses (for the checks: each must have its file)
-    public static String[] tracks() {
-        String[] names = {"menu", "eerie", "solitude", "purgatory", "dread", "descent", "outside"};
-        return names;
-    }
-
-    public static String[] ambiences() {
-        String[] names = {"wakeup", "clock", "hum", "circuits", "haze", "night", "heartbeat"};
-        return names;
-    }
 }

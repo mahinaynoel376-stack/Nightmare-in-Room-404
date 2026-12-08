@@ -91,10 +91,6 @@ public class SleepingBoss extends Monster {
         return asleep;
     }
 
-    public boolean waking() {
-        return waking > 0;
-    }
-
     // Something has woken it: it starts to come out
     public void wake() {
         if (asleep) {

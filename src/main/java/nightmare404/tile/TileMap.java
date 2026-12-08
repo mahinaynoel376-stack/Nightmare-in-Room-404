@@ -149,11 +149,6 @@ public class TileMap {
         clearCache();
     }
 
-    // This map's views (a copy of the list, so nobody can change it from outside)
-    public ArrayList<View> views() {
-        return new ArrayList<View>(views);
-    }
-
     // A door only counts if the player can step onto every cell of it. Door pictures drawn on a
     // solid wall (like the floor below, seen over the hallway railing) are just decoration.
     private void addDoorIfWalkable(int col, int row, int width, int height) {
@@ -247,17 +242,6 @@ public class TileMap {
             if (isFloorAbove(doors.get(i)) == above) numbers.add(i);
         }
         return numbers;
-    }
-
-    // The door whose centre is closest to x, or null if this map has no doors
-    public Rectangle nearestDoor(int x) {
-        Rectangle best = null;
-        for (Rectangle door : doors) {
-            if (best == null || Math.abs(door.getCenterX() - x) < Math.abs(best.getCenterX() - x)) {
-                best = door;
-            }
-        }
-        return best;
     }
 
     // True if the walkable side of this door is above it (a classroom's bottom wall),

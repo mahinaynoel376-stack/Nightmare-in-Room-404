@@ -127,7 +127,6 @@ public class BattlePanel extends JPanel implements ActionListener, KeyListener, 
     boolean finished;
     int turnTicks;             // How long the player's turn lasts (see BattleScreen.turnSeconds)...
     int turnLeft;              // ...and how much of it is left
-    int enemyTurns;            // How many turns the monster has taken (for the checks)
     Point mouse = new Point(-1, -1);
     long ticks;                // Frames since the battle began
     Timer timer;
@@ -212,7 +211,7 @@ public class BattlePanel extends JPanel implements ActionListener, KeyListener, 
         Music.heartbeat(false);
         int heroHp = 0;
         if (won) heroHp = hero.hp;
-        if (game != null) game.battleOver(won, heroHp, kits);
+        game.battleOver(won, heroHp, kits);
     }
 
     // ---------------------------------------------------------------- timing
@@ -621,7 +620,6 @@ public class BattlePanel extends JPanel implements ActionListener, KeyListener, 
     }
 
     void enemyTurn() {
-        enemyTurns++;
         nextAttack = pickAttack();
         setPhase(ENEMY_WAITS, 28);
     }
