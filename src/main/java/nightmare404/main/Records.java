@@ -78,21 +78,21 @@ public final class Records {
     // ------------------------------------------------------------------------ writing them down
 
     // The player has met this monster (its battle started, or it came after them outside)
-    public static synchronized void met(String name) {
+    public static void met(String name) {
         if (list("creatures").contains(name)) return;
         addToList("creatures", name);
         write();
     }
 
     // The player has beaten this monster (once more)
-    public static synchronized void beaten(String name) {
+    public static void beaten(String name) {
         addToList("creatures", name);
         data().setProperty("beaten." + name, String.valueOf(number("beaten." + name) + 1));
         write();
     }
 
     // The player has picked up this clue. total: how many clues there are in all.
-    public static synchronized void clue(String id, String title, int total) {
+    public static void clue(String id, String title, int total) {
         if (list("clues").contains(id)) return;
         addToList("clues", id);
         data().setProperty("clue." + id, title);
@@ -101,7 +101,7 @@ public final class Records {
     }
 
     // The player has reached this ending (its title: REMEMBERED or FORGOTTEN)
-    public static synchronized void ending(String title) {
+    public static void ending(String title) {
         addToList("endings", title);
         data().setProperty("ending." + title, String.valueOf(number("ending." + title) + 1));
         if (data().getProperty("ending." + title + ".first") == null) {
@@ -113,47 +113,47 @@ public final class Records {
     // ------------------------------------------------------------------------ reading them
 
     // Every monster met, the first one first
-    public static synchronized List<String> creatures() {
+    public static List<String> creatures() {
         return list("creatures");
     }
 
-    public static synchronized int timesBeaten(String name) {
+    public static int timesBeaten(String name) {
         return number("beaten." + name);
     }
 
     // The titles of every clue found, the first one first
-    public static synchronized List<String> clueTitles() {
+    public static List<String> clueTitles() {
         List<String> titles = new ArrayList<>();
         for (String id : list("clues")) titles.add(data().getProperty("clue." + id, id));
         return titles;
     }
 
-    public static synchronized int cluesFound() {
+    public static int cluesFound() {
         return list("clues").size();
     }
 
     // How many clues there are in all (0 if none has been found yet)
-    public static synchronized int cluesInAll() {
+    public static int cluesInAll() {
         return number("clues.total");
     }
 
-    public static synchronized int timesReached(String ending) {
+    public static int timesReached(String ending) {
         return number("ending." + ending);
     }
 
     // The day this ending was first reached ("2026-11-29"), or null if it hasn't been
-    public static synchronized String firstReached(String ending) {
+    public static String firstReached(String ending) {
         return data().getProperty("ending." + ending + ".first");
     }
 
     // Forgets everything and deletes the file (for the checks)
-    public static synchronized void forget() {
+    public static void forget() {
         data = new Properties();
         file().delete();
     }
 
     // Reads the file again (for the checks: as if the game had been closed and opened again)
-    public static synchronized void reload() {
+    public static void reload() {
         data = null;
     }
 }

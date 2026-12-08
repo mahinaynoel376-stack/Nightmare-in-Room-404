@@ -39,13 +39,12 @@ import nightmare404.battle.Sprites;
 // No window opens: starting a battle is swapped for "remember which monster it was".
 public class EncounterCheck {
     static GamePanel gp; static Player p; static int fails = 0;
-    static Monster started;     // The monster whose battle was started, if any
 
     static void check(String what, boolean ok) { System.out.println((ok ? "  ok   " : "  FAIL ") + what); if (!ok) fails++; }
     static void put(Room room, int col, int row) { gp.currentRoom = room; p.x = col * 32; p.y = row * 32; p.update(); }
-    static void ticks(int n) { for (int i = 0; i < n && started == null; i++) gp.update(); }
+    static void ticks(int n) { for (int i = 0; i < n && gp.battleMonster == null; i++) gp.update(); }
     static void hold(String keys, int n) {
-        started = null;
+        gp.battleMonster = null;
         gp.upPressed = keys.contains("U"); gp.downPressed = keys.contains("D"); gp.leftPressed = keys.contains("L"); gp.rightPressed = keys.contains("R");
         ticks(n);
         gp.upPressed = gp.downPressed = gp.leftPressed = gp.rightPressed = false;
@@ -53,7 +52,6 @@ public class EncounterCheck {
 
     public static void main(String[] a) {
         gp = new GamePanel(); p = gp.kai;
-        gp.battleStarter = m -> started = m;
         gp.world.firstFight.defeated = true;    // The first fight, outside Room 404, is QuestCheck's
         List<Room> rooms = new ArrayList<>();
         for (Floor f = gp.world.top; f != null; f = f.below)
@@ -129,9 +127,9 @@ public class EncounterCheck {
         put(r402, 12, 15); ticks(40);                // Far away (6 rows down): it just patrols
         check("far away, the Desk Mimic doesn't chase (" + mimic.enemy.name + ")", !mimic.chasing);
         mimic.reset();
-        put(r402, 7, 9); started = null;             // In its aisle, 3 tiles ahead of it
+        put(r402, 7, 9); gp.battleMonster = null;             // In its aisle, 3 tiles ahead of it
         ticks(120);
-        check("close by, it notices and comes after the player", started == mimic);
+        check("close by, it notices and comes after the player", gp.battleMonster == mimic);
         check("touching it starts its battle (the world pauses)", gp.inBattle);
 
         System.out.println("3b. Monsters can't see through walls, shelves or desks");
@@ -143,12 +141,12 @@ public class EncounterCheck {
         shelfWorm.reset();
         put(stacks, 5, 8);                                  // 2 tiles away, a row of shelves in between
         boolean hidden = !shelfWorm.canSee(p);
-        started = null; ticks(90);
+        gp.battleMonster = null; ticks(90);
         check("2 tiles away but behind a row of shelves: the Bookworm doesn't see the player",
-                hidden && !shelfWorm.chasing && started == null);
+                hidden && !shelfWorm.chasing && gp.battleMonster == null);
         shelfWorm.reset();
-        put(stacks, 7, 10); started = null; ticks(90);     // In the open, in its aisle
-        check("in the open, in its aisle: it sees the player and comes after them", started == shelfWorm);
+        put(stacks, 7, 10); gp.battleMonster = null; ticks(90);     // In the open, in its aisle
+        check("in the open, in its aisle: it sees the player and comes after them", gp.battleMonster == shelfWorm);
         gp.inBattle = false;
 
         shelfWorm.reset();
@@ -208,9 +206,9 @@ public class EncounterCheck {
         check("gave up: health and kits as they were when the floor began (100 HP, 3 kits)", p.health == 100 && p.kits == 3);
         check("gave up: the Desk Mimic, beaten since, is back", !mimic.defeated && !wraith.defeated);
         check("gave up: the Chalk Wraith is back at its post", wraith.x == 20 * 32 && wraith.y == 6 * 32);
-        put(r402, 12, 13); started = null;
+        put(r402, 12, 13); gp.battleMonster = null;
         ticks(30);
-        check("right after a battle the monsters give the player a moment", started == null);
+        check("right after a battle the monsters give the player a moment", gp.battleMonster == null);
 
         System.out.println("5. The Brute sleeps on the stairs down as a boulder, wakes for the janitor's pages, and beaten, clears the way");
         Floor f4 = gp.world.floor4, f3 = gp.world.floor3, f2 = gp.world.floor2, f1 = gp.world.floor1;
@@ -225,26 +223,26 @@ public class EncounterCheck {
             putPx(f4west, xs[i], foot.y); ticks(40);
             hold("U", 150);
             check("climbing " + sides[i] + " without the pages: the boulder blocks the way, and there's no battle",
-                    started == null && golem.asleep() && p.y > golem.y && gp.currentRoom.floor == f4
+                    gp.battleMonster == null && golem.asleep() && p.y > golem.y && gp.currentRoom.floor == f4
                     && gp.notice().contains("won't budge"));
         }
         check("while it's there, Floor 4's way down is shut", f4.locked(p.keys) && f4.lockedNote != null);
         for (Clue c : f4.quest.clues) p.clues.add(c.id);      // Both of the janitor's pages
         putPx(f4west, foot.x, foot.y); ticks(40); hold("U", 250);   // Long enough for its slow wake-up
-        check("with both pages, Kai reads the logbook to it, it wakes up, and its battle starts", started == f4.boss
+        check("with both pages, Kai reads the logbook to it, it wakes up, and its battle starts", gp.battleMonster == f4.boss
                 && !golem.asleep() && !golem.waking() && gp.dialogue.said("Let me read you your own words"));
         gp.endBattle(f4.boss, false, 0, p.kits);
         check("gave up against it: it's a boulder again, and the pages are lost again", golem.asleep()
                 && !f4.quest.complete(p.clues) && gp.currentRoom.name.equals("Room 404"));
         for (Clue c : f4.quest.clues) p.clues.add(c.id);
-        started = null;
+        gp.battleMonster = null;
         putPx(f4west, foot.x, foot.y); ticks(40); hold("U", 250);   // Long enough for its slow wake-up
-        check("  read to again, it wakes again", started == f4.boss);
+        check("  read to again, it wakes again", gp.battleMonster == f4.boss);
         gp.endBattle(f4.boss, true, 80, 3);
         check("won: it drops nothing, and Kai sees the way down is clear", f4.boss.defeated && f4.boss.loot == null
                 && gp.dialogue.said("the stairs are clear") && gp.notice().contains("way down is clear"));
         check("the way down is open, with no key", !f4.locked(p.keys) && p.keys.isEmpty());
-        started = null;
+        gp.battleMonster = null;
         hold("U", 40);                           // Long enough to climb the flight, not to come back up
         check("the stairs take the player down to Floor 3", gp.currentRoom.floor == f3);
         check("arriving on a new floor moves the checkpoint there", p.checkpointRoom == gp.currentRoom);
@@ -258,19 +256,19 @@ public class EncounterCheck {
         gp.endBattle(undead, true, 55, 2);
         Whisperer whisperer = (Whisperer) f3.boss;
         Haze haze = f3.find("East Stairs").haze;
-        putPx(f3.boss.room, f3.boss.x, f3.boss.y); started = null; ticks(100);   // After the grace period
-        check("the Whisperer, without the checkout cards: intangible, mumbling blanks, no battle", started == null
+        putPx(f3.boss.room, f3.boss.x, f3.boss.y); gp.battleMonster = null; ticks(100);   // After the grace period
+        check("the Whisperer, without the checkout cards: intangible, mumbling blanks, no battle", gp.battleMonster == null
                 && whisperer.intangible() && gp.dialogue.said("blacked out") && gp.notice().contains("Checkout cards found: 0 of 3"));
         for (Clue c : f3.quest.clues) p.clues.add(c.id);      // All three checkout cards
         put(f3.boss.room, 4, 14); ticks(5);                    // Away from her...
         putPx(f3.boss.room, f3.boss.x, f3.boss.y); ticks(150); // ...and back with the cards
-        check("with all three cards, Kai reads her the names, she turns solid, and her battle starts", started == f3.boss
+        check("with all three cards, Kai reads her the names, she turns solid, and her battle starts", gp.battleMonster == f3.boss
                 && !whisperer.intangible() && !whisperer.solidifying() && gp.dialogue.said("I'll read every name with you"));
         check("  while she's there, a haze covers the east stairs", haze.active());
         int booksNow = p.items.textbooks, passesNow = p.items.hallPasses;   // (The Undead may have dropped something)
         gp.endBattle(f3.boss, true, 40, 1);
         check("won: the haze over the east stairs clears", !haze.active() && gp.dialogue.said("haze over the stairs thins"));
-        started = null; ticks(70);
+        gp.battleMonster = null; ticks(70);
         check("she drops the three checkout cards, every name filled in, +1 kit, +1 Textbook, +1 Hall Pass",
                 p.keys.contains("The three checkout cards") && gp.dialogue.said("every name, written out in full")
                 && p.kits == 2 && p.items.textbooks == booksNow + 1 && p.items.hallPasses == passesNow + 1);
@@ -297,8 +295,8 @@ public class EncounterCheck {
                 gp.currentRoom.floor == f3 && p.y >= f3foot.y - 16 && gp.notice().contains("haze won't let you through")
                 && gp.dialogue.said("It wants me to go back to the library"));
         for (Clue c : f3.quest.clues) p.clues.add(c.id);
-        putPx(f3.boss.room, f3.boss.x, f3.boss.y); started = null; ticks(150);
-        boolean fought = started == f3.boss;
+        putPx(f3.boss.room, f3.boss.x, f3.boss.y); gp.battleMonster = null; ticks(150);
+        boolean fought = gp.battleMonster == f3.boss;
         gp.endBattle(f3.boss, true, p.health, p.kits);
         check("Floor 3: with the cards the Whisperer turns solid and is beaten, and the haze is gone", fought && !haze.active());
         putPx(f3east, f3foot.x, f3foot.y); hold("U", 60);
@@ -318,7 +316,7 @@ public class EncounterCheck {
         check("the Lab Assistant carries it", assistant.loot != null && assistant.loot.key.equals("Containment Keycard"));
         gp.endBattle(assistant, true, p.health, p.kits);
         check("  beaten, it drops it", assistant.defeated && gp.notice().contains("glints"));
-        putPx(chemistry, assistant.x, assistant.y); started = null; ticks(80);
+        putPx(chemistry, assistant.x, assistant.y); gp.battleMonster = null; ticks(80);
         check("  picked up: the keycard, and and the log said he needn't go in", p.keys.contains("Containment Keycard")
                 && gp.dialogue.said("I don't have to go in"));
         putPx(contHall, cdoor.x + 8, cdoor.y + 64); hold("U", 60);
@@ -326,11 +324,11 @@ public class EncounterCheck {
         SleepingBoss specimen = (SleepingBoss) f2.boss;
         check("Test Subject X is still asleep in its pod, which blocks the way", specimen.asleep()
                 && specimen.blocks(new Rectangle(specimen.x + 8, specimen.y + 16, 16, 16)));
-        putPx(containment, specimen.x, specimen.y + 64); started = null; hold("U", 200);
-        check("walking up to the pod: it bursts out, and its battle starts", started == f2.boss && !specimen.asleep()
+        putPx(containment, specimen.x, specimen.y + 64); gp.battleMonster = null; hold("U", 200);
+        check("walking up to the pod: it bursts out, and its battle starts", gp.battleMonster == f2.boss && !specimen.asleep()
                 && gp.dialogue.said("The glass cracks"));
         gp.endBattle(f2.boss, true, p.health, p.kits);
-        started = null; ticks(80);
+        gp.battleMonster = null; ticks(80);
         check("beaten, it leaves one of its tentacles: its brother Subject Zero's calm-down", p.keys.contains(SubjectZero.CALMING_ITEM)
                 && gp.dialogue.said("Subject Zero is X's brother"));
         Room f2down = f2.downStairs();
@@ -369,7 +367,7 @@ public class EncounterCheck {
                 && quad.monsters.size() == trees.size() + 1 && quad.monsters.contains(gp.world.finalBoss));
         check("each one stands where a tree is drawn on the map", trees.stream().allMatch(EncounterCheck::treeOnMap));
         put(hall, 7, 10); gp.update();               // Back inside, then out again through the main entrance
-        put(quad, 24, 5); started = null; ticks(1);
+        put(quad, 24, 5); gp.battleMonster = null; ticks(1);
         check("just outside, they're all still asleep: just trees",
                 trees.stream().allMatch(t -> t.asleep() && treeOnMap(t) && !t.touches(p)));
         ticks(80);
@@ -390,18 +388,18 @@ public class EncounterCheck {
         for (int i = 0; i < 20; i++) gp.update();
         check("  it comes closer (" + (int) before + " -> " + (int) dist(nearest) + " px)", dist(nearest) < before);
         int hpBefore = p.health;
-        started = null;
+        gp.battleMonster = null;
         gp.lastStand.lastHitBy = null;
         for (int i = 0; i < 1500 && gp.lastStand.lastHitBy == null; i++) gp.update();
         check("a tree reaches the player and hits them, out on the map (" + hpBefore + " -> " + p.health + " HP)",
                 gp.lastStand.lastHitBy instanceof TreeMonster && p.health < hpBefore);
-        check("  no battle screen opens: the quadrangle is fought on the map (see QuestCheck)", started == null && !gp.inBattle);
+        check("  no battle screen opens: the quadrangle is fought on the map (see QuestCheck)", gp.battleMonster == null && !gp.inBattle);
         TreeMonster caught = (TreeMonster) gp.lastStand.lastHitBy;
         check("  it reels for a moment after hitting", caught.stunned > 0);
         gp.lastStand.fell(caught);
         check("felled: it's beaten, and doesn't hunt any more", caught.defeated && !caught.hunting());
         put(hall, 7, 10); gp.update();               // Inside, then back out
-        put(quad, 24, 5); started = null; ticks(1);
+        put(quad, 24, 5); gp.battleMonster = null; ticks(1);
         check("coming back, every tree still standing is back in its place, asleep",
                 trees.stream().filter(t -> !t.defeated).allMatch(t -> t.asleep() && treeOnMap(t)));
         check("  and the beaten one stays gone", caught.defeated && !treeOnMap(caught));
@@ -463,10 +461,10 @@ public class EncounterCheck {
 
     // Walks up to a floor's boss, beats it, and stands on what it drops; checks the key it gave
     static void takeBossKey(Floor f, String key) {
-        putPx(f.boss.room, f.boss.x, f.boss.y); started = null; ticks(60);
-        boolean fought = started == f.boss;
+        putPx(f.boss.room, f.boss.x, f.boss.y); gp.battleMonster = null; ticks(60);
+        boolean fought = gp.battleMonster == f.boss;
         gp.endBattle(f.boss, true, p.health, p.kits);
-        started = null; ticks(70);
+        gp.battleMonster = null; ticks(70);
         check("Floor " + f.number + ": " + f.boss.enemy.name + " (" + f.boss.room.name + ") fights, then drops the " + key,
                 fought && p.keys.contains(key) && key.equals(f.exitKey));
     }

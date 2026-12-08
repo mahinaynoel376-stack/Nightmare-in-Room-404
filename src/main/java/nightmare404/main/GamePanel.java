@@ -2,10 +2,10 @@ package nightmare404.main;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.function.Consumer;
 import javax.swing.*;
 
 import nightmare404.audio.Music;
@@ -36,7 +36,10 @@ import nightmare404.ui.WakeUp;
 import nightmare404.world.Room;
 import nightmare404.world.World;
 
-public class GamePanel extends JPanel implements Runnable {
+// The game itself: the world, the player, the story, and the game loop. A Swing Timer calls
+// actionPerformed about 60 times a second; each time, the world moves on (update) and is drawn again
+// (paintComponent). The keys are heard by keyPressed, keyReleased and keyTyped (see the comment above them).
+public class GamePanel extends JPanel implements ActionListener, KeyListener {
     // Screen size is derived from the tile grid so the map always fits exactly
     public final int tileSize = 32;
     public final int maxScreenCol = 25;
@@ -44,9 +47,10 @@ public class GamePanel extends JPanel implements Runnable {
     public final int screenWidth = tileSize * maxScreenCol;  // 800
     public final int screenHeight = tileSize * maxScreenRow; // 608
     
-    Thread gameThread;
-    volatile boolean isRunning = false;
     final int FPS = 60;
+    private Timer timer;                    // The game loop (see startGameLoop)
+    private long lastTime;                  // When the loop last ran (System.nanoTime)
+    private double delta;                   // How many updates are due
     // Created once and reused: making a new Font every frame (60 times a second) is wasted work
     private static final Font NOTICE_FONT = new Font("Arial", Font.BOLD, 16);
 
@@ -54,8 +58,8 @@ public class GamePanel extends JPanel implements Runnable {
     public boolean upPressed, downPressed, leftPressed, rightPressed;
     public boolean sprintPressed; // Shift held down
 
-    // The other keys. Swing hears them on its own thread, so each one is just noted here (volatile) and
-    // the game loop acts on it in its next frame (update):
+    // The other keys. Each one is just noted here (see keyPressed), and the game acts on it in its next
+    // frame (update):
     //   E, Enter, Space  read on in the dialogue box, read a page in the journal, back to the menu at the end.
     //                    Holding one down makes Windows repeat it, which would race through the lines,
     //                    so a press only counts again after the key's been let go (advanceHeld).
@@ -64,10 +68,10 @@ public class GamePanel extends JPanel implements Runnable {
     //   A, D             in the journal: turn the page (this game, the creatures, the clues and endings).
     //   Esc              otherwise: the pause menu (Resume, Save, Main Menu: see updatePause).
     //   1-4              outside: use a First Aid Kit, an Old Textbook, a Red Pen, a Hall Pass.
-    private volatile boolean advanceHeld, spaceHeld, backHeld, advanceQueued, spaceQueued, journalQueued, backQueued,
-            unlockQueued;
-    private volatile int itemQueued;
-    private final ConcurrentLinkedQueue<Character> typed = new ConcurrentLinkedQueue<>();
+    private boolean advanceHeld, spaceHeld, backHeld;
+    private boolean advanceQueued, spaceQueued, journalQueued, backQueued, unlockQueued;
+    private int itemQueued;
+    private ArrayList<Character> typed = new ArrayList<Character>();
     private boolean wasUp, wasDown;   // W and S a frame ago, so the journal and pause menu move once per press
     private boolean wasLeft, wasRight;   // A and D a frame ago, so the journal turns one page per press
 
@@ -88,15 +92,15 @@ public class GamePanel extends JPanel implements Runnable {
     QuestTracker tracker;
     LocationSign locationSign;
     EndingScreen endingScreen;
-    public volatile boolean ended;          // The game is over: the ending screen is showing
+    public boolean ended;          // The game is over: the ending screen is showing
     public boolean endedRemembered;         // ...and it's the good ending (every clue found)
     private long endedTicks;
     private boolean talking;                // The dialogue box was open last frame
 
-    // The main menu (see Main and MainMenu). Esc, or Enter after the ending, runs onMenu (null in the
-    // checks, which have no menu), and the game waits, paused, until Continue calls resume().
-    public Runnable onMenu;
-    private volatile boolean paused;
+    // The main menu (see Main and MainMenu). Esc, or Enter after the ending, goes back to it (see
+    // goToMenu), and the game waits, paused, until Continue calls resume().
+    public boolean wentToMenu;              // (For the checks, which have no menu to go to)
+    private boolean paused;
     private boolean journalFromMenu;        // The journal was opened from the menu: closing it goes back there
 
     // The world is a linked list of rooms; currentRoom points at the node the player is in.
@@ -108,10 +112,10 @@ public class GamePanel extends JPanel implements Runnable {
     // Battles. Touching a monster opens its battle in this window (see openBattle); while it's on,
     // the world is paused. After a battle the monsters in the room wait a moment (calm), so another
     // one can't grab the player the instant they're back.
-    public volatile boolean inBattle;
+    public boolean inBattle;
     private int calm;
     private Room lastRoom;
-    private Monster battleMonster;          // The monster being fought...
+    public Monster battleMonster;           // The monster being fought...
     private JFrame battleWindow;            // ...and the window the battle is shown in
 
     // The camera can be sent somewhere else for a moment (Subject Zero rising, see Director.treeFelled):
@@ -121,13 +125,11 @@ public class GamePanel extends JPanel implements Runnable {
     private boolean watching;
     private float look;                     // How far over it is: 0 = on the player, 1 = on the watched point
     private static final float LOOK_STEP = 1 / 45f;   // (It takes 45 frames to get there, 3/4 of a second)
-    // What starting a battle does. The checks swap this for something that doesn't open a window.
-    public Consumer<Monster> battleStarter = m -> SwingUtilities.invokeLater(() -> openBattle(m));
     public long ticks;                      // Frames since the game began (the monsters bob with it)
 
     // A short message at the bottom of the screen ("The doors won't open...")
-    private volatile String notice = "";
-    private volatile int noticeTicks;
+    private String notice = "";
+    private int noticeTicks;
 
     public GamePanel() {
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
@@ -148,7 +150,8 @@ public class GamePanel extends JPanel implements Runnable {
         tracker = new QuestTracker(this);
         locationSign = new LocationSign(this);
         endingScreen = new EndingScreen(this);
-        setupKeyBindings();
+        setFocusable(true);                     // (So the keys come here: see keyPressed)
+        addKeyListener(this);
         lastRoom = currentRoom;
         // Read the battle's 170,000-word dictionary now, so the first battle opens at once
         BattleScreen.dictionary();
@@ -188,174 +191,109 @@ public class GamePanel extends JPanel implements Runnable {
 
     // The notice on screen right now ("" if none)
     public String notice() {
-        return noticeTicks > 0 ? notice : "";
+        if (noticeTicks > 0) return notice;
+        return "";
     }
 
     private void releaseKeys() {
-        upPressed = downPressed = leftPressed = rightPressed = sprintPressed = false;
+        upPressed = false;
+        downPressed = false;
+        leftPressed = false;
+        rightPressed = false;
+        sprintPressed = false;
     }
 
     public void enterRoom(Room room) {
         currentRoom = room;
     }
 
-    private void setupKeyBindings() {
-        InputMap im = this.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
-        ActionMap am = this.getActionMap();
+    // ---- Keys ----
+    // keyPressed and keyReleased hear a key go down and come up (its key code); keyTyped hears the
+    // letter it typed. W A S D and Shift are held, so they're just true while they're down. The others
+    // are noted (queued) for the next frame. Holding a key down makes Windows repeat it, which would
+    // race through the dialogue, so E, Enter, Space and Esc only count again once they've been let go.
 
-        // A KeyStroke includes the modifiers held at the time, so "pressed W" doesn't fire while
-        // Shift is held down (that's "shift pressed W"). Bind both versions so WASD keeps working
-        // while sprinting, and so letting go of W mid-sprint still stops the player.
-        for (String mod : new String[] {"", "shift "}) {
-            // Bind W, A, S, D Presses ("pressed" modifier is required)
-            im.put(KeyStroke.getKeyStroke(mod + "pressed W"), "upPress");
-            im.put(KeyStroke.getKeyStroke(mod + "pressed S"), "downPress");
-            im.put(KeyStroke.getKeyStroke(mod + "pressed A"), "leftPress");
-            im.put(KeyStroke.getKeyStroke(mod + "pressed D"), "rightPress");
-
-            // Bind W, A, S, D Releases
-            im.put(KeyStroke.getKeyStroke(mod + "released W"), "upRelease");
-            im.put(KeyStroke.getKeyStroke(mod + "released S"), "downRelease");
-            im.put(KeyStroke.getKeyStroke(mod + "released A"), "leftRelease");
-            im.put(KeyStroke.getKeyStroke(mod + "released D"), "rightRelease");
-
-            // Shift (sprint). Pressing Shift reports the Shift modifier as already down and
-            // releasing it reports it as up, so binding both versions covers either case.
-            im.put(KeyStroke.getKeyStroke(mod + "pressed SHIFT"), "sprintPress");
-            im.put(KeyStroke.getKeyStroke(mod + "released SHIFT"), "sprintRelease");
-
-            im.put(KeyStroke.getKeyStroke(mod + "pressed E"), "advancePress");
-            im.put(KeyStroke.getKeyStroke(mod + "released E"), "advanceRelease");
-            im.put(KeyStroke.getKeyStroke(mod + "pressed ENTER"), "advancePress");
-            im.put(KeyStroke.getKeyStroke(mod + "released ENTER"), "advanceRelease");
-            im.put(KeyStroke.getKeyStroke(mod + "pressed SPACE"), "spacePress");
-            im.put(KeyStroke.getKeyStroke(mod + "released SPACE"), "spaceRelease");
-            im.put(KeyStroke.getKeyStroke(mod + "pressed J"), "journal");
-            im.put(KeyStroke.getKeyStroke(mod + "pressed ESCAPE"), "back");
-            im.put(KeyStroke.getKeyStroke(mod + "released ESCAPE"), "backRelease");
-            im.put(KeyStroke.getKeyStroke(mod + "pressed BACK_SPACE"), "unlock");
-            for (int n = 1; n <= 4; n++) {
-                im.put(KeyStroke.getKeyStroke(mod + "pressed " + n), "item" + n);
-                im.put(KeyStroke.getKeyStroke(mod + "pressed NUMPAD" + n), "item" + n);
-            }
+    public void keyPressed(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k == KeyEvent.VK_W) upPressed = true;
+        if (k == KeyEvent.VK_S) downPressed = true;
+        if (k == KeyEvent.VK_A) leftPressed = true;
+        if (k == KeyEvent.VK_D) rightPressed = true;
+        if (k == KeyEvent.VK_SHIFT) sprintPressed = true;
+        if (k == KeyEvent.VK_E || k == KeyEvent.VK_ENTER) {
+            if (!advanceHeld) advanceQueued = true;
+            advanceHeld = true;
         }
-        // Letters as they're typed (a separate kind of key event from the presses above, so W A S D
-        // still walk): they only matter outside, while focusing
-        for (char c = 'a'; c <= 'z'; c++) {
-            im.put(KeyStroke.getKeyStroke(c), "typed");
-            im.put(KeyStroke.getKeyStroke(Character.toUpperCase(c)), "typed");
+        if (k == KeyEvent.VK_SPACE) {
+            if (!spaceHeld) spaceQueued = true;
+            spaceHeld = true;
         }
-        am.put("advancePress", action(() -> { if (!advanceHeld) advanceQueued = true; advanceHeld = true; }));
-        am.put("advanceRelease", action(() -> advanceHeld = false));
-        am.put("spacePress", action(() -> { if (!spaceHeld) spaceQueued = true; spaceHeld = true; }));
-        am.put("spaceRelease", action(() -> spaceHeld = false));
-        am.put("journal", action(() -> journalQueued = true));
-        am.put("back", action(() -> { if (!backHeld) backQueued = true; backHeld = true; }));
-        am.put("backRelease", action(() -> backHeld = false));
-        am.put("unlock", action(() -> unlockQueued = true));
-        for (int n = 1; n <= 4; n++) {
-            int item = n;
-            am.put("item" + n, action(() -> itemQueued = item));
+        if (k == KeyEvent.VK_ESCAPE) {
+            if (!backHeld) backQueued = true;
+            backHeld = true;
         }
-        am.put("typed", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                String c = e.getActionCommand();
-                if (c != null && c.length() == 1) typed.add(c.charAt(0));
-            }
-        });
-
-        // Map Actions to toggle booleans
-        am.put("upPress", new MoveAction("up", true));
-        am.put("downPress", new MoveAction("down", true));
-        am.put("leftPress", new MoveAction("left", true));
-        am.put("rightPress", new MoveAction("right", true));
-        am.put("sprintPress", new MoveAction("sprint", true));
-
-        am.put("upRelease", new MoveAction("up", false));
-        am.put("downRelease", new MoveAction("down", false));
-        am.put("leftRelease", new MoveAction("left", false));
-        am.put("rightRelease", new MoveAction("right", false));
-        am.put("sprintRelease", new MoveAction("sprint", false));
-    }
-
-    // A key action that just runs this
-    private static AbstractAction action(Runnable run) {
-        return new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                run.run();
-            }
-        };
-    }
-
-    private class MoveAction extends AbstractAction {
-        String direction;
-        boolean pressed;
-
-        MoveAction(String dir, boolean pressed) {
-            this.direction = dir;
-            this.pressed = pressed;
-        }
-
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            switch (direction) {
-                case "up" -> upPressed = pressed;
-                case "down" -> downPressed = pressed;
-                case "left" -> leftPressed = pressed;
-                case "right" -> rightPressed = pressed;
-                case "sprint" -> sprintPressed = pressed;
-            }
+        if (k == KeyEvent.VK_J) journalQueued = true;
+        if (k == KeyEvent.VK_BACK_SPACE) unlockQueued = true;
+        for (int n = 1; n <= 4; n++) {           // 1 to 4 (on either the top row or the number pad)
+            if (k == KeyEvent.VK_0 + n || k == KeyEvent.VK_NUMPAD0 + n) itemQueued = n;
         }
     }
 
-    public void startGameThread() {
-        gameThread = new Thread(this);
-        isRunning = true;
-        gameThread.start();
+    public void keyReleased(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k == KeyEvent.VK_W) upPressed = false;
+        if (k == KeyEvent.VK_S) downPressed = false;
+        if (k == KeyEvent.VK_A) leftPressed = false;
+        if (k == KeyEvent.VK_D) rightPressed = false;
+        if (k == KeyEvent.VK_SHIFT) sprintPressed = false;
+        if (k == KeyEvent.VK_E || k == KeyEvent.VK_ENTER) advanceHeld = false;
+        if (k == KeyEvent.VK_SPACE) spaceHeld = false;
+        if (k == KeyEvent.VK_ESCAPE) backHeld = false;
     }
 
-    @Override
-    public void run() {
+    // Letters as they're typed: they only matter outside, while focusing (see LastStand)
+    public void keyTyped(KeyEvent e) {
+        char c = e.getKeyChar();
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) typed.add(c);
+    }
+
+    // ---- The game loop ----
+
+    // Starts the game loop: the timer calls actionPerformed every 16 milliseconds
+    public void startGameLoop() {
+        lastTime = System.nanoTime();
+        delta = 0;
+        timer = new Timer(16, this);
+        timer.start();
+    }
+
+    // One go of the game loop. The timer isn't exact, so this works out how many 1/60 s steps have
+    // passed since last time and updates the world that many times, then draws it once.
+    public void actionPerformed(ActionEvent e) {
         double drawInterval = 1000000000.0 / FPS;
-        double delta = 0;
-        long lastTime = System.nanoTime();
-        long currentTime;
-
-        while (isRunning) {
-            currentTime = System.nanoTime();
-            delta += (currentTime - lastTime) / drawInterval;
-            lastTime = currentTime;
-
-            if (delta >= 1) {
-                if (!paused) {           // (While the menu's showing, the game waits)
-                    update();
-                    repaint();
-                }
-                delta--;
-            }
-
-            // Yield the CPU between frames instead of spinning at 100% on one core
-            try {
-                Thread.sleep(1);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                isRunning = false;
-            }
+        long currentTime = System.nanoTime();
+        delta += (currentTime - lastTime) / drawInterval;
+        lastTime = currentTime;
+        if (delta > 5) delta = 5;               // (After a long wait, don't race to catch up)
+        while (delta >= 1 && timer.isRunning()) {
+            if (!paused) update();              // (While the menu's showing, the game waits)
+            delta--;
         }
+        if (!paused) repaint();
     }
 
     public void update() {
         if (inBattle) return;            // The world waits while a battle is on
         Music.update(this);              // The music and the sounds of the place, for this moment (see audio.Music)
-        boolean advance = advanceQueued, space = spaceQueued, toJournal = journalQueued, back = backQueued,
-                unlock = unlockQueued;
+        boolean advance = advanceQueued;
+        boolean space = spaceQueued;
+        boolean toJournal = journalQueued;
+        boolean back = backQueued;
+        boolean unlock = unlockQueued;
         int item = itemQueued;
-        advanceQueued = spaceQueued = journalQueued = backQueued = unlockQueued = false;
-        itemQueued = 0;
-        List<Character> letters = new ArrayList<>();
-        for (Character c; (c = typed.poll()) != null; ) letters.add(c);
+        clearQueuedKeys();
+        ArrayList<Character> letters = typed;
+        typed = new ArrayList<Character>();
 
         if (ended) {                     // The ending screen: Enter goes back to the main menu
             endedTicks++;
@@ -500,7 +438,8 @@ public class GamePanel extends JPanel implements Runnable {
     public void beginBattle(Monster m) {
         Records.met(m.enemy.name);       // (Kept for good, in the journal's records)
         inBattle = true;
-        battleStarter.accept(m);
+        battleMonster = m;
+        if (Main.isOpen()) openBattle(m);   // (The checks have no window: they just look at battleMonster)
     }
 
     // The journal is open: W and S choose a clue, E reads it again, A and D turn the page, J or Esc closes it
@@ -516,10 +455,10 @@ public class GamePanel extends JPanel implements Runnable {
         if (close) {
             journal.close();
             releaseKeys();
-            if (journalFromMenu && onMenu != null) {   // Opened from the menu: back there
+            if (journalFromMenu) {       // Opened from the menu: back there
                 journalFromMenu = false;
                 paused = true;
-                SwingUtilities.invokeLater(onMenu);
+                goToMenu();
             }
         } else if (advance && journal.chosen() != null) {
             journal.close();
@@ -578,10 +517,8 @@ public class GamePanel extends JPanel implements Runnable {
         } else if (choice == PauseMenu.MAIN_MENU) {
             pauseMenu.close();
             releaseKeys();
-            if (onMenu != null) {        // The game waits there, under Continue
-                paused = true;
-                SwingUtilities.invokeLater(onMenu);
-            }
+            paused = true;               // The game waits there, under Continue
+            goToMenu();
         }
     }
 
@@ -626,24 +563,41 @@ public class GamePanel extends JPanel implements Runnable {
 
     // After the ending: this game is over, so its loop stops, and the main menu takes its place
     private void leaveForMenu() {
-        isRunning = false;               // This game's loop stops after this frame
-        if (onMenu != null) SwingUtilities.invokeLater(onMenu);
+        stop();                          // This game's loop stops
+        goToMenu();
+    }
+
+    // Back to the main menu (see Main)
+    private void goToMenu() {
+        wentToMenu = true;
+        if (Main.isOpen()) Main.showMenu();
     }
 
     // Stops this game for good (a new game was started from the menu)
     public void stop() {
-        isRunning = false;
+        if (timer != null) timer.stop();
     }
 
     // Back from the menu (Continue): the game carries on. Keys pressed or let go while the menu was
     // showing never reached the game, so it starts again with none held down.
     public void resume() {
         releaseKeys();
-        advanceHeld = spaceHeld = backHeld = false;
-        advanceQueued = spaceQueued = journalQueued = backQueued = unlockQueued = false;
-        itemQueued = 0;
+        advanceHeld = false;
+        spaceHeld = false;
+        backHeld = false;
+        clearQueuedKeys();
         typed.clear();
         paused = false;
+    }
+
+    // Forgets the keys noted for the next frame
+    private void clearQueuedKeys() {
+        advanceQueued = false;
+        spaceQueued = false;
+        journalQueued = false;
+        backQueued = false;
+        unlockQueued = false;
+        itemQueued = 0;
     }
 
     // The menu's Journal: the journal opens, and closing it goes back to the menu (call resume() after)

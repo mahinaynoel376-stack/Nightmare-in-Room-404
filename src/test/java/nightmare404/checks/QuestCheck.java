@@ -39,14 +39,13 @@ import nightmare404.world.World;
 // that off to try the box itself, and starting a battle just remembers which monster it was.
 public class QuestCheck {
     static GamePanel gp; static Player p; static World w; static LastStand stand; static int fails = 0;
-    static Monster started;
 
     static void check(String what, boolean ok) { System.out.println((ok ? "  ok   " : "  FAIL ") + what); if (!ok) fails++; }
     static void put(Room room, int col, int row) { gp.currentRoom = room; p.x = col * 32; p.y = row * 32; p.update(); }
     static void putPx(Room room, int x, int y) { gp.currentRoom = room; p.x = x; p.y = y; p.update(); }
-    static void ticks(int n) { for (int i = 0; i < n && started == null; i++) gp.update(); }
+    static void ticks(int n) { for (int i = 0; i < n && gp.battleMonster == null; i++) gp.update(); }
     static void hold(String keys, int n) {
-        started = null;
+        gp.battleMonster = null;
         gp.upPressed = keys.contains("U"); gp.downPressed = keys.contains("D"); gp.leftPressed = keys.contains("L"); gp.rightPressed = keys.contains("R");
         ticks(n);
         gp.upPressed = gp.downPressed = gp.leftPressed = gp.rightPressed = false;
@@ -59,7 +58,6 @@ public class QuestCheck {
 
     public static void main(String[] a) {
         gp = new GamePanel(); p = gp.kai; w = gp.world; stand = gp.lastStand;
-        gp.battleStarter = m -> started = m;
         Floor f4 = w.floor4, f3 = w.floor3, f1 = w.floor1;
 
         System.out.println("1. The opening");
@@ -99,34 +97,34 @@ public class QuestCheck {
         check("it's a weak blob, the " + firstFight.enemy.name + " (" + firstFight.enemy.maxHp + " HP, " + nightmare404.battle.BattleScreen.turnSeconds(firstFight.enemy)
                 + "s a turn), not one of the hallway's own monsters", firstFight.enemy.maxHp <= 40 && !hall404.monsters.contains(firstFight)
                 && !w.monsters.contains(firstFight));
-        started = null;
+        gp.battleMonster = null;
         put(hall404, 8, 8); ticks(1);
         check("out in the hallway, Kai sees the state of the place, and something drips on him",
                 gp.dialogue.said("The hallway is wrong") && gp.dialogue.said("drips onto your shoulder"));
         check("the blob drops from the ceiling beside him (the world waits while it falls)", firstFight.falling()
-                && Math.abs(firstFight.x - p.x) <= 28 && firstFight.y == p.y && started == null);
+                && Math.abs(firstFight.x - p.x) <= 28 && firstFight.y == p.y && gp.battleMonster == null);
         int beforeDrop = p.x;
         gp.rightPressed = true;
         ticks(nightmare404.entity.FirstBlob.DROP_TICKS + 5);
         gp.rightPressed = false;
         check("it lands: the controls are explained, and the fight starts (and Kai couldn't walk off meanwhile)",
-                !firstFight.falling() && gp.dialogue.said("Spell words with the letters") && started == firstFight && p.x == beforeDrop);
+                !firstFight.falling() && gp.dialogue.said("Spell words with the letters") && gp.battleMonster == firstFight && p.x == beforeDrop);
         gp.inBattle = false;
         gp.endBattle(firstFight, false, 0, p.kits);
         check("losing it: back in Room 404, and Kai gets his breath back (the first time)", gp.currentRoom.name.equals("Room 404")
                 && gp.dialogue.said("Still here. Again.") && gp.notice().contains("wake up"));
-        started = null;
+        gp.battleMonster = null;
         ticks(1);                                          // (A moment back in Room 404...)
         put(hall404, 8, 8); ticks(1 + nightmare404.entity.FirstBlob.DROP_TICKS + 5);   // (...then out through the door again)
-        check("out again: it's still there, waiting, and comes for him again", started == firstFight && gp.dialogue.said("still there in the hallway"));
+        check("out again: it's still there, waiting, and comes for him again", gp.battleMonster == firstFight && gp.dialogue.said("still there in the hallway"));
         gp.inBattle = false;
         winAgainst(firstFight);
         check("winning it: words hurt them, and the log says where the pages are", firstFight.defeated
                 && gp.dialogue.said("Words hurt them") && gp.dialogue.said("The log says the pages are there"));
-        started = null;
+        gp.battleMonster = null;
         put(f4.find("Room 404"), 12, 12); ticks(1);
         put(hall404, 8, 8); ticks(10);
-        check("after that, the hallway is quiet", started == null);
+        check("after that, the hallway is quiet", gp.battleMonster == null);
 
         System.out.println("3. Every floor has a quest, with two clues in its side rooms");
         List<Clue> all = Quests.all(w);
@@ -154,7 +152,7 @@ public class QuestCheck {
         Room stairs4 = f4.find("West Stairs");
         putPx(stairs4, stairs4.map.stairs.downFoot.x, stairs4.map.stairs.downFoot.y); ticks(40);
         hold("U", 150);
-        check("without the janitor's pages, the boulder on the stairs won't budge: no battle", started == null
+        check("without the janitor's pages, the boulder on the stairs won't budge: no battle", gp.battleMonster == null
                 && ((SleepingBoss) brute).asleep() && gp.dialogue.said("It won't budge") && gp.notice().contains("0 of 2"));
         Room r402 = f4.find("Room 402"), r403 = f4.find("Room 403");
         for (Monster m : r402.monsters) m.defeated = true;    // Nobody in the way
@@ -185,12 +183,12 @@ public class QuestCheck {
                 gp.dialogue.said("Something huge is wedged in the stairwell") && gp.dialogue.said("seems to breathe"));
         hold("U", 250);   // Long enough for the Brute's slow wake-up
         check("with both pages, Kai reads them to the boulder; it wakes, he recognises the janitor, and the battle starts",
-                started == brute && gp.dialogue.said("Let me read you your own words") && gp.dialogue.said("You came down here to stop it"));
+                gp.battleMonster == brute && gp.dialogue.said("Let me read you your own words") && gp.dialogue.said("You came down here to stop it"));
         gp.inBattle = false;
         winAgainst(brute);
         check("right after the win, a few words for the janitor, and the way down is clear", gp.dialogue.said("Thank you.")
                 && gp.dialogue.said("the stairs are clear") && gp.notice().contains("way down is clear"));
-        started = null; ticks(70);
+        gp.battleMonster = null; ticks(70);
         check("it drops no key: the way down is open once it's beaten", brute.loot == null && !f4.locked(p.keys)
                 && gp.dialogue.said("The keys fall loose"));
 
@@ -218,7 +216,7 @@ public class QuestCheck {
         int saidBefore = gp.dialogue.linesSaid();
         gp.director.beforeBattle(librarian);
         check("  (only the first time)", gp.dialogue.linesSaid() == saidBefore);
-        started = null;   // (Meeting her started her battle)
+        gp.battleMonster = null;   // (Meeting her gp.battleMonster her battle)
         winAgainst(f3.boss);
         check("beating the Whisperer: a different kind of quiet, and the haze clears", gp.dialogue.said("different kind of quiet")
                 && !eastStairs.haze.active());
@@ -263,7 +261,7 @@ public class QuestCheck {
             gp.update();
             for (TreeMonster t : w.trees()) if (t.hunting()) first = t;
         }
-        check("the trees wake and hunt, with no battle screen", first != null && started == null);
+        check("the trees wake and hunt, with no battle screen", first != null && gp.battleMonster == null);
         ticks(2);
         String word = stand.wordOf(first);
         check("a hunting tree has a word over it: \"" + word + "\" (3-5 letters while it's unhurt)",
@@ -363,8 +361,8 @@ public class QuestCheck {
                 && same.defeated && w.treesLeft() == left - 1);
         for (TreeMonster t : w.trees()) if (!t.defeated && w.treesLeft() > 1) stand.fell(t);
         check("one tree left: Subject Zero still sleeps", w.treesLeft() == 1 && zero.asleep());
-        putPx(quad, zero.x, zero.y); started = null; ticks(40);
-        check("walking right onto it: nothing, but something is breathing", started == null && zero.asleep()
+        putPx(quad, zero.x, zero.y); gp.battleMonster = null; ticks(40);
+        check("walking right onto it: nothing, but something is breathing", gp.battleMonster == null && zero.asleep()
                 && gp.notice().contains("breathing") && stand.lastHitBy != zero);
         for (Clue c : all) p.clues.add(c.id);              // (Every clue found: the good ending, later)
         for (TreeMonster t : w.trees()) if (!t.defeated) stand.fell(t);

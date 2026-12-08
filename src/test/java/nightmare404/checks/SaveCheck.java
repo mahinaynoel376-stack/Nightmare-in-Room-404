@@ -56,7 +56,6 @@ public class SaveCheck {
 
         System.out.println("1. The pause menu, and saving into a slot");
         GamePanel gp = new GamePanel();
-        gp.battleStarter = m -> { };
         Player kai = gp.kai;
         gp.update();
         gp.pauseMenu.open();
@@ -91,8 +90,6 @@ public class SaveCheck {
         check("...and picking it again saves over it", SaveGame.exists(1) && gp.pauseMenu.message().equals("Saved over slot 1.")
                 && SaveGame.file(1).lastModified() >= first);
         gp.pausePick();
-        boolean[] toMenu = {false};
-        gp.onMenu = () -> toMenu[0] = true;
         gp.update();   // (nothing queued: stays on the slots)
         check("with nothing pressed it stays on the slots", gp.pauseMenu.choosingSlot());
         gp.pauseMenu.hideSlots();
@@ -106,7 +103,6 @@ public class SaveCheck {
         System.out.println("2. A saved game comes back as it was");
         Settings.hard = true;
         gp = new GamePanel();
-        gp.battleStarter = m -> { };
         kai = gp.kai;
         gp.update();
         Room room = gp.world.floor3.find("Library (West)");
@@ -191,7 +187,6 @@ public class SaveCheck {
         System.out.println("4. The records: kept for good");
         Records.forget();
         gp = new GamePanel();
-        gp.battleStarter = m -> { };
         gp.update();
         Monster mimic = gp.world.floor4.find("Room 402").monsters.get(0);
         gp.startBattle(mimic);
@@ -211,7 +206,6 @@ public class SaveCheck {
                 Records.creatures().contains(mimic.enemy.name) && Records.timesBeaten(mimic.enemy.name) == 1
                 && Records.cluesFound() == 1 && Records.timesReached(Story.endingTitle(false)) == 1);
         GamePanel next = new GamePanel();
-        next.battleStarter = m -> { };
         next.update();
         Monster again = next.world.floor4.find("Room 402").monsters.get(0);
         next.startBattle(again);

@@ -46,9 +46,8 @@ public class Main {
     public static void startGame() {
         if (game != null) game.stop();
         game = new GamePanel();
-        game.onMenu = Main::showMenu;
         show(game);
-        game.startGameThread();             // Start the game loop thread
+        game.startGameLoop();             // Start the game loop
     }
 
     public static void continueGame() {
@@ -70,9 +69,8 @@ public class Main {
         if (loaded == null) return;
         if (game != null) game.stop();
         game = loaded;
-        game.onMenu = Main::showMenu;
         show(game);
-        game.startGameThread();
+        game.startGameLoop();
     }
 
     public static void openJournal() {

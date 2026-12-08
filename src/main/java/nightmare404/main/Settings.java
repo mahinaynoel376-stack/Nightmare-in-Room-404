@@ -25,7 +25,7 @@ public final class Settings {
     //   Hard    every monster has more health and hits harder (tougher()), every word battle's turn timer
     //           is shorter (see BattleScreen.turnSeconds), focus outside runs out sooner, and outside is
     //           the full fight, with only a small chance of exploding words.
-    public static volatile boolean hard = false;
+    public static boolean hard = false;
 
     public static final double HARD_HEALTH = 1.3;      // Hard: monsters have 30% more health...
     public static final double HARD_DAMAGE = 1.25;     // ...and hit 25% harder
@@ -53,16 +53,16 @@ public final class Settings {
     }
 
     // The word battle's turn timer: a clock on each of the player's turns (see BattleScreen)
-    public static volatile boolean turnTimer = true;
+    public static boolean turnTimer = true;
 
     // Flickering lights: the hallways' ceiling lights (see Lighting), the word battle's tube light,
     // and the main menu's. Off for anyone who finds flashing uncomfortable.
-    public static volatile boolean flicker = true;
+    public static boolean flicker = true;
 
     // How loud the music and the sounds are, in percent (see audio.Music and audio.Sound). Options steps
     // each one down a quarter at a time, then back up to full from Off.
-    public static volatile int musicVolume = 100;
-    public static volatile int soundVolume = 100;
+    public static int musicVolume = 100;
+    public static int soundVolume = 100;
 
     // The next step down for a volume: 100, 75, 50, 25, Off, then 100 again
     public static int nextVolume(int percent) {

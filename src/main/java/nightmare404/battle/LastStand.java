@@ -51,9 +51,6 @@ import nightmare404.world.Room;
 //   with the trees beaten so far still beaten (see GamePanel.loseOutside).
 //
 // GamePanel calls update() every frame while the player is outside, and passes on the keys.
-// The game loop changes the lists here (strikes, words, roots...) while Swing draws them on its own
-// thread, so the public methods are synchronized: one thread at a time, or a list could change while
-// it's being drawn.
 public class LastStand {
     // ---- Focus ----
     public static final int FOCUS_MAX = 300;           // A full meter: 5 seconds of focus...
@@ -143,16 +140,16 @@ public class LastStand {
 
     // ------------------------------------------------------------------------------------ the keys
 
-    public synchronized boolean focused() {
+    public boolean focused() {
         return focused;
     }
 
-    public synchronized double focus() {
+    public double focus() {
         return focus;
     }
 
     // SPACE: start focusing (if there's enough focus), or stop
-    public synchronized void toggleFocus() {
+    public void toggleFocus() {
         setFocus(!focused);
     }
 
@@ -168,14 +165,14 @@ public class LastStand {
     }
 
     // BACKSPACE: give up on the word being typed (to pick another monster)
-    public synchronized void dropTarget() {
+    public void dropTarget() {
         target = null;
         typed = 0;
     }
 
     // A letter typed while focusing. The first letter picks the monster (the nearest, if two words start
     // the same); the rest must follow its word. A wrong key costs focus and breaks the streak.
-    public synchronized void type(char c) {
+    public void type(char c) {
         if (!focused) return;
         c = Character.toLowerCase(c);
         if (c < 'a' || c > 'z') return;
@@ -227,7 +224,7 @@ public class LastStand {
     }
 
     // Keys 1-4: a First Aid Kit, an Old Textbook, a Red Pen, a Hall Pass
-    public synchronized void useItem(int n) {
+    public void useItem(int n) {
         Player p = gp.kai;
         switch (n) {
             case 1 -> {
@@ -271,7 +268,7 @@ public class LastStand {
 
     // Everything back to how it is when the player comes outside (or goes down): no strikes, no roots,
     // no saplings, every monster still standing at full health with no word yet
-    public synchronized void reset() {
+    public void reset() {
         focused = false;
         focus = focusMax();
         dropTarget();
@@ -296,7 +293,7 @@ public class LastStand {
     }
 
     // One frame outside. While focusing the world moves at SLOW speed: a step every few frames.
-    public synchronized void update() {
+    public void update() {
         Room quad = gp.currentRoom;
         now++;
         if (hurt > 0) hurt--;
@@ -457,7 +454,7 @@ public class LastStand {
 
     // A monster is brought down: a tree leaves a stump and the player catches their breath (and their
     // progress is saved); the last tree wakes Subject Zero; Subject Zero ends the game
-    public synchronized void fell(Hunter h) {
+    public void fell(Hunter h) {
         h.defeated = true;
         Records.beaten(h.enemy.name);
         words.remove(h);
@@ -564,7 +561,7 @@ public class LastStand {
     }
 
     // True if this monster's word is an exploding one (for the checks)
-    public synchronized boolean exploding(Hunter h) {
+    public boolean exploding(Hunter h) {
         return exploding.contains(h);
     }
 
@@ -645,7 +642,7 @@ public class LastStand {
     }
 
     // The monsters that can be struck right now: hunting, and on screen
-    public synchronized List<Hunter> foesInView() {
+    public List<Hunter> foesInView() {
         List<Hunter> foes = new ArrayList<>();
         int camX = gp.cameraX(), camY = gp.cameraY();
         Rectangle view = new Rectangle(camX - 16, camY - 16, gp.screenWidth + 32, gp.screenHeight - gp.tileSize + 32);
@@ -656,36 +653,36 @@ public class LastStand {
     }
 
     // For the checks and the drawing
-    public synchronized String wordOf(Hunter h) {
+    public String wordOf(Hunter h) {
         return words.get(h);
     }
 
-    public synchronized int healthOf(Hunter h) {
+    public int healthOf(Hunter h) {
         return health.getOrDefault(h, h.enemy.maxHp);
     }
 
-    public synchronized Hunter target() {
+    public Hunter target() {
         return target;
     }
 
-    public synchronized int strikesInFlight() {
+    public int strikesInFlight() {
         return strikes.size();
     }
 
-    public synchronized int eruptions() {
+    public int eruptions() {
         return eruptions.size();
     }
 
-    public synchronized List<Sapling> saplings() {
+    public List<Sapling> saplings() {
         return List.copyOf(saplings);
     }
 
-    public synchronized boolean frozen() {
+    public boolean frozen() {
         return freeze > 0;
     }
 
     // True on the frames the player should blink (just hit: can't be hit again yet)
-    public synchronized boolean hidePlayer(long ticks) {
+    public boolean hidePlayer(long ticks) {
         return hurt > 0 && (ticks / 4) % 2 == 0;
     }
 
@@ -713,7 +710,7 @@ public class LastStand {
 
     // In the world (the camera's shift already applied): the roots, the saplings, the strikes, the
     // focus shade, then every monster's word on top
-    public synchronized void drawWorld(Graphics2D g2d, int camX, int camY, long ticks) {
+    public void drawWorld(Graphics2D g2d, int camX, int camY, long ticks) {
         Graphics2D g = (Graphics2D) g2d.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
@@ -816,7 +813,7 @@ public class LastStand {
     }
 
     // On the screen: the focus meter (top middle), what's ready, and a red flash for a wrong key
-    public synchronized void drawHud(Graphics2D g2d) {
+    public void drawHud(Graphics2D g2d) {
         Graphics2D g = (Graphics2D) g2d.create();
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setFont(HUD_FONT);
