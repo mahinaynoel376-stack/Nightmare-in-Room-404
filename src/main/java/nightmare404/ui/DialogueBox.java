@@ -22,11 +22,6 @@ import nightmare404.battle.Sprites;
 // still typing shows the whole line at once. When the queue is empty the box closes and tells the
 // Director what was to happen next (for example: a boss's last word, then its battle starts).
 public class DialogueBox {
-    private GamePanel gp;
-
-    public DialogueBox(GamePanel gp) {
-        this.gp = gp;
-    }
 
     // ============================================================================ DATA STRUCTURE: QUEUE
     // A conversation is a queue of lines: open() adds them to the back, and each key press takes
@@ -92,6 +87,12 @@ public class DialogueBox {
     }
 
     // ============================================================================ (end of the queue)
+
+    private GamePanel gp;
+
+    public DialogueBox(GamePanel gp) {
+        this.gp = gp;
+    }
 
     private static final double CHARS_PER_TICK = 1.5;   // Typing speed: 90 letters a second
     private static final int PRESS_DELAY = 10;          // Ticks before a new conversation takes a key press
