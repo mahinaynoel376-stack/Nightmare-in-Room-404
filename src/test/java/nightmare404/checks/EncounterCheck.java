@@ -14,9 +14,8 @@ import nightmare404.battle.BattleScreen.EnemyDef;
 import nightmare404.battle.BattleScreen.Items;
 import nightmare404.battle.FourthFloorEnemies;
 import nightmare404.battle.LobbyEnemies;
+import nightmare404.battle.LastStand;
 import nightmare404.battle.QuadrangleEnemies;
-import nightmare404.battle.TypingBattle;
-import nightmare404.battle.TypingBattle.Duel;
 import nightmare404.debug.BattleScreensDebug;
 import nightmare404.entity.Clue;
 import nightmare404.entity.SleepingBoss;
@@ -397,8 +396,6 @@ public class EncounterCheck {
         check("a tree reaches the player and hits them, out on the map (" + hpBefore + " -> " + p.health + " HP)",
                 gp.lastStand.lastHitBy instanceof TreeMonster && p.health < hpBefore);
         check("  no battle screen opens: the quadrangle is fought on the map (see QuestCheck)", started == null && !gp.inBattle);
-        check("  (a tree that did start a battle would get the typing race; everyone else gets the word battle)",
-                GamePanel.typingFight(nearest) && !GamePanel.typingFight(f4.boss) && !GamePanel.typingFight(mimic));
         TreeMonster caught = (TreeMonster) gp.lastStand.lastHitBy;
         check("  it reels for a moment after hitting", caught.stunned > 0);
         gp.lastStand.fell(caught);
@@ -421,60 +418,9 @@ public class EncounterCheck {
         check("  the others are back in their places, asleep", trees.stream().filter(t -> !t.defeated)
                 .allMatch(t -> t.asleep() && treeOnMap(t)));
 
-        System.out.println("9. The typing race");
-        EnemyDef testOak = new EnemyDef("Test Oak", "treant", 60, "QUADRANGLE", "",
-                List.of(new Attack("Swipe", 10, 0, 0, 1, "It swipes.")), QuadrangleEnemies.HOLLOW_OAK.backdrop());
-        Items items = new Items(1, 1, 1);
-        Duel d = new Duel(testOak, 80, 2, items, 42);
-        check("it starts with a countdown", d.state == Duel.State.READY && d.word.isEmpty());
-        toTyping(d);
-        check("then a word to type: \"" + d.word + "\" (3-6 letters while the tree is unhurt)", d.word.length() >= 3 && d.word.length() <= 6);
-        int foe = d.foeHp, len = d.word.length();
-        typeWord(d);
-        check("typing it hits the tree: " + len + " letters x 2.5, x1.5 for being quick = " + (foe - d.foeHp),
-                foe - d.foeHp == (int) Math.round(len * 2.5 * 1.5) && d.streak == 1);
-        toTyping(d);
-        int time = d.timeLeft;
-        char wrong = d.word.charAt(0) == 'z' ? 'q' : 'z';
-        d.type(wrong);
-        check("a wrong key: no progress, the streak is broken, and it costs a quarter of a second",
-                d.typed == 0 && d.streak == 0 && time - d.timeLeft == 15);
-        d.type('7');
-        check("  (keys that aren't letters don't count)", d.typed == 0 && time - d.timeLeft == 15);
-        int hp = d.heroHp;
-        while (d.state == Duel.State.TYPING) d.tick();
-        check("time runs out: the tree hits back (10)", hp - d.heroHp == 10);
-        toTyping(d);
-        foe = d.foeHp;
-        check("an Old Textbook is thrown at the tree: 15 damage straight away", d.useTextbook() && items.textbooks == 0
-                && foe - d.foeHp == 15);
-        toTyping(d);
-        hp = d.heroHp;
-        check("a First Aid Kit heals 30 (no more than full)", d.useKit() && d.heroHp == Math.min(100, hp + 30) && d.kits == 1);
-        String skipped = d.word;
-        hp = d.heroHp;
-        check("a Hall Pass skips the word without being hit", d.useHallPass() && !d.word.equals(skipped)
-                && d.state == Duel.State.TYPING && d.heroHp == hp && items.hallPasses == 0);
-        check("a Red Pen...", d.useRedPen() && items.redPens == 0);
-        foe = d.foeHp; len = d.word.length();
-        typeWord(d);
-        check("  ...doubles the next word (" + (foe - d.foeHp) + ")", foe - d.foeHp == Math.min(foe, (int) Math.round(len * 2.5 * 1.5 * 2)));
-        int typedWords = 2;
-        while (d.state != Duel.State.WON && typedWords < 40) { toTyping(d); if (d.state == Duel.State.TYPING) { typeWord(d); typedWords++; } }
-        for (int i = 0; i < 30; i++) d.tick();
-        check("type fast enough and the tree falls (" + typedWords + " words)", d.state == Duel.State.WON && d.result().won()
-                && d.result().heroHp() == d.heroHp && d.result().kitsLeft() == 1);
-        Items few = new Items(0, 0, 0);
-        Duel slow = new Duel(testOak, 15, 0, few, 7);
-        for (int i = 0; i < 5000 && slow.state != Duel.State.LOST; i++) slow.tick();
-        check("type nothing and the tree wins", slow.state == Duel.State.LOST && !slow.result().won() && slow.result().heroHp() == 0);
-        slow.restart();
-        check("  Try Again starts the fight over", slow.state == Duel.State.READY && slow.heroHp == 15 && slow.foeHp == 60);
-        check("the word list is loaded (" + TypingBattle.words().size() + " words)", TypingBattle.words().size() > 100);
-        boolean treeSprites = BattleScreen.Sprites.get("treant", true) != null && BattleScreen.Sprites.get("treant_attack", false) != null
-                && BattleScreen.Sprites.get("treant_hurt", false) != null;
-        check("the Hollow Oak's 3 sprites load and its typing screen draws",
-                treeSprites && TypingBattle.preview(QuadrangleEnemies.HOLLOW_OAK, 200).getWidth() == 800);
+        System.out.println("9. The words outside");
+        check("the word list is loaded (" + LastStand.typingWords().size() + " words)", LastStand.typingWords().size() > 100);
+        check("the Hollow Oak's sprite loads", BattleScreen.Sprites.get("treant", true) != null);
 
         System.out.println("10. The word battles");
         int words = BattleScreen.dictionary().size();
@@ -542,15 +488,6 @@ public class EncounterCheck {
 
     static double dist(Monster m) {
         return Point.distance(m.x, m.y, p.x, p.y);
-    }
-
-    // Typing race helpers: wait for the next word; type the whole word
-    static void toTyping(Duel d) {
-        for (int i = 0; i < 400 && d.state != Duel.State.TYPING && d.state != Duel.State.WON && d.state != Duel.State.LOST; i++) d.tick();
-    }
-
-    static void typeWord(Duel d) {
-        for (char c : d.word.toCharArray()) d.type(c);
     }
 
     // A stand-in player far off the map, so a monster patrols without noticing anyone

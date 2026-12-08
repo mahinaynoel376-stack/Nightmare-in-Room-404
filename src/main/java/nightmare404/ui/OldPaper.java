@@ -19,7 +19,7 @@ import javax.imageio.ImageIO;
 // folded over.
 //
 // The torn edge comes from a seed: the same seed gives the same edge every frame, so it doesn't
-// flicker. The grain is a picture that tiles (made by tools/art/make_paper_grain.py).
+// flicker. The grain is a picture that tiles.
 public final class OldPaper {
     public static final Color INK = new Color(40, 30, 22);           // Dark brown-black, like old pen
     public static final Color LABEL = new Color(200, 172, 122);      // A darker strip of paper, for a title tab

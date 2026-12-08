@@ -39,7 +39,7 @@ public class Clue {
         this.picture = picture(id);
     }
 
-    // tiles/clues/<id>.png, if there is one (made by tools/art/make_clue_books.py)
+    // tiles/clues/<id>.png, if there is one
     private static BufferedImage picture(String id) {
         try (InputStream in = Clue.class.getResourceAsStream("/tiles/clues/" + id + ".png")) {
             return in == null ? null : ImageIO.read(in);

@@ -16,7 +16,6 @@ import nightmare404.world.Room;
 // The desk is solid, so Kai can't walk over it like a clue: standing right next to the desk picks it
 // up (see GamePanel.update). Whether it's been picked up is the Director's "nightLog" scene, so it's
 // kept in the saved game with the other scenes.
-// The picture is made by tools/art/make_night_log.py.
 public class NightLog {
     public final Room room;
     public final int x, y;              // The top-left of the desk tile it lies on, in pixels

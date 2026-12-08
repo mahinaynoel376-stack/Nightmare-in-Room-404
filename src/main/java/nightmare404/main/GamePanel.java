@@ -13,14 +13,12 @@ import nightmare404.audio.Sound;
 import nightmare404.battle.BattleScreen;
 import nightmare404.battle.BattleScreen.BattleResult;
 import nightmare404.battle.LastStand;
-import nightmare404.battle.TypingBattle;
 import nightmare404.entity.Clue;
 import nightmare404.entity.NightLog;
 import nightmare404.entity.FirstBlob;
 import nightmare404.entity.Monster;
 import nightmare404.entity.Player;
 import nightmare404.entity.SubjectZero;
-import nightmare404.entity.TreeMonster;
 import nightmare404.story.Director;
 import nightmare404.story.Story;
 import nightmare404.tile.TileSet;
@@ -650,8 +648,8 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     // Shows the battle in this window instead of the school, and puts the school back when it's over.
-    // (The quadrangle's monsters are fought out on the map instead: see LastStand. The typing race is
-    // kept for any tree that does start a battle.) Every monster starts at full health.
+    // (The quadrangle's monsters are fought out on the map instead: see LastStand.) Every monster starts
+    // at full health.
     private void openBattle(Monster m) {
         JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
         Consumer<BattleResult> back = result -> {
@@ -662,13 +660,7 @@ public class GamePanel extends JPanel implements Runnable {
             endBattle(m, result);
         };
         Music.battle(m.boss);            // Battle music (a boss has its own)
-        if (typingFight(m)) TypingBattle.fight(frame, m.enemy, kai.health, kai.kits, kai.items, back);
-        else BattleScreen.fight(frame, m.enemy, m.enemy.maxHp(), kai.health, kai.kits, kai.items, back);
-    }
-
-    // True if this monster's fight is a typing race (TypingBattle) instead of the word battle
-    public static boolean typingFight(Monster m) {
-        return m instanceof TreeMonster;
+        BattleScreen.fight(frame, m.enemy, m.enemy.maxHp(), kai.health, kai.kits, kai.items, back);
     }
 
     // After a battle. Won: the monster is gone for good (a boss leaves its loot where it stood), and

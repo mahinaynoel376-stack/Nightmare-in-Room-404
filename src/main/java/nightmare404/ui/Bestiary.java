@@ -30,7 +30,6 @@ import nightmare404.main.Records;
 // The lists come from the monsters' files, one per place (FourthFloorEnemies, LibraryEnemies...),
 // in the order they're met, the boss last. A new monster goes in its place's list here too.
 public final class Bestiary {
-    public static final String[] TABS = {"4F", "3F", "2F", "1F", "Outside"};
     public static final String[] PLACES = {"Floor 4: the classrooms", "Floor 3: the library",
             "Floor 2: the labs", "Floor 1: the offices", "Outside: the quadrangle"};
 

@@ -10,8 +10,6 @@ import nightmare404.battle.BattleScreen.EnemyDef;
 // attack's damage is what the player takes when the monster grabs them ("scratch" and "heal" aren't
 // used there), and maxHp is how much typing it takes to bring it down.
 public class QuadrangleEnemies {
-    static final Backdrop QUADRANGLE = new QuadrangleBackdrop();
-
     public static final EnemyDef HOLLOW_OAK = new EnemyDef(
             "Hollow Oak",
             "treant",
@@ -24,10 +22,9 @@ public class QuadrangleEnemies {
                     new Attack("Branch Lash", 12, 0, 0, 4, "A heavy branch whips across the grass."),
                     new Attack("Leaf Storm",   6, 0, 0, 3, "A gust of rotten leaves, sharp as paper."),
                     new Attack("Drink Deep",   0, 0, 8, 1, "It sinks its roots and drinks. Its bark knits back together.")),
-            QUADRANGLE);
+            null);   // (No battle screen outside, so no backdrop)
 
     // The final boss, asleep by the south gate until every tree is down (see nightmare404.entity.SubjectZero).
-    // Its sprites are made by tools/art/make_quest_art.py from Test Subject X's.
     public static final EnemyDef SUBJECT_ZERO = new EnemyDef(
             "Subject Zero",
             "subject_zero",
@@ -38,7 +35,7 @@ public class QuadrangleEnemies {
             List.of(
                     new Attack("Crushing Grip", 20, 0, 0, 3, "It closes every hand it has around you."),
                     new Attack("Many Mouths",   15, 0, 0, 2, "Every mouth bites at once.")),
-            QUADRANGLE);
+            null);   // (No battle screen outside, so no backdrop)
 
     // What Subject Zero calls up through the gates once it's hurt: a small, quick Hollow Oak
     public static final EnemyDef SAPLING = new EnemyDef(
@@ -48,5 +45,5 @@ public class QuadrangleEnemies {
             "QUADRANGLE",
             "",
             List.of(new Attack("Switch", 6, 0, 0, 1, "A whippy little branch, right across the shins.")),
-            QUADRANGLE);
+            null);   // (No battle screen outside, so no backdrop)
 }

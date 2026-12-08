@@ -13,7 +13,7 @@ import nightmare404.main.Settings;
  *  Start Game first asks for the difficulty (Normal or Hard: see Settings.hard).
  *  It's drawn on a 1280 x 720 stage, scaled to fit the window. In the game's 800 x 608 window the
  *  stage is wider than the window is tall, so the hallway carries on above and below it.
- *  Continue and Journal are greyed out until there's a game to go back to (see Main). */
+ *  Continue is greyed out until there's a game to go back to (see Main). */
 public class MainMenu extends JPanel {
     private static final int STAGE_W = 1280, STAGE_H = 720;
     private static final Color BLOOD = new Color(156, 15, 23), TAPE = new Color(242, 194, 0);
@@ -339,18 +339,5 @@ public class MainMenu extends JPanel {
         g.setColor(new Color(22, 19, 10)); g.setFont(new Font("Monospaced", Font.BOLD, 14));
         g.drawString("NO ENTRY", x + 10, y + 106);
         g.setTransform(old);
-    }
-
-    /** Quick test: run this file on its own to preview the menu (in its own 1280 x 720 window). */
-    public static void main(String[] a) {
-        SwingUtilities.invokeLater(() -> {
-            JFrame f = new JFrame("Nightmare in Room 404");
-            Runnable r = () -> System.out.println("clicked");
-            MainMenu menu = new MainMenu(r, r, r, r, () -> System.exit(0));
-            f.setContentPane(menu);
-            f.pack(); f.setLocationRelativeTo(null); f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            f.setVisible(true);
-            menu.requestFocusInWindow();
-        });
     }
 }

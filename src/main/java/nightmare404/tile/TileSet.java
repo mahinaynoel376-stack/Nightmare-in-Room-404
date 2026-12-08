@@ -240,7 +240,7 @@ public class TileSet {
     public static final int MAIN_ENTRANCE_FIRST = 284;
     public static final int MAIN_ENTRANCE_WIDTH = 4;
 
-    // --- Hand-drawn props (288-312), cut by tools/art/make_prop_tiles.py into tiles/props ---
+    // --- Hand-drawn props (288-312) (in tiles/props) ---
     // (The new windows replace the pictures of WINDOW and WINDOW_CURTAIN, and every room uses them.)
     public static final int TREE_FIRST = 288;      // 2 x 2: the leafy top (walk past behind it), then the trunk
     public static final int BUSH_FIRST = 292;      // 2 x 1 (you can shoot through it)
@@ -255,8 +255,7 @@ public class TileSet {
     // --- The middle of the boarded-up exit (313), between EXIT_BLOCKED_L and EXIT_BLOCKED_R (in tiles/ground) ---
     public static final int EXIT_BLOCKED_M = 313;
 
-    // --- The quadrangle's fences, main gate and basketball court (314-483), drawn by
-    //     tools/art/make_fences_court.py into tiles/quad (it also redraws FENCE_H, FENCE_V and GATE_V) ---
+    // --- The quadrangle's fences, main gate and basketball court (314-483), in tiles/quad ---
     public static final int FENCE_CORNER_TL = 314; // Corner posts (TL = the top-left corner of a fenced area)
     public static final int FENCE_CORNER_TR = 315;
     public static final int FENCE_CORNER_BL = 316;
@@ -278,7 +277,7 @@ public class TileSet {
     public static final int COURT_HEIGHT = 11;
 
     // --- The smashed pod Subject Zero broke out of (484-492): 3 x 3 tiles in reading order, as big as
-    //     Test Subject X's pod; only its bottom row is solid (tools/art/make_smashed_pod.py) ---
+    //     Test Subject X's pod; only its bottom row is solid ---
     public static final int POD_SMASHED_FIRST = 484;
     public static final int POD_SMASHED_SIZE = 3;
 
@@ -400,7 +399,7 @@ public class TileSet {
     };
 
     // Solid tiles that a bullet could still pass through: you can't walk through a fence or over a
-    // bench, but you can shoot through or over them. Nothing uses this yet; it's ready for the shooting.
+    // bench, but the strikes outside fly over them (see TileMap.stopsShots and LastStand).
     private static final int[] SHOOT_THROUGH = {
         FENCE_H, FENCE_V, GATE_H, GATE_V, PARK_BENCH, Q_TABLE, BENCH,
         FENCE_CORNER_TL, FENCE_CORNER_TR, FENCE_CORNER_BL, FENCE_CORNER_BR, GATE_V_2, GATE_L, GATE_R

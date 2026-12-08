@@ -12,9 +12,6 @@ dist/
 map_previews/
 down_walk_strip.png
 
-# Python's cache (from the art scripts in tools/art)
-__pycache__/
-
 # Editor and operating system clutter
 .vscode/
 .idea/

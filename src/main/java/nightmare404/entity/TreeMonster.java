@@ -119,14 +119,14 @@ public class TreeMonster extends Hunter {
         return hunting() && super.touches(player);
     }
 
-    // Starts popping out: its tiles leave the map (it's drawn by draw() from now on), and the
-    // ground where its trunk stood is torn up
     // Beaten in a game that was saved: it's out of the ground and a stump, as it was (see main.SaveGame)
     public void felledEarlier() {
         if (!uprooted) wake();
         popping = 0;
     }
 
+    // Starts popping out: its tiles leave the map (it's drawn by draw() from now on), and the
+    // ground where its trunk stood is torn up
     private void wake() {
         asleep = false;
         popping = 1;

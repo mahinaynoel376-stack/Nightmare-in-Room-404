@@ -24,7 +24,6 @@ import nightmare404.world.Room;
 //   AWAKE   The boss as it always looks: walking into it starts its battle, like any boss.
 //
 // Giving up after losing to it puts it back to sleep (Player.respawn calls reset()).
-// Its pictures are made by tools/art/make_golem_boulder.py and tools/art/make_specimen_pod.py.
 public class SleepingBoss extends Monster {
     private static final int CRACKING = 35;     // Ticks 1-34: it shakes, cracking
     private static final int SPLITTING = 60;    // The pod: ticks 35-59 split open; 60-90 it comes out

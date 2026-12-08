@@ -180,10 +180,6 @@ public class SaveCheck {
         check("X again deletes it", !SaveGame.exists(2) && SaveGame.exists(1) && SaveGame.newest() == 1);
         screen.key(KeyEvent.VK_ESCAPE);
         check("Esc goes back to the menu", backed[0]);
-        Files.copy(SaveGame.file(1).toPath(), new File(Settings.dataFolder, "save.properties").toPath());
-        SaveGame.delete(1);
-        check("a save from before the slots (save.properties) becomes slot 1", SaveGame.exists(1)
-                && !new File(Settings.dataFolder, "save.properties").exists());
 
         gp = new GamePanel();
         gp.update();

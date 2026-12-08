@@ -21,11 +21,6 @@ import nightmare404.ui.RecordsViewer;
 //   Quit        closes the game
 // After the ending, Enter comes back to the menu with nothing left to continue.
 public class Main {
-    // Developing? true = no enemies: every monster starts beaten and every floor's key is in your
-    // pocket, so you can walk the whole school freely. Set back to false for the real game.
-    // (Or leave it false and run with the VM argument -Dnightmare.noEnemies=true.)
-    public static final boolean NO_ENEMIES = false;
-
     private static JFrame window;
     private static MainMenu menu;
     private static GamePanel game;          // The game in progress (null before Start Game, and after the ending)
@@ -55,7 +50,6 @@ public class Main {
     private static void startGame() {
         if (game != null) game.stop();
         game = new GamePanel();
-        if (NO_ENEMIES || Boolean.getBoolean("nightmare.noEnemies")) game.peaceful();
         game.onMenu = Main::showMenu;
         show(game);
         game.startGameThread();             // Start the game loop thread

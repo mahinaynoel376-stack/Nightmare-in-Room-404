@@ -13,7 +13,6 @@ import nightmare404.world.Room;
 // drop(player) starts it falling beside the player. While it falls (DROP_TICKS long) the world waits
 // (see GamePanel.update): a strand of goo comes down from the ceiling, its shadow grows on the floor,
 // it lands with a splat and squashes flat for a moment. Then it has him: its battle starts.
-// The pictures are made by tools/art/make_ceiling_blob.py.
 public class FirstBlob extends Monster {
     public static final int DROP_TICKS = 36;    // 0.6 seconds...
     private static final int FALLING = 24;      // ...falling for the first 24, squashing flat for the rest

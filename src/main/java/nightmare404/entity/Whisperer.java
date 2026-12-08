@@ -22,7 +22,6 @@ import nightmare404.world.Room;
 //   SOLID        The Whisperer as she looks in battle: walking into her starts it, like any boss.
 //
 // Giving up after losing to her makes her intangible again (Player.respawn calls reset()).
-// The see-through picture is made by tools/art/make_whisperer_intangible.py.
 public class Whisperer extends Monster {
     public static final int SOLID_TICKS = 60;   // 1 second
     private static final Font WHISPER_FONT = new Font(Font.SERIF, Font.ITALIC, 11);

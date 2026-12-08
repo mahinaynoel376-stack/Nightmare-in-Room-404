@@ -112,25 +112,6 @@ public class BattleScreen {
     }
 
    
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Word Battle");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setResizable(false);
-            testFight(frame);
-            frame.pack();
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
-        });
-    }
-
-    static void testFight(JFrame frame) {
-        fightInOrder(frame, List.of(FourthFloorEnemies.DESK_MIMIC, FourthFloorEnemies.CHALK_WRAITH), 0, HERO_MAX_HP, START_KITS, new Items(1, 2, 0), result -> {
-            System.out.println("All fights over: " + result);
-            testFight(frame);
-        });
-    }
-
        // One fight, in the game's window: shows the battle in place of whatever the window shows now,
     // and calls whenDone with the result when the player wins, or loses and gives up.
     // (The battle keeps its own copy of hp and kits; items are used up in place.)
@@ -141,10 +122,6 @@ public class BattleScreen {
         frame.setContentPane(battle);
         frame.revalidate();
         battle.start();
-    }
-
-    public static void fight(JFrame frame, EnemyDef enemy, int hp, int kits, Items items, Consumer<BattleResult> whenDone) {
-        fightInOrder(frame, List.of(enemy), 0, hp, kits, items, whenDone);
     }
 
     // A picture of a fight against this enemy, frames frames in, without opening a window
@@ -168,24 +145,6 @@ public class BattleScreen {
         return battle.enemyTurns;
     }
 
-    static void fightInOrder(JFrame frame, List<EnemyDef> monsters, int index, int hp, int kits, Items items,
-                             Consumer<BattleResult> whenDone) {
-        BattlePanel battle = new BattlePanel(monsters.get(index), hp, kits, items, result -> {
-            if (result.won() && index + 1 < monsters.size()) {
-                fightInOrder(frame, monsters, index + 1, result.heroHp(), result.kitsLeft(), items, whenDone); // next monster
-            } else {
-                whenDone.accept(result); // lost, or beat the last monster
-            }
-        });
-        frame.setContentPane(battle);
-        frame.revalidate();
-        battle.start();
-    }
-
-
-
-
-   
     // The battle's files are in src/main/resources/battle; a name starting with / is a full path.
     static java.io.InputStream resource(String name) {
         return BattleScreen.class.getResourceAsStream(name.startsWith("/") ? name : "/battle/" + name);
@@ -343,7 +302,6 @@ public class BattleScreen {
         double light = 1; int flickerTicks;
         final double[][] dust = new double[34][];
 
-        BattlePanel(EnemyDef enemy) { this(enemy, HERO_MAX_HP, START_KITS, new Items(1, 1, 1), null); }
 
         BattlePanel(EnemyDef enemy, int heroHp, int kits, Items items, Consumer<BattleResult> onFinish) {
             this(enemy, enemy.maxHp(), heroHp, kits, items, onFinish);
@@ -688,7 +646,7 @@ public class BattleScreen {
             });
             then(60, () -> {
                 showBanner("The " + enemy.name() + " collapses into the dark...", 120);
-                // Won: a dark orchestral sting; a floor's boss gets the longer one (see make_victory_sfx.py)
+                // Won: a dark orchestral sting; a floor's boss gets the longer one
                 Sound.play(BOSSES.contains(enemy.name()) ? "win_boss" : "win");
             });
             then(60, null);
@@ -889,7 +847,7 @@ public class BattleScreen {
                 BufferedImage img = null;
                 if (isHero && f.attackPose > 0) {
                     // Kai attacks by thinking: his hand comes up (the first 8 frames of a word attack),
-                    // then two fingers to his temple (see tools/art/make_kai_think.py)
+                    // then two fingers to his temple
                     img = Sprites.get(f.attackPose > 32 ? HERO_THINK_1 : HERO_THINK_2, false);
                 }
                 else if (f.attackPose > 0) img = Sprites.get(key + "_attack", false);

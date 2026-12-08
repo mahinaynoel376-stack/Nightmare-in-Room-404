@@ -19,7 +19,7 @@ import nightmare404.world.Room;
 //         past. It can't be touched or struck.
 // RISING  When the last tree falls, the camera goes over to it and it rises out of its heap (see
 //         story.Director and GamePanel.watch): the heap shakes, swells, an eye opens, it pushes up out
-//         of the leaves and stands (the rise_1..3 frames, made by tools/art/make_zero_rising.py).
+//         of the leaves and stands (the rise_1..3 frames).
 // AWAKE   Then it wakes and hunts the player, slower than the
 //         trees. It's fought on the map like them (see battle.LastStand), with longer words, and it
 //         makes the ground erupt with roots around the player.

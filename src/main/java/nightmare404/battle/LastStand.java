@@ -1,6 +1,10 @@
 package nightmare404.battle;
 
 import java.awt.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -608,13 +612,58 @@ public class LastStand {
         }
         String old = words.get(h);
         List<String> fit = new ArrayList<>(), anyLength = new ArrayList<>();
-        for (String w : TypingBattle.words()) {
+        for (String w : typingWords()) {
             if (taken.contains(w.charAt(0)) || w.equals(old)) continue;
             anyLength.add(w);
             if (w.length() >= shortest && w.length() <= longest) fit.add(w);
         }
-        List<String> from = !fit.isEmpty() ? fit : !anyLength.isEmpty() ? anyLength : TypingBattle.words();
+        List<String> from = !fit.isEmpty() ? fit : !anyLength.isEmpty() ? anyLength : typingWords();
         return from.get(random.nextInt(from.size()));
+    }
+
+    // The words over the monsters' heads, from /battle/typing_words.txt (read once; a few stand in if it's missing)
+    private static ArrayList<String> wordList;
+
+    public static ArrayList<String> typingWords() {
+        if (wordList != null) return wordList;
+        wordList = new ArrayList<String>();
+        try {
+            InputStream in = LastStand.class.getResourceAsStream("/battle/typing_words.txt");
+            if (in == null) {
+                System.err.println("Could not find /battle/typing_words.txt");
+            } else {
+                BufferedReader reader = new BufferedReader(new InputStreamReader(in, "UTF-8"));
+                String line = reader.readLine();
+                while (line != null) {
+                    String w = line.trim().toLowerCase();
+                    if (!w.isEmpty() && !w.startsWith("#") && onlyLetters(w) && !wordList.contains(w)) {
+                        wordList.add(w);
+                    }
+                    line = reader.readLine();
+                }
+                reader.close();
+            }
+        } catch (IOException e) {
+            System.err.println("Could not read typing_words.txt: " + e.getMessage());
+        }
+        if (wordList.size() < 20) {
+            String spare = "oak elm root bark leaf twig moss branch forest shadow school hollow roots thorn "
+                    + "midnight detention whisper darkness nightmare overgrown";
+            String[] spareWords = spare.split(" ");
+            for (int i = 0; i < spareWords.length; i++) {
+                if (!wordList.contains(spareWords[i])) wordList.add(spareWords[i]);
+            }
+        }
+        return wordList;
+    }
+
+    // True if the word is only the letters a to z
+    private static boolean onlyLetters(String w) {
+        for (int i = 0; i < w.length(); i++) {
+            char c = w.charAt(i);
+            if (c < 'a' || c > 'z') return false;
+        }
+        return true;
     }
 
     // The monsters that can be struck right now: hunting, and on screen

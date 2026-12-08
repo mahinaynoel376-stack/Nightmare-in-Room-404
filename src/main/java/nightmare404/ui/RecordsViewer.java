@@ -41,10 +41,6 @@ public class RecordsViewer extends JPanel {
         repaint();
     }
 
-    public int page() {
-        return page;
-    }
-
     @Override
     protected void paintComponent(Graphics g0) {
         super.paintComponent(g0);

@@ -22,7 +22,6 @@ import nightmare404.main.GamePanel;
 //   He stirs, sits up with his eyes still shut, opens them, looks back over his shoulder at the
 //   empty room, then stands up and steps out into the aisle (where the game starts).
 // Then the story begins (Story.INTRO, see Director). It can't be skipped.
-// The frames of him at the desk are made by tools/art/make_desk_wakeup.py.
 public class WakeUp {
     // When each part starts, in frames (60 a second)
     private static final int CRACK = 150;           // Black until here, the clock ticking

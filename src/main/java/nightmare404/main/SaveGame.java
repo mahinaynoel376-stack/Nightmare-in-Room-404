@@ -44,7 +44,6 @@ public final class SaveGame {
     }
 
     public static boolean exists(int slot) {
-        useOldSave();
         return file(slot).isFile();
     }
 
@@ -80,12 +79,6 @@ public final class SaveGame {
 
     public static boolean delete(int slot) {
         return file(slot).delete();
-    }
-
-    // Before there were slots there was one save, save.properties: it becomes slot 1 (if that's free)
-    private static void useOldSave() {
-        File old = new File(Settings.dataFolder, "save.properties");
-        if (old.isFile() && !file(1).isFile()) old.renameTo(file(1));
     }
 
     // What the slot's box shows: {where, the rest, when}, or null if the slot is empty. For example:
