@@ -1,4 +1,5 @@
 package nightmare404.story;
+import nightmare404.battle.Sprites;
 
 // One box of text in the dialogue box (see nightmare404.ui.DialogueBox), and how it's shown:
 //   SPEECH     someone talking: their name over the box and their face beside the text
@@ -6,7 +7,7 @@ package nightmare404.story;
 //   PAPER      something written down (a logbook page, a memo): on lined paper, with its title
 //   NARRATION  what happens: plain text, no name
 //   TIP        how to play: in gold, so it's clear it isn't the story talking
-// portrait is a sprite name for BattleScreen.Sprites ("principal", or a full path like
+// portrait is a sprite name for Sprites ("principal", or a full path like
 // "/characters/player/down_idle"), or null for none.
 public record Line(Style style, String speaker, String portrait, String text) {
     public enum Style { SPEECH, THOUGHT, PAPER, NARRATION, TIP }

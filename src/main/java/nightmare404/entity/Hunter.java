@@ -1,6 +1,6 @@
 package nightmare404.entity;
 
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.world.Room;
 
 // A monster that HUNTS: it comes straight for the player wherever they are in its room, sliding along

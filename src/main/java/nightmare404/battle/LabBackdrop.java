@@ -1,16 +1,14 @@
 package nightmare404.battle;
 
-import static nightmare404.battle.BattleScreen.BattlePanel.*;
 
 import java.awt.*;
 import java.awt.geom.*;
 import java.util.*;
 
-import nightmare404.battle.BattleScreen.BattlePanel;
 
 // A battle background, from the Laboratory screens (Lab 2, Lab 3, Test Subject X) in the Battle_Screens folder.
 // It's the original drawRoom code; the battle calls draw() behind the fighters (see BattlePanel.drawRoom).
-public class LabBackdrop implements Backdrop {
+public class LabBackdrop extends Backdrop {
     /** The abandoned lab: filthy wall tiles, an observation window, a specimen tank, steel counters, a cold floor. */
     public void draw(Graphics2D g, BattlePanel battle) {
         Shape oldClip = g.getClip();

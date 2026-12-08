@@ -15,6 +15,7 @@ import nightmare404.audio.Sound;
 import nightmare404.battle.BattleScreen;
 import nightmare404.story.Line;
 import nightmare404.story.Line.Style;
+import nightmare404.battle.Sprites;
 
 // The dialogue box: a box just above the bottom bar that shows a conversation one Line at a time.
 // While it's open the world waits (see GamePanel.update).
@@ -199,7 +200,7 @@ public class DialogueBox {
 
     // The speaker's face: their battle sprite, or for Kai the head of the walking sprite
     private static BufferedImage portrait(String key) {
-        BufferedImage img = BattleScreen.Sprites.get(key, false);
+        BufferedImage img = Sprites.get(key, false);
         if (img != null && key.equals(Line.KAI_FACE)) img = img.getSubimage(0, 0, img.getWidth(), img.getHeight() / 2);
         return img;
     }

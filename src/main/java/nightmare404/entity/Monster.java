@@ -12,9 +12,10 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
 
 import nightmare404.battle.BattleScreen;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.main.Settings;
 import nightmare404.world.Room;
+import nightmare404.battle.Sprites;
 
 // A monster walking around a room. Touching it starts its battle (see GamePanel.update).
 //
@@ -101,8 +102,8 @@ public class Monster {
         for (int i = 0; i < routeTiles.length; i++) {
             route[i] = new Point(routeTiles[i][0] * ts, routeTiles[i][1] * ts);
         }
-        image = scaled(BattleScreen.Sprites.get(enemy.sprite(), true), height);
-        phase = Math.abs(enemy.name().hashCode() + routeTiles[0][0] * 7) % 60;
+        image = scaled(Sprites.get(enemy.sprite, true), height);
+        phase = Math.abs(enemy.name.hashCode() + routeTiles[0][0] * 7) % 60;
         reset();
     }
 

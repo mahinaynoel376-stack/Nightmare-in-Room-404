@@ -1,9 +1,5 @@
 package nightmare404.battle;
 
-import java.util.List;
-
-import nightmare404.battle.BattleScreen.Attack;
-import nightmare404.battle.BattleScreen.EnemyDef;
 
 // The monsters of Floor 2, the labs (Laboratory in the Battle_Screens folder).
 // Where each one stands in the game is set in nightmare404.world.Encounters.
@@ -20,9 +16,9 @@ public class LaboratoryEnemies {
             "The laboratory was supposed to be abandoned after the accident. So why does someone keep turning on the lights?\n"
                     + "- Janitor's logbook, last entry",
             
-                    List.of(
+                    new Attack[] {
                     new Attack("Pointer Jab", 11, 0, 0, 6, "A sharp jab with the teacher's pointer."),
-                    new Attack("Bone Rattle",  6, 2, 0, 4, "The rattling scatters your letters.")),
+                    new Attack("Bone Rattle",  6, 2, 0, 4, "The rattling scatters your letters.")},
             LAB);
     public static final EnemyDef FLASKSLIME= new EnemyDef(
             "Flask Slime",
@@ -31,9 +27,9 @@ public class LaboratoryEnemies {
             "Chemistry Lab",
             "The laboratory was supposed to be abandoned after the accident. So why does someone keep turning on the lights?\n"
                     + "- Janitor's logbook, last entry",
-            List.of(
+            new Attack[] {
                     new Attack("Acid Spit", 10, 0, 0, 6, "A glob of burning slime."),
-                    new Attack("Ooze Over",  3, 3, 0, 4, "Slime oozes over your letters.")),
+                    new Attack("Ooze Over",  3, 3, 0, 4, "Slime oozes over your letters.")},
             LAB);
 
     // ---- from Lab3: Specimen 7 (in the Biology Lab), Lab Assistant (in the Chemistry Lab) ----
@@ -46,9 +42,9 @@ public class LaboratoryEnemies {
             "Six frogs were dissected that day. The toe tag says there were seven.\n"
                     + "- Janitor's logbook, last entry",
             
-                    List.of(
+                    new Attack[] {
                     new Attack("Tongue Snap", 9, 0, 0, 6, "A sticky tongue lashes out."),
-                    new Attack("Body Slam",   4, 2, 0, 3, "It leaps on you with its full weight.")),
+                    new Attack("Body Slam",   4, 2, 0, 3, "It leaps on you with its full weight.")},
             LAB);
     public static final EnemyDef LABASSISTANT= new EnemyDef(
             "Lab Assistant",
@@ -57,9 +53,9 @@ public class LaboratoryEnemies {
             "Chemistry Lab",
             "It is still running the last experiment. You are the last experiment.\n"
                     + "- Janitor's logbook, last entry",
-            List.of(
+            new Attack[] {
                     new Attack("Acid Spit", 9, 0, 0, 6, "A glob of burning slime."),
-                    new Attack("Ooze Over",  3, 2, 0, 4, "Slime oozes over your letters.")),
+                    new Attack("Ooze Over",  3, 2, 0, 4, "Slime oozes over your letters.")},
             LAB);
 
     // ---- the boss, in the Containment Lab (was TestSubjectX) ----
@@ -71,10 +67,10 @@ public class LaboratoryEnemies {
             "Containment Lab",
             "Students who entered the laboratory after dark were never recorded as missing. Their names simply disappeared from the attendance sheet.\n"
                     + "- Janitor's logbook, last entry",
-            List.of(
+            new Attack[] {
                     
                     new Attack("Mutant Claw",  15,    0,     0,   7,      "A painful slash with its mutated claws."),
                     new Attack("Bio-Reconstruction",  0,    0,     9,   7,      "Rebuilds its damaged body using unstable cells."),
-                    new Attack("Tentacle Whip",  8,    2,     0,   9,      "Swings its tentacles at the player with great force.")),
+                    new Attack("Tentacle Whip",  8,    2,     0,   9,      "Swings its tentacles at the player with great force.")},
             LAB);
 }

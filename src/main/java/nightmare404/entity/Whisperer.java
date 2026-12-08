@@ -7,8 +7,9 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
 import nightmare404.battle.BattleScreen;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.world.Room;
+import nightmare404.battle.Sprites;
 
 // The Whisperer, Floor 3's boss: the head librarian, still reading out the names of the students the
 // school forgot so they won't be lost for good (see Encounters). But the names have been blacked out:
@@ -36,7 +37,7 @@ public class Whisperer extends Monster {
     // The boss standing at (col, row)
     public Whisperer(EnemyDef enemy, Room room, int ts, int col, int row) {
         super(enemy, room, true, ts, new int[] {col, row});
-        faded = scaled(BattleScreen.Sprites.get(enemy.sprite() + "_intangible", true), BOSS_HEIGHT);
+        faded = scaled(Sprites.get(enemy.sprite + "_intangible", true), BOSS_HEIGHT);
     }
 
     public boolean intangible() {

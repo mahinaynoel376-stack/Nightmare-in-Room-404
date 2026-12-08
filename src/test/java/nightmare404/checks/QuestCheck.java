@@ -51,7 +51,7 @@ public class QuestCheck {
         ticks(n);
         gp.upPressed = gp.downPressed = gp.leftPressed = gp.rightPressed = false;
     }
-    static nightmare404.battle.BattleScreen.BattleResult won() { return new nightmare404.battle.BattleScreen.BattleResult(true, p.health, p.kits); }
+    static void winAgainst(Monster m) { gp.endBattle(m, true, p.health, p.kits); }
 
     public static void main(String[] a) {
         gp = new GamePanel(); p = gp.kai; w = gp.world; stand = gp.lastStand;
@@ -93,8 +93,8 @@ public class QuestCheck {
         System.out.println("2b. Stepping out of Room 404: the first fight");
         nightmare404.entity.FirstBlob firstFight = w.firstFight;
         Room hall404 = f4.find("Hallway (Room 404)");
-        check("it's a weak blob, the " + firstFight.enemy.name() + " (" + firstFight.enemy.maxHp() + " HP, " + nightmare404.battle.BattleScreen.turnSeconds(firstFight.enemy)
-                + "s a turn), not one of the hallway's own monsters", firstFight.enemy.maxHp() <= 40 && !hall404.monsters.contains(firstFight)
+        check("it's a weak blob, the " + firstFight.enemy.name + " (" + firstFight.enemy.maxHp + " HP, " + nightmare404.battle.BattleScreen.turnSeconds(firstFight.enemy)
+                + "s a turn), not one of the hallway's own monsters", firstFight.enemy.maxHp <= 40 && !hall404.monsters.contains(firstFight)
                 && !w.monsters.contains(firstFight));
         started = null;
         put(hall404, 8, 8); ticks(1);
@@ -109,7 +109,7 @@ public class QuestCheck {
         check("it lands: the controls are explained, and the fight starts (and Kai couldn't walk off meanwhile)",
                 !firstFight.falling() && gp.dialogue.said("Spell words with the letters") && started == firstFight && p.x == beforeDrop);
         gp.inBattle = false;
-        gp.endBattle(firstFight, new nightmare404.battle.BattleScreen.BattleResult(false, 0, p.kits));
+        gp.endBattle(firstFight, false, 0, p.kits);
         check("losing it: back in Room 404, and Kai gets his breath back (the first time)", gp.currentRoom.name.equals("Room 404")
                 && gp.dialogue.said("Still here. Again.") && gp.notice().contains("wake up"));
         started = null;
@@ -117,7 +117,7 @@ public class QuestCheck {
         put(hall404, 8, 8); ticks(1 + nightmare404.entity.FirstBlob.DROP_TICKS + 5);   // (...then out through the door again)
         check("out again: it's still there, waiting, and comes for him again", started == firstFight && gp.dialogue.said("still there in the hallway"));
         gp.inBattle = false;
-        gp.endBattle(firstFight, won());
+        winAgainst(firstFight);
         check("winning it: words hurt them, and the log says where the pages are", firstFight.defeated
                 && gp.dialogue.said("Words hurt them") && gp.dialogue.said("The log says the pages are there"));
         started = null;
@@ -166,7 +166,7 @@ public class QuestCheck {
                 p.kits == kits + 1 && gp.notice().contains("1 of 2") && !gp.notice().contains("weaker"));
         Monster mimic = r402.monsters.get(0);
         mimic.defeated = false;
-        gp.endBattle(mimic, new nightmare404.battle.BattleScreen.BattleResult(false, 0, 0));
+        gp.endBattle(mimic, false, 0, 0);
         check("giving up after a lost battle puts the clue back", !p.clues.contains(page1.id) && p.kits == kits);
         putPx(r402, page1.x, page1.y); ticks(1);
         check("picked up again, it says so in one line instead of the whole page", p.clues.contains(page1.id)
@@ -184,7 +184,7 @@ public class QuestCheck {
         check("with both pages, Kai reads them to the boulder; it wakes, he recognises the janitor, and the battle starts",
                 started == brute && gp.dialogue.said("Let me read you your own words") && gp.dialogue.said("You came down here to stop it"));
         gp.inBattle = false;
-        gp.endBattle(brute, won());
+        winAgainst(brute);
         check("right after the win, a few words for the janitor, and the way down is clear", gp.dialogue.said("Thank you.")
                 && gp.dialogue.said("the stairs are clear") && gp.notice().contains("way down is clear"));
         started = null; ticks(70);
@@ -209,13 +209,13 @@ public class QuestCheck {
         check("the Whisperer, intangible, whispers blacked-out names", gp.dialogue.said("they're all blacked out")
                 && ((nightmare404.entity.Whisperer) f3.boss).intangible());
         Monster librarian = null;
-        for (Monster m : libEntrance.monsters) if (m.enemy.name().equals("Librarian")) librarian = m;
+        for (Monster m : libEntrance.monsters) if (m.enemy.name.equals("Librarian")) librarian = m;
         gp.director.beforeBattle(librarian, () -> { });
         check("meeting the Librarian: shushed", gp.dialogue.said("one bony finger to her lips"));
         int saidBefore = gp.dialogue.linesSaid();
         gp.director.beforeBattle(librarian, () -> { });
         check("  (only the first time)", gp.dialogue.linesSaid() == saidBefore);
-        gp.endBattle(f3.boss, won());
+        winAgainst(f3.boss);
         check("beating the Whisperer: a different kind of quiet, and the haze clears", gp.dialogue.said("different kind of quiet")
                 && !eastStairs.haze.active());
         Room containment = w.floor2.find("Containment Lab");

@@ -15,8 +15,6 @@ import java.util.Random;
 import java.util.Set;
 
 import nightmare404.audio.Sound;
-import nightmare404.battle.BattleScreen.Attack;
-import nightmare404.battle.BattleScreen.EnemyDef;
 import nightmare404.entity.Hunter;
 import nightmare404.entity.Monster;
 import nightmare404.entity.Player;
@@ -365,10 +363,10 @@ public class LastStand {
             if (h.defeated) continue;
             if (freeze == 0 || !h.hunting()) h.update(p);
             if (!h.hunting()) continue;
-            health.putIfAbsent(h, h.enemy.maxHp());
+            health.putIfAbsent(h, h.enemy.maxHp);
             if (!words.containsKey(h)) {
                 giveWord(h);
-                Records.met(h.enemy.name());                // (Kept for good, in the journal's records)
+                Records.met(h.enemy.name);                // (Kept for good, in the journal's records)
             }
             if (hurt == 0 && h.touches(p)) {
                 grabbed(h);
@@ -393,7 +391,7 @@ public class LastStand {
     // A monster has hold of the player: it hits them, knocks them back and breaks their focus
     private void grabbed(Hunter h) {
         Attack attack = pickAttack(h.enemy);
-        hit(attack.damage(), h.centreX(), h.y + 24);
+        hit(attack.damage, h.centreX(), h.y + 24);
         h.stunned = REEL;
         lastHitBy = h;
     }
@@ -440,7 +438,7 @@ public class LastStand {
     // A strike lands
     private void impact(Strike s) {
         Hunter h = s.target;
-        int left = health.getOrDefault(h, h.enemy.maxHp()) - s.damage;
+        int left = health.getOrDefault(h, h.enemy.maxHp) - s.damage;
         say(h.centreX(), h.centreY() - 30, "-" + s.damage + (s.note.isEmpty() ? "" : "  " + s.note), GOLD);
         h.stunned = Math.max(h.stunned, 8);   // It flinches
         Sound.play("punch");
@@ -470,7 +468,7 @@ public class LastStand {
             double d = Math.max(1, Math.hypot(dx, dy));
             h.shove((int) Math.round(dx / d * BLAST_PUSH), (int) Math.round(dy / d * BLAST_PUSH));
             h.stunned = Math.max(h.stunned, BLAST_STUN);
-            int left = health.getOrDefault(h, h.enemy.maxHp()) - BLAST_DAMAGE;
+            int left = health.getOrDefault(h, h.enemy.maxHp) - BLAST_DAMAGE;
             say(h.centreX(), h.centreY() - 30, "-" + BLAST_DAMAGE, BLAST);
             if (left <= 0) fell(h);
             else health.put(h, left);
@@ -481,7 +479,7 @@ public class LastStand {
     // progress is saved); the last tree wakes Subject Zero; Subject Zero ends the game
     public synchronized void fell(Hunter h) {
         h.defeated = true;
-        Records.beaten(h.enemy.name());
+        Records.beaten(h.enemy.name);
         words.remove(h);
         health.remove(h);
         exploding.remove(h);
@@ -523,7 +521,7 @@ public class LastStand {
     private void roots(SubjectZero zero) {
         Player p = gp.kai;
         if (freeze == 0 && --rootTimer <= 0) {
-            double weakness = 1 - (double) health.getOrDefault(zero, zero.enemy.maxHp()) / zero.enemy.maxHp();
+            double weakness = 1 - (double) health.getOrDefault(zero, zero.enemy.maxHp) / zero.enemy.maxHp;
             rootTimer = (int) Math.round(rootEvery() * (1 - 0.4 * weakness));
             int px = (int) p.solidArea.getCenterX(), py = (int) p.solidArea.getCenterY();
             eruptions.add(new Eruption(px, py));                 // Right where the player stands...
@@ -556,7 +554,7 @@ public class LastStand {
 
     // Hurt to two thirds, then to a third, Subject Zero calls up two saplings through the gates
     private void callSaplings(SubjectZero zero, Room quad) {
-        double left = (double) health.getOrDefault(zero, zero.enemy.maxHp()) / zero.enemy.maxHp();
+        double left = (double) health.getOrDefault(zero, zero.enemy.maxHp) / zero.enemy.maxHp;
         if (!(saplingWaves == 0 && left <= 2 / 3.0 || saplingWaves == 1 && left <= 1 / 3.0)) return;
         saplingWaves++;
         int count = Settings.hard ? SAPLINGS_PER_WAVE : NORMAL_SAPLINGS;
@@ -576,7 +574,7 @@ public class LastStand {
     private void giveWord(Hunter h) {
         String word = newWord(h);
         words.put(h, word);
-        int left = health.getOrDefault(h, h.enemy.maxHp());
+        int left = health.getOrDefault(h, h.enemy.maxHp);
         for (Strike s : strikes) {
             if (s.target == h) left -= s.damage;
         }
@@ -594,7 +592,7 @@ public class LastStand {
     // short for the saplings. No two monsters' words start with the same letter, so the first letter
     // typed always picks one.
     private String newWord(Hunter h) {
-        double weakness = 1 - (double) health.getOrDefault(h, h.enemy.maxHp()) / h.enemy.maxHp();
+        double weakness = 1 - (double) health.getOrDefault(h, h.enemy.maxHp) / h.enemy.maxHp;
         int shortest, longest;
         if (h instanceof SubjectZero) {
             shortest = 5 + (int) Math.round(weakness * 2);
@@ -683,7 +681,7 @@ public class LastStand {
     }
 
     public synchronized int healthOf(Hunter h) {
-        return health.getOrDefault(h, h.enemy.maxHp());
+        return health.getOrDefault(h, h.enemy.maxHp);
     }
 
     public synchronized Hunter target() {
@@ -717,9 +715,9 @@ public class LastStand {
 
     private static Attack pickAttack(EnemyDef enemy) {
         List<Attack> choices = new ArrayList<>();
-        for (Attack a : enemy.attacks()) {
-            if (a.damage() <= 0) continue;
-            for (int i = 0; i < Math.max(1, a.weight()); i++) choices.add(a);
+        for (Attack a : enemy.attacks) {
+            if (a.damage <= 0) continue;
+            for (int i = 0; i < Math.max(1, a.weight); i++) choices.add(a);
         }
         if (choices.isEmpty()) return new Attack("Strike", 8, 0, 0, 1, "It strikes.");
         return choices.get((int) (Math.random() * choices.size()));
@@ -786,7 +784,7 @@ public class LastStand {
             g.drawString(word.substring(0, typedHere), bx + 6, top + 15);
             g.setColor(new Color(240, 236, 226, focused ? 255 : 170));
             g.drawString(word.substring(typedHere), bx + 6 + fm.stringWidth(word.substring(0, typedHere)), top + 15);
-            int max = h.enemy.maxHp();
+            int max = h.enemy.maxHp;
             if (max > 1) {                              // Its health, under the word (see HealthBar)
                 int hp = health.getOrDefault(h, max);
                 int barW = HealthBar.width(HealthBar.Style.ENEMY, 1);

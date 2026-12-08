@@ -11,7 +11,7 @@ import javax.swing.*;
 import nightmare404.audio.Music;
 import nightmare404.audio.Sound;
 import nightmare404.battle.BattleScreen;
-import nightmare404.battle.BattleScreen.BattleResult;
+import nightmare404.battle.BattlePanel;
 import nightmare404.battle.LastStand;
 import nightmare404.entity.Clue;
 import nightmare404.entity.NightLog;
@@ -111,6 +111,8 @@ public class GamePanel extends JPanel implements Runnable {
     public volatile boolean inBattle;
     private int calm;
     private Room lastRoom;
+    private Monster battleMonster;          // The monster being fought...
+    private JFrame battleWindow;            // ...and the window the battle is shown in
 
     // The camera can be sent somewhere else for a moment (Subject Zero rising, see Director.treeFelled):
     // it slides over to look at (watchX, watchY) and stays there until stopWatching(), then slides back
@@ -148,10 +150,8 @@ public class GamePanel extends JPanel implements Runnable {
         endingScreen = new EndingScreen(this);
         setupKeyBindings();
         lastRoom = currentRoom;
-        // Read the battle's 170,000-word dictionary now, in the background, so the first battle opens at once
-        Thread words = new Thread(BattleScreen::dictionary);
-        words.setDaemon(true);
-        words.start();
+        // Read the battle's 170,000-word dictionary now, so the first battle opens at once
+        BattleScreen.dictionary();
     }
 
     // Every monster beaten and every floor's key in the player's pocket: for the checks that only test walking
@@ -492,7 +492,7 @@ public class GamePanel extends JPanel implements Runnable {
     public void startBattle(Monster m) {
         releaseKeys();                   // Keys let go during the battle would otherwise stay "held"
         director.beforeBattle(m, () -> {
-            Records.met(m.enemy.name());     // (Kept for good, in the journal's records)
+            Records.met(m.enemy.name);     // (Kept for good, in the journal's records)
             inBattle = true;
             battleStarter.accept(m);
         });
@@ -652,26 +652,34 @@ public class GamePanel extends JPanel implements Runnable {
     // at full health.
     private void openBattle(Monster m) {
         JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
-        Consumer<BattleResult> back = result -> {
-            frame.setContentPane(this);
-            frame.revalidate();
-            frame.repaint();
-            requestFocusInWindow();
-            endBattle(m, result);
-        };
+        battleWindow = frame;
+        battleMonster = m;
         Music.battle(m.boss);            // Battle music (a boss has its own)
-        BattleScreen.fight(frame, m.enemy, m.enemy.maxHp(), kai.health, kai.kits, kai.items, back);
+        BattlePanel battle = new BattlePanel(this, m.enemy, kai.health, kai.kits, kai.items);
+        frame.setContentPane(battle);
+        frame.revalidate();
+        battle.start();
+    }
+
+    // The battle is over (BattlePanel calls this): the school goes back in the window
+    public void battleOver(boolean won, int heroHp, int kitsLeft) {
+        JFrame frame = battleWindow;
+        frame.setContentPane(this);
+        frame.revalidate();
+        frame.repaint();
+        requestFocusInWindow();
+        endBattle(battleMonster, won, heroHp, kitsLeft);
     }
 
     // After a battle. Won: the monster is gone for good (a boss leaves its loot where it stood), and
     // the player keeps their health and kits. Lost (and gave up): everything goes back to how it was
     // when the player came onto this floor (see Player.respawn).
-    public void endBattle(Monster m, BattleResult result) {
-        if (result.won()) {
+    public void endBattle(Monster m, boolean won, int heroHp, int kitsLeft) {
+        if (won) {
             m.defeated = true;
-            kai.health = Math.max(1, result.heroHp());
-            kai.kits = result.kitsLeft();
-            Records.beaten(m.enemy.name());
+            kai.health = Math.max(1, heroHp);
+            kai.kits = kitsLeft;
+            Records.beaten(m.enemy.name);
             director.afterWin(m);        // A boss leaves its loot where it stood
         } else {
             kai.respawn();

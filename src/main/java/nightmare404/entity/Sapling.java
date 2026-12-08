@@ -1,6 +1,6 @@
 package nightmare404.entity;
 
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.main.Settings;
 import nightmare404.world.Room;
 

@@ -20,6 +20,7 @@ import nightmare404.map.Classroom;
 import nightmare404.tile.Staircase;
 import nightmare404.world.Floor;
 import nightmare404.world.Room;
+import nightmare404.battle.Items;
 
 public class Player {
     GamePanel gp;
@@ -32,7 +33,7 @@ public class Player {
     // What the player carries into battle (see BattleScreen): first aid kits, and the locker items
     // (Old Textbooks, Red Pens, Hall Passes). Both are used up in the battles and carry over between them.
     public int kits;
-    public BattleScreen.Items items;
+    public Items items;
 
     // The keys the bosses drop (see Encounters): each opens one floor's way down, or out
     public final Set<String> keys = new LinkedHashSet<>();
@@ -129,7 +130,7 @@ public class Player {
         maxHealth = BattleScreen.HERO_MAX_HP;
         health = maxHealth;
         kits = BattleScreen.START_KITS;
-        items = new BattleScreen.Items(1, 1, 1);   // One of each to start with
+        items = new Items(1, 1, 1);   // One of each to start with
         setCheckpoint();
     }
 

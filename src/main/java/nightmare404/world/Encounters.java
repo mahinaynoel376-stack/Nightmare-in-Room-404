@@ -1,6 +1,6 @@
 package nightmare404.world;
 
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.battle.FourthFloorEnemies;
 import nightmare404.battle.LaboratoryEnemies;
 import nightmare404.battle.LibraryEnemies;
@@ -176,8 +176,8 @@ public class Encounters {
     // A monster patrolling a hallway screen. It's the same monster as in the rooms, but the sign
     // over its battle says where the fight is: "4F HALLWAY".
     private void hallway(Floor floor, String screen, EnemyDef enemy, int col0, int row0, int col1, int row1) {
-        EnemyDef here = new EnemyDef(enemy.name(), enemy.sprite(), enemy.maxHp(), floor.number + "F HALLWAY",
-                enemy.notes(), enemy.attacks(), enemy.backdrop());
+        EnemyDef here = new EnemyDef(enemy.name, enemy.sprite, enemy.maxHp, floor.number + "F HALLWAY",
+                enemy.notes, enemy.attacks, enemy.backdrop);
         patrol(floor, screen, here, col0, row0, col1, row1);
     }
 

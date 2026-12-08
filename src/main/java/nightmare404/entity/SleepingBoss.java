@@ -6,8 +6,9 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
 import nightmare404.battle.BattleScreen;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.world.Room;
+import nightmare404.battle.Sprites;
 
 // A boss that sleeps until something wakes it (see Encounters):
 //   the Brute, asleep as a boulder in the middle of Floor 4's West Stairs ("_boulder" pictures), and
@@ -69,14 +70,14 @@ public class SleepingBoss extends Monster {
     }
 
     private static BufferedImage picture(EnemyDef enemy, String pose) {
-        return scaled(BattleScreen.Sprites.get(enemy.sprite() + pose, true), BOSS_HEIGHT);
+        return scaled(Sprites.get(enemy.sprite + pose, true), BOSS_HEIGHT);
     }
 
     // A picture drawn on a bigger canvas than the boss's own picture (like the Brute's rise pictures):
     // blown up by the same amount as the boss's picture, so the boss stays the same size
     private BufferedImage sameSize(EnemyDef enemy, String pose) {
-        BufferedImage src = BattleScreen.Sprites.get(enemy.sprite() + pose, true);
-        BufferedImage own = BattleScreen.Sprites.get(enemy.sprite(), true);
+        BufferedImage src = Sprites.get(enemy.sprite + pose, true);
+        BufferedImage own = Sprites.get(enemy.sprite, true);
         if (src == null || own == null) return scaled(src, BOSS_HEIGHT);
         double zoom = BOSS_HEIGHT / (double) own.getHeight();
         int w = (int) Math.round(src.getWidth() * zoom), h = (int) Math.round(src.getHeight() * zoom);

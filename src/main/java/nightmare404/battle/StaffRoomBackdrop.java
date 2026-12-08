@@ -1,16 +1,14 @@
 package nightmare404.battle;
 
-import static nightmare404.battle.BattleScreen.BattlePanel.*;
 
 import java.awt.*;
 import java.awt.geom.*;
 import java.util.*;
 
-import nightmare404.battle.BattleScreen.BattlePanel;
 
 // A battle background, from Lobby/StaffRoom in the Battle_Screens folder.
 // It's the original drawRoom code; the battle calls draw() behind the fighters (see BattlePanel.drawRoom).
-public class StaffRoomBackdrop implements Backdrop {
+public class StaffRoomBackdrop extends Backdrop {
 
     public void draw(Graphics2D g, BattlePanel battle) {
         Shape oldClip = g.getClip();

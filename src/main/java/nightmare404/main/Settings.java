@@ -5,8 +5,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-import nightmare404.battle.BattleScreen.Attack;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.Attack;
+import nightmare404.battle.EnemyDef;
 
 // The choices on the main menu (see MainMenu). They last until the game is closed.
 public final class Settings {
@@ -42,13 +42,14 @@ public final class Settings {
     // The monster as it is on this difficulty: unchanged on Normal; on Hard, more health and harder hits
     public static EnemyDef tougher(EnemyDef enemy) {
         if (!hard) return enemy;
-        List<Attack> attacks = new ArrayList<>();
-        for (Attack a : enemy.attacks()) {
-            int damage = (int) Math.round(a.damage() * HARD_DAMAGE);
-            attacks.add(new Attack(a.name(), damage, a.scratch(), a.heal(), a.weight(), a.desc()));
+        Attack[] attacks = new Attack[enemy.attacks.length];
+        for (int i = 0; i < attacks.length; i++) {
+            Attack a = enemy.attacks[i];
+            int damage = (int) Math.round(a.damage * HARD_DAMAGE);
+            attacks[i] = new Attack(a.name, damage, a.scratch, a.heal, a.weight, a.desc);
         }
-        int health = (int) Math.round(enemy.maxHp() * HARD_HEALTH);
-        return new EnemyDef(enemy.name(), enemy.sprite(), health, enemy.room(), enemy.notes(), attacks, enemy.backdrop());
+        int health = (int) Math.round(enemy.maxHp * HARD_HEALTH);
+        return new EnemyDef(enemy.name, enemy.sprite, health, enemy.room, enemy.notes, attacks, enemy.backdrop);
     }
 
     // The word battle's turn timer: a clock on each of the player's turns (see BattleScreen)

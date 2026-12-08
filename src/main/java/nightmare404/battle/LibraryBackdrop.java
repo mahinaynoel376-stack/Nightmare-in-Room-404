@@ -1,16 +1,14 @@
 package nightmare404.battle;
 
-import static nightmare404.battle.BattleScreen.BattlePanel.*;
 
 import java.awt.*;
 import java.awt.geom.*;
 import java.util.*;
 
-import nightmare404.battle.BattleScreen.BattlePanel;
 
 // A battle background, from the Library screens (Lib 1, Lib 2, Whisperer) in the Battle_Screens folder.
 // It's the original drawRoom code; the battle calls draw() behind the fighters (see BattlePanel.drawRoom).
-public class LibraryBackdrop implements Backdrop {
+public class LibraryBackdrop extends Backdrop {
     /** The abandoned library: towering shelves, an arched window, guttering candles, a worn rug, fallen books. */
     public void draw(Graphics2D g, BattlePanel battle) {
         Shape oldClip = g.getClip();

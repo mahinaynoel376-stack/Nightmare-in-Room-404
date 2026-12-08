@@ -9,8 +9,7 @@ import java.nio.file.Files;
 import java.util.HashSet;
 import java.util.Set;
 
-import nightmare404.battle.BattleScreen.BattleResult;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.entity.Clue;
 import nightmare404.entity.Monster;
 import nightmare404.entity.Player;
@@ -139,7 +138,7 @@ public class SaveCheck {
         GamePanel loaded = SaveGame.load(2);
         Player k = loaded.kai;
         check("the difficulty comes back (Hard, and its tougher monsters)", Settings.hard
-                && loaded.world.floor4.boss.enemy.maxHp() == gp.world.floor4.boss.enemy.maxHp());
+                && loaded.world.floor4.boss.enemy.maxHp == gp.world.floor4.boss.enemy.maxHp);
         check("Kai is in the room he was in (" + loaded.currentRoom.name + "), on the same spot",
                 loaded.currentRoom.name.equals("Library (West)") && loaded.currentRoom.floor.number == 3
                 && k.x == 10 * 32 && k.y == 12 * 32);
@@ -198,10 +197,10 @@ public class SaveCheck {
         gp.update();
         Monster mimic = gp.world.floor4.find("Room 402").monsters.get(0);
         gp.startBattle(mimic);
-        check("a monster met (its battle starts) goes in the records: " + mimic.enemy.name(),
-                Records.creatures().contains(mimic.enemy.name()) && Records.timesBeaten(mimic.enemy.name()) == 0);
-        gp.endBattle(mimic, new BattleResult(true, 90, 3));
-        check("...and beaten, counted", Records.timesBeaten(mimic.enemy.name()) == 1);
+        check("a monster met (its battle starts) goes in the records: " + mimic.enemy.name,
+                Records.creatures().contains(mimic.enemy.name) && Records.timesBeaten(mimic.enemy.name) == 0);
+        gp.endBattle(mimic, true, 90, 3);
+        check("...and beaten, counted", Records.timesBeaten(mimic.enemy.name) == 1);
         Clue page = gp.world.floor4.quest.clues.get(0);
         gp.director.clueFound(page);
         check("a clue found: \"" + page.title + "\"", Records.clueTitles().contains(page.title) && Records.cluesFound() == 1
@@ -211,33 +210,33 @@ public class SaveCheck {
                 && Records.firstReached(Story.endingTitle(false)) != null && Records.timesReached(Story.endingTitle(true)) == 0);
         Records.reload();                                  // As if the game had been closed and opened again
         check("closed and opened again, it's all still there (read back from the file)",
-                Records.creatures().contains(mimic.enemy.name()) && Records.timesBeaten(mimic.enemy.name()) == 1
+                Records.creatures().contains(mimic.enemy.name) && Records.timesBeaten(mimic.enemy.name) == 1
                 && Records.cluesFound() == 1 && Records.timesReached(Story.endingTitle(false)) == 1);
         GamePanel next = new GamePanel();
         next.battleStarter = m -> { };
         next.update();
         Monster again = next.world.floor4.find("Room 402").monsters.get(0);
         next.startBattle(again);
-        next.endBattle(again, new BattleResult(true, 90, 3));
-        check("a new game doesn't reset them: beating it again counts 2", Records.timesBeaten(again.enemy.name()) == 2
+        next.endBattle(again, true, 90, 3);
+        check("a new game doesn't reset them: beating it again counts 2", Records.timesBeaten(again.enemy.name) == 2
                 && Records.creatures().size() == 1);
 
         System.out.println("5. The journal's photo cards");
         Set<String> carded = new HashSet<>();
-        for (EnemyDef e : Bestiary.all()) carded.add(e.name());
-        boolean everyone = carded.contains(next.world.firstFight.enemy.name());
-        for (Monster m : next.world.monsters) everyone &= carded.contains(m.enemy.name());
+        for (EnemyDef e : Bestiary.all()) carded.add(e.name);
+        boolean everyone = carded.contains(next.world.firstFight.enemy.name);
+        for (Monster m : next.world.monsters) everyone &= carded.contains(m.enemy.name);
         check("every monster in the school has a card (" + carded.size() + " of them, in "
                 + Bestiary.PLACES.length + " places)", everyone && carded.contains("Sapling"));
         boolean floors = true;
         for (Monster m : next.world.monsters) {
             int place = m.room.outdoors ? 4 : 4 - m.room.floor.number;
             boolean here = false;
-            for (EnemyDef e : Bestiary.monsters(place)) here |= e.name().equals(m.enemy.name());
+            for (EnemyDef e : Bestiary.monsters(place)) here |= e.name.equals(m.enemy.name);
             floors &= here;
         }
         check("...each on its own place's page (the Floor 4 monsters on 4F, the trees Outside...)", floors);
-        check("met (a card with its picture): " + mimic.enemy.name() + "; not met (a silhouette and ???): the Brute",
+        check("met (a card with its picture): " + mimic.enemy.name + "; not met (a silhouette and ???): the Brute",
                 Bestiary.met(mimic.enemy) && !Bestiary.met(next.world.floor4.boss.enemy));
         next.journal.open();
         check("the journal opens on this game's page", next.journal.page() == 0);

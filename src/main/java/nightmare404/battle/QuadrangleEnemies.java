@@ -1,9 +1,5 @@
 package nightmare404.battle;
 
-import java.util.List;
-
-import nightmare404.battle.BattleScreen.Attack;
-import nightmare404.battle.BattleScreen.EnemyDef;
 
 // The monsters outside, in the quadrangle: its trees (see nightmare404.entity.TreeMonster), Subject
 // Zero and its saplings. They're fought out on the map (see LastStand), not in a battle screen: an
@@ -17,11 +13,11 @@ public class QuadrangleEnemies {
             "QUADRANGLE",
             "The groundskeeper planted a tree for every student who never went home. Every spring there are more of them.\n"
                     + "- Janitor's logbook, last entry",
-            List.of(
+            new Attack[] {
                     new Attack("Root Snare",   9, 0, 0, 5, "Roots burst out of the ground and drag at your ankles."),
                     new Attack("Branch Lash", 12, 0, 0, 4, "A heavy branch whips across the grass."),
                     new Attack("Leaf Storm",   6, 0, 0, 3, "A gust of rotten leaves, sharp as paper."),
-                    new Attack("Drink Deep",   0, 0, 8, 1, "It sinks its roots and drinks. Its bark knits back together.")),
+                    new Attack("Drink Deep",   0, 0, 8, 1, "It sinks its roots and drinks. Its bark knits back together.")},
             null);   // (No battle screen outside, so no backdrop)
 
     // The final boss, asleep by the south gate until every tree is down (see nightmare404.entity.SubjectZero).
@@ -32,9 +28,9 @@ public class QuadrangleEnemies {
             "QUADRANGLE",
             "Subject Zero broke the glass of pod 2 on day 40. It was the first of them. It has been forgotten the longest.\n"
                     + "- Lab report, Project REMEMBER",
-            List.of(
+            new Attack[] {
                     new Attack("Crushing Grip", 20, 0, 0, 3, "It closes every hand it has around you."),
-                    new Attack("Many Mouths",   15, 0, 0, 2, "Every mouth bites at once.")),
+                    new Attack("Many Mouths",   15, 0, 0, 2, "Every mouth bites at once.")},
             null);   // (No battle screen outside, so no backdrop)
 
     // What Subject Zero calls up through the gates once it's hurt: a small, quick Hollow Oak
@@ -44,6 +40,6 @@ public class QuadrangleEnemies {
             1,
             "QUADRANGLE",
             "",
-            List.of(new Attack("Switch", 6, 0, 0, 1, "A whippy little branch, right across the shins.")),
+            new Attack[] {new Attack("Switch", 6, 0, 0, 1, "A whippy little branch, right across the shins.")},
             null);   // (No battle screen outside, so no backdrop)
 }

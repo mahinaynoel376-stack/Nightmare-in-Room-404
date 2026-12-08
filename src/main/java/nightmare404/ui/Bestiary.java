@@ -14,13 +14,14 @@ import java.util.List;
 import java.util.Map;
 
 import nightmare404.battle.BattleScreen;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.battle.FourthFloorEnemies;
 import nightmare404.battle.LaboratoryEnemies;
 import nightmare404.battle.LibraryEnemies;
 import nightmare404.battle.LobbyEnemies;
 import nightmare404.battle.QuadrangleEnemies;
 import nightmare404.main.Records;
+import nightmare404.battle.Sprites;
 
 // The journal's photo cards: every monster in the school, one page for each place (Floor 4, 3, 2, 1
 // and Outside), each as a photo pinned in the journal like a polaroid. A monster the player has met
@@ -76,7 +77,7 @@ public final class Bestiary {
 
     // True if the player has met this monster, in any game
     public static boolean met(EnemyDef enemy) {
-        return Records.creatures().contains(enemy.name());
+        return Records.creatures().contains(enemy.name);
     }
 
     // One place's page of cards, on the journal's paper (x, y, w, h: the paper)
@@ -117,8 +118,8 @@ public final class Bestiary {
         int px = x + (CARD_W - PHOTO_W) / 2, py = y + 10;   // The photo
         g.setColor(met ? PHOTO_MET : PHOTO_UNMET);
         g.fillRect(px, py, PHOTO_W, PHOTO_H);
-        BufferedImage picture = BattleScreen.Sprites.get(enemy.sprite(), false);
-        if (picture != null) drawFitted(g, met ? picture : silhouette(enemy.sprite(), picture), px + 8, py + 8, PHOTO_W - 16, PHOTO_H - 12);
+        BufferedImage picture = Sprites.get(enemy.sprite, false);
+        if (picture != null) drawFitted(g, met ? picture : silhouette(enemy.sprite, picture), px + 8, py + 8, PHOTO_W - 16, PHOTO_H - 12);
         if (!met) {                                         // A big question mark over the shape
             g.setFont(QUESTION);
             g.setColor(new Color(236, 230, 216, 220));
@@ -134,9 +135,9 @@ public final class Bestiary {
 
         g.setFont(NAME);                                    // The name, and what's happened
         g.setColor(met ? INK : FADED);
-        centred(g, met ? enemy.name() : "???", x, y + PHOTO_H + 34);
+        centred(g, met ? enemy.name : "???", x, y + PHOTO_H + 34);
         g.setFont(STATUS);
-        int beaten = Records.timesBeaten(enemy.name());
+        int beaten = Records.timesBeaten(enemy.name);
         String status = !met ? "Not met yet" : beaten == 0 ? "Met" : beaten == 1 ? "Beaten once" : "Beaten " + beaten + " times";
         centred(g, status, x, y + PHOTO_H + 54);
         g.dispose();

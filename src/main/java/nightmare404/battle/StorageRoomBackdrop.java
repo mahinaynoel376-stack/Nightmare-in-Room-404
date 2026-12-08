@@ -1,16 +1,14 @@
 package nightmare404.battle;
 
-import static nightmare404.battle.BattleScreen.BattlePanel.*;
 
 import java.awt.*;
 import java.awt.geom.*;
 import java.util.*;
 
-import nightmare404.battle.BattleScreen.BattlePanel;
 
 // A battle background, from Lobby/StockRoom in the Battle_Screens folder.
 // It's the original drawRoom code; the battle calls draw() behind the fighters (see BattlePanel.drawRoom).
-public class StorageRoomBackdrop implements Backdrop {
+public class StorageRoomBackdrop extends Backdrop {
     /** Inside the school storage room: cinder-block walls, dripping pipes, a chain-link storage cage with its
      *  chain cut, shelves of labelled boxes, a mop bucket, a ball cart, stacked chairs, and something tall
      *  standing under a dusty sheet in the corner. */

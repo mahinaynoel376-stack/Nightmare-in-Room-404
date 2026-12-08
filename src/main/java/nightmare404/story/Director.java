@@ -121,7 +121,7 @@ public class Director {
             int found = f.quest == null ? 0 : f.quest.found(gp.kai.clues);
             play(seen.add("boss" + f.number + ":" + found) ? Story.bossBefore(f.number, found) : List.of(), fight);
         } else {
-            String name = m.enemy.name();       // Some monsters get a few words the first time they're met
+            String name = m.enemy.name;       // Some monsters get a few words the first time they're met
             play(seen.add("meet:" + name) ? Story.meeting(name) : List.of(), fight);
         }
     }
@@ -186,10 +186,10 @@ public class Director {
             });
         } else if (m.boss) {
             String notice = m.loot == null ? "The way down is clear."      // (The Brute drops nothing)
-                    : "The " + m.enemy.name() + " falls. Something glints where it stood...";
+                    : "The " + m.enemy.name + " falls. Something glints where it stood...";
             play(Story.bossDown(m.room.floor.number), () -> gp.showNotice(notice));
         } else if (m.loot != null) {             // A monster carrying something (the Lab Assistant's keycard)
-            gp.showNotice("The " + m.enemy.name() + " falls. Something glints where it stood...");
+            gp.showNotice("The " + m.enemy.name + " falls. Something glints where it stood...");
         } else {
             String drop = randomDrop(m);         // An ordinary monster: it may drop an item
             if (!drop.isEmpty()) gp.showNotice(drop, 180);
@@ -208,7 +208,7 @@ public class Director {
         else if (pick == 2) item = new Loot("", "", 0, 0, 1, 0);   // Red Pen
         else item = new Loot("", "", 0, 0, 0, 1);                  // Hall Pass
         gp.kai.addSupplies(item);
-        return "The " + m.enemy.name() + " dropped: " + item.supplies();
+        return "The " + m.enemy.name + " dropped: " + item.supplies();
     }
 
     // The player tried a locked door. The Containment Lab needs its keycard (see Encounters): the first
@@ -335,7 +335,7 @@ public class Director {
         String supplies = m.loot.supplies();
         String notice = "Found: " + m.loot.key() + (supplies.isEmpty() ? "" : "\n" + supplies);
         List<Line> lines = m.boss ? Story.bossAfter(m.room.floor.number, m.loot.found(), gp.kai.clues.contains("2F-2"))
-                : Story.found(m.enemy.name(), m.loot.found());
+                : Story.found(m.enemy.name, m.loot.found());
         play(lines, () -> gp.showNotice(notice, 300));
     }
 

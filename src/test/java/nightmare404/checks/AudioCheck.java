@@ -15,7 +15,7 @@ import javax.sound.sampled.AudioSystem;
 
 import nightmare404.audio.Music;
 import nightmare404.audio.Sound;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.battle.FourthFloorEnemies;
 import nightmare404.battle.LaboratoryEnemies;
 import nightmare404.battle.LibraryEnemies;
@@ -108,7 +108,7 @@ public class AudioCheck {
                 LobbyEnemies.class, QuadrangleEnemies.class)) {
             for (Field f : c.getFields()) {
                 if (!Modifier.isStatic(f.getModifiers()) || f.getType() != EnemyDef.class) continue;
-                String name = ((EnemyDef) f.get(null)).name();
+                String name = ((EnemyDef) f.get(null)).name;
                 monsters++;
                 if (!Sound.hasVoice(name)) voiceless.add(name);
             }

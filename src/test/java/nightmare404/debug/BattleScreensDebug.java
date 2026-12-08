@@ -8,7 +8,7 @@ import java.util.List;
 import javax.imageio.ImageIO;
 
 import nightmare404.battle.BattleScreen;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.battle.FourthFloorEnemies;
 import nightmare404.battle.LaboratoryEnemies;
 import nightmare404.battle.LibraryEnemies;
@@ -35,7 +35,7 @@ public class BattleScreensDebug {
         int n = 1;
         for (EnemyDef enemy : ALL) {
             BufferedImage image = BattleScreen.preview(enemy, 150);
-            File file = new File(outDir, String.format("%02d_%s.png", n++, enemy.sprite()));
+            File file = new File(outDir, String.format("%02d_%s.png", n++, enemy.sprite));
             ImageIO.write(image, "png", file);
         }
         System.out.println("Saved " + ALL.size() + " battle screens to " + outDir.getAbsolutePath());

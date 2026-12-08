@@ -38,9 +38,9 @@ public class ModeCheck {
         Settings.hard = false;
         Monster brute = normal.world.floor4.boss, hardBrute = hard.world.floor4.boss;
         check("Normal leaves the monsters as they are; on Hard they have 30% more health (the Brute: "
-                + brute.enemy.maxHp() + " -> " + hardBrute.enemy.maxHp() + ")",
-                hardBrute.enemy.maxHp() == Math.round(brute.enemy.maxHp() * Settings.HARD_HEALTH));
-        int hit = brute.enemy.attacks().get(0).damage(), hardHit = hardBrute.enemy.attacks().get(0).damage();
+                + brute.enemy.maxHp + " -> " + hardBrute.enemy.maxHp + ")",
+                hardBrute.enemy.maxHp == Math.round(brute.enemy.maxHp * Settings.HARD_HEALTH));
+        int hit = brute.enemy.attacks[0].damage, hardHit = hardBrute.enemy.attacks[0].damage;
         check("...and hit 25% harder (" + hit + " -> " + hardHit + ")", hardHit == Math.round(hit * Settings.HARD_DAMAGE));
         int normalTime = BattleScreen.turnSeconds(brute.enemy);
         Settings.hard = true;

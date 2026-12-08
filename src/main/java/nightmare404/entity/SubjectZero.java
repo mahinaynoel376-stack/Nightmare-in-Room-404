@@ -7,9 +7,10 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
 import nightmare404.battle.BattleScreen;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.main.Settings;
 import nightmare404.world.Room;
+import nightmare404.battle.Sprites;
 
 // The final boss: Subject Zero, the first subject of Project REMEMBER, the one that broke the glass of
 // pod 2 in the Containment Lab. Its trail leads out to the quadrangle's south gate.
@@ -46,11 +47,11 @@ public class SubjectZero extends Hunter {
     public SubjectZero(EnemyDef enemy, Room room, int ts, int col, int row) {
         super(enemy, room, true, ts, SIZE, new int[] {col, row});
         nudge(ts / 2);
-        sleeping = BattleScreen.Sprites.get(enemy.sprite() + "_sleeping", false);
-        attackImage = scaled(BattleScreen.Sprites.get(enemy.sprite() + "_attack", false), SIZE);
-        hurtImage = scaled(BattleScreen.Sprites.get(enemy.sprite() + "_hurt", false), SIZE);
+        sleeping = Sprites.get(enemy.sprite + "_sleeping", false);
+        attackImage = scaled(Sprites.get(enemy.sprite + "_attack", false), SIZE);
+        hurtImage = scaled(Sprites.get(enemy.sprite + "_hurt", false), SIZE);
         for (int i = 0; i < riseImages.length; i++) {
-            riseImages[i] = scaled(BattleScreen.Sprites.get(enemy.sprite() + "_rise_" + (i + 1), false), SIZE);
+            riseImages[i] = scaled(Sprites.get(enemy.sprite + "_rise_" + (i + 1), false), SIZE);
         }
     }
 

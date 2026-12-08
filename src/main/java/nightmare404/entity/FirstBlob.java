@@ -3,7 +3,7 @@ package nightmare404.entity;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.world.Room;
 
 // The first monster Kai meets: a blob of goo that drops on him from the ceiling the first time he

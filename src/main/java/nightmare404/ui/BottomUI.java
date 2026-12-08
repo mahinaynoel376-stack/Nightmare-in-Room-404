@@ -16,6 +16,8 @@ import nightmare404.battle.BattleScreen;
 import nightmare404.entity.Player;
 import nightmare404.main.GamePanel;
 import nightmare404.story.Line;
+import nightmare404.battle.Sprites;
+import nightmare404.battle.Art;
 
 // The bottom UI: Kai's student ID card (bottom left) and his backpack (bottom right).
 //
@@ -77,11 +79,11 @@ public class BottomUI {
     public BottomUI(GamePanel gp) {
         this.gp = gp;
         for (int i = 0; i < HP_FRAMES; i++) {
-            BufferedImage sheet = BattleScreen.Sprites.get("/ui/hp_player_" + (i + 1), true);
+            BufferedImage sheet = Sprites.get("/ui/hp_player_" + (i + 1), true);
             if (sheet != null) hpFrames[i] = sheet.getSubimage(2, 4, 56, 10);
         }
         // The photo: Kai's head from his walking sprite (32x64), the 26x28 square around his face
-        BufferedImage body = BattleScreen.Sprites.get(Line.KAI_FACE, true);
+        BufferedImage body = Sprites.get(Line.KAI_FACE, true);
         face = body == null ? null : body.getSubimage(3, 0, 26, 28);
     }
 
@@ -303,8 +305,8 @@ public class BottomUI {
         }
         icon.translate(x + 13, cy);
         icon.scale(0.45, 0.45);
-        if (which == 0) BattleScreen.Art.firstAid(icon, 0, 0, true);
-        else BattleScreen.Art.item(icon, which - 1, 0, 0);
+        if (which == 0) Art.firstAid(icon, 0, 0, true);
+        else Art.item(icon, which - 1, 0, 0);
         icon.dispose();
 
         g.setFont(COUNT);
