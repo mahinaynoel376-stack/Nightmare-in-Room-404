@@ -165,14 +165,14 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
             m.defeated = true;
             if (m.loot != null) {
                 m.lootTaken = true;
-                kai.keys.add(m.loot.key);
+                kai.addKey(m.loot.key);
             }
         }
         // ...and every locked room open (the Containment Lab, the Principal's office)
         for (nightmare404.world.Floor f = world.top; f != null; f = f.below) {
             for (Room r = f.head; r != null; r = r.right) {
                 for (Room behind : r.linkedRooms()) {
-                    if (behind.lockedWith != null) kai.keys.add(behind.lockedWith);
+                    if (behind.lockedWith != null) kai.addKey(behind.lockedWith);
                 }
             }
         }
@@ -810,7 +810,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         g.setComposite(AlphaComposite.SrcOver.derive(Math.min(1f, noticeTicks / 30f)));
         g.setFont(NOTICE_FONT);
         FontMetrics fm = g.getFontMetrics();
-        java.util.List<String> lines = new java.util.ArrayList<>();
+        java.util.List<String> lines = new ArrayList<>();
         for (String paragraph : notice.split("\n")) {   // "\n" starts a new line; long lines wrap
             StringBuilder line = new StringBuilder();
             for (String word : paragraph.split(" ")) {

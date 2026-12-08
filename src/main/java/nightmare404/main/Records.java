@@ -9,7 +9,6 @@ import java.io.OutputStream;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Properties;
 
 // The records: everything the player has met, found and reached in every game ever played on this
@@ -54,14 +53,14 @@ public final class Records {
     }
 
     // A list kept as one line, its items joined with "|" (the order is the order they happened in)
-    private static List<String> list(String key) {
+    private static ArrayList<String> list(String key) {
         String line = data().getProperty(key, "");
         if (line.isEmpty()) return new ArrayList<>();
         return new ArrayList<>(Arrays.asList(line.split("\\|")));
     }
 
     private static void addToList(String key, String item) {
-        List<String> items = list(key);
+        ArrayList<String> items = list(key);
         if (items.contains(item)) return;
         items.add(item);
         data().setProperty(key, String.join("|", items));
@@ -113,7 +112,7 @@ public final class Records {
     // ------------------------------------------------------------------------ reading them
 
     // Every monster met, the first one first
-    public static List<String> creatures() {
+    public static ArrayList<String> creatures() {
         return list("creatures");
     }
 
@@ -122,8 +121,8 @@ public final class Records {
     }
 
     // The titles of every clue found, the first one first
-    public static List<String> clueTitles() {
-        List<String> titles = new ArrayList<>();
+    public static ArrayList<String> clueTitles() {
+        ArrayList<String> titles = new ArrayList<>();
         for (String id : list("clues")) titles.add(data().getProperty("clue." + id, id));
         return titles;
     }

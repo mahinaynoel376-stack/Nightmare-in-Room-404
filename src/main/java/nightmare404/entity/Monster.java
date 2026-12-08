@@ -11,7 +11,6 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
 
-import nightmare404.battle.BattleScreen;
 import nightmare404.battle.EnemyDef;
 import nightmare404.main.Settings;
 import nightmare404.world.Room;
@@ -367,7 +366,7 @@ public class Monster {
         g.fillOval(cx - 16, cy - 10, 32, 20);
         Graphics2D k = (Graphics2D) g.create();
         k.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        k.translate(cx, cy - (int) Math.round(2 * pulse));
+        k.translate(cx, cy - Math.round(2 * pulse));
         if (loot.look == Loot.LOOK_CARDS) {
             drawCards(k);
         } else if (loot.look == Loot.LOOK_TENTACLE) {

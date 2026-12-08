@@ -3,7 +3,6 @@ package nightmare404.tile;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.HashMap;
 
 // Helper for building a TileMap step by step: start empty, place tiles, then call build().
@@ -12,11 +11,11 @@ import java.util.HashMap;
 public class MapBuilder {
     private final int cols, rows;
     private final int[][][] layers;
-    private final List<Rectangle> shadeTiles = new ArrayList<>();
-    private final List<int[]> edgeWalls = new ArrayList<>();    // {col, row0, row1}: along a column's left edge
-    private final List<int[]> edgeWallsH = new ArrayList<>();   // {row, col0, col1}: along a row's top edge
+    private final ArrayList<Rectangle> shadeTiles = new ArrayList<>();
+    private final ArrayList<int[]> edgeWalls = new ArrayList<>();    // {col, row0, row1}: along a column's left edge
+    private final ArrayList<int[]> edgeWallsH = new ArrayList<>();   // {row, col0, col1}: along a row's top edge
     private Staircase staircase;                                // null = no working stairs on this map
-    private final List<View> views = new ArrayList<>();
+    private final ArrayList<View> views = new ArrayList<>();
 
     // One screen: 25 x 18 tiles
     public MapBuilder() {
@@ -173,12 +172,12 @@ public class MapBuilder {
     }
 
     public TileMap build(TileSet tiles, int ts) {
-        List<Rectangle> shade = new ArrayList<>();
+        ArrayList<Rectangle> shade = new ArrayList<>();
         for (Rectangle r : shadeTiles) {
             shade.add(new Rectangle(r.x * ts, r.y * ts, r.width * ts, r.height * ts));
         }
         // Each edge wall is 4 px thick, centred on the line between the two columns (or rows)
-        List<Rectangle> walls = new ArrayList<>();
+        ArrayList<Rectangle> walls = new ArrayList<>();
         for (int[] w : edgeWalls) {
             walls.add(new Rectangle(w[0] * ts - 2, w[1] * ts, 4, (w[2] - w[1] + 1) * ts));
         }

@@ -2,8 +2,6 @@ package nightmare404.main;
 
 import java.awt.GraphicsEnvironment;
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 
 import nightmare404.battle.Attack;
 import nightmare404.battle.EnemyDef;

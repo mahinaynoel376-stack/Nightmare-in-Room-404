@@ -104,7 +104,7 @@ public class Director {
             Sound.play("voice_choir");
             whisperer.solidify();
         } else if (action.equals("officeOpens")) {
-            gp.kai.keys.add(opening.lockedWith);
+            gp.kai.addKey(opening.lockedWith);
             gp.showNotice("The office door clicks open.");
             Sound.play("door");
         } else if (action.equals("stopWatching")) {
@@ -381,7 +381,7 @@ public class Director {
     public void clueFound(Clue clue) {
         Sound.play("clue");
         Player p = gp.kai;
-        p.clues.add(clue.id);
+        p.addClue(clue.id);
         Records.clue(clue.id, clue.title, cluesInAll());   // (Kept for good, in the journal's records)
         p.addSupplies(clue.supplies);
         Line[] lines = Story.clueAgain(clue.title);

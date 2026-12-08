@@ -114,9 +114,9 @@ public class SaveCheck {
         kai.items.textbooks = 2;
         kai.items.redPens = 0;
         kai.items.hallPasses = 3;
-        kai.keys.add("Test Key");
+        kai.addKey("Test Key");
         Clue clue = gp.world.floor4.quest.clues.get(0);
-        kai.clues.add(clue.id);
+        kai.addClue(clue.id);
         gp.director.remember("floor3");
         Monster looted = gp.world.floor4.boss;
         gp.world.monsters.get(2).defeated = true;

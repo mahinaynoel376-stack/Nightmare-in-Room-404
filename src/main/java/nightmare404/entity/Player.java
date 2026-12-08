@@ -9,8 +9,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
-import java.util.Set;
 import javax.imageio.ImageIO;
 
 import nightmare404.audio.Sound;
@@ -36,11 +34,12 @@ public class Player {
     public Items items;
 
     // The keys the bosses drop (see Encounters): each opens one floor's way down, or out
-    public final Set<String> keys = new LinkedHashSet<>();
+    public ArrayList<String> keys = new ArrayList<String>();
 
     // The ids of the clues found (see story.Quests). Like the keys, giving up puts back the ones found
     // on this floor since arriving, so the clue (and its supplies) can't be kept after a lost battle.
-    public final Set<String> clues = new LinkedHashSet<>();
+    // (Both lists are in the order they were found: the journal shows them that way.)
+    public ArrayList<String> clues = new ArrayList<String>();
 
     // Breadcrumbs: where Kai has just walked in this room, oldest first, one every CRUMB_GAP pixels.
     // A monster that loses sight of him follows them round corners (see Monster.update). They're
@@ -58,9 +57,9 @@ public class Player {
     public int checkpointX, checkpointY;
     private int savedHealth, savedKits;
     private int[] savedItems;
-    private Set<String> savedKeys;
-    private Set<String> savedClues;
-    private Set<Monster> beatenBefore;  // Monsters on this floor already beaten when the player arrived
+    private ArrayList<String> savedKeys;
+    private ArrayList<String> savedClues;
+    private HashSet<Monster> beatenBefore;  // Monsters on this floor already beaten when the player arrived
     public Rectangle solidArea;
 
     // The size of the player's feet tile; (x, y) is its top-left corner
@@ -148,8 +147,8 @@ public class Player {
         savedHealth = health;
         savedKits = kits;
         savedItems = new int[] {items.textbooks, items.redPens, items.hallPasses};
-        savedKeys = new LinkedHashSet<>(keys);
-        savedClues = new LinkedHashSet<>(clues);
+        savedKeys = new ArrayList<String>(keys);
+        savedClues = new ArrayList<String>(clues);
         beatenBefore = new HashSet<>();
         for (Monster m : gp.world.monsters) {
             if (m.room.floor == checkpointRoom.floor && m.defeated) beatenBefore.add(m);
@@ -188,9 +187,19 @@ public class Player {
         syncHitbox();
     }
 
+    // Adds a key to the pocket (unless it's there already)
+    public void addKey(String key) {
+        if (!keys.contains(key)) keys.add(key);
+    }
+
+    // Notes a clue as found (unless it's noted already)
+    public void addClue(String id) {
+        if (!clues.contains(id)) clues.add(id);
+    }
+
     // Picks up what a boss dropped: its key and its supplies
     public void collect(Loot loot) {
-        keys.add(loot.key);
+        addKey(loot.key);
         addSupplies(loot);
     }
 

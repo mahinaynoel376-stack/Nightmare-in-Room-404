@@ -1,8 +1,6 @@
 package nightmare404.story;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
 
 import nightmare404.entity.Clue;
 import nightmare404.world.Floor;
@@ -20,7 +18,7 @@ public class Quest {
     public final Floor floor;
     public final String title;          // "The Janitor's Logbook"
     public final String things;         // What the clues are, for the tracker: "Pages"
-    public final List<Clue> clues = new ArrayList<>();
+    public final ArrayList<Clue> clues = new ArrayList<>();
 
     public Quest(Floor floor, String title, String things) {
         this.floor = floor;
@@ -29,7 +27,7 @@ public class Quest {
     }
 
     // How many of this floor's clues are among the ones the player has found
-    public int found(Set<String> playerClues) {
+    public int found(ArrayList<String> playerClues) {
         int n = 0;
         for (Clue c : clues) {
             if (playerClues.contains(c.id)) n++;
@@ -37,7 +35,7 @@ public class Quest {
         return n;
     }
 
-    public boolean complete(Set<String> playerClues) {
+    public boolean complete(ArrayList<String> playerClues) {
         return found(playerClues) == clues.size();
     }
 }

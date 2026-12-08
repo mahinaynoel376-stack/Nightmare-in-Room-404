@@ -6,7 +6,6 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
-import nightmare404.battle.BattleScreen;
 import nightmare404.battle.EnemyDef;
 import nightmare404.world.Room;
 import nightmare404.battle.Sprites;

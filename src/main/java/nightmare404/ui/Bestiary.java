@@ -10,10 +10,7 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
-import nightmare404.battle.BattleScreen;
 import nightmare404.battle.EnemyDef;
 import nightmare404.battle.FourthFloorEnemies;
 import nightmare404.battle.LaboratoryEnemies;
@@ -49,28 +46,38 @@ public final class Bestiary {
     private static final Color SHADOW = new Color(14, 12, 10);
     private static final Color TAPE = new Color(222, 214, 170, 190);
 
-    private static final Map<String, BufferedImage> silhouettes = new HashMap<>();   // Made once per picture
+    private static final HashMap<String, BufferedImage> silhouettes = new HashMap<>();   // Made once per picture
 
     private Bestiary() { }
 
     // The monsters of place number `place` (0: Floor 4 ... 4: Outside)
-    public static List<EnemyDef> monsters(int place) {
-        return switch (place) {
-            case 0 -> List.of(FourthFloorEnemies.CEILING_BLOB, FourthFloorEnemies.DESK_MIMIC, FourthFloorEnemies.CHALK_WRAITH,
-                    FourthFloorEnemies.CRAWLER, FourthFloorEnemies.HALL_MONITOR, FourthFloorEnemies.BRUTE);
-            case 1 -> List.of(LibraryEnemies.LIBRARIAN, LibraryEnemies.UNDEAD, LibraryEnemies.BOOKWORM,
-                    LibraryEnemies.PAPERGOLEM, LibraryEnemies.WHISPERER);
-            case 2 -> List.of(LaboratoryEnemies.FLASKSLIME, LaboratoryEnemies.LABASSISTANT, LaboratoryEnemies.SPECIMEN7,
-                    LaboratoryEnemies.ANATOMYMODEL, LaboratoryEnemies.TESTSUBJECTX);
-            case 3 -> List.of(LobbyEnemies.SUBSTITUTE, LobbyEnemies.LEFTOVERS, LobbyEnemies.SHADOWSTALKER,
-                    LobbyEnemies.MASCOT, LobbyEnemies.PRINCIPAL);
-            default -> List.of(QuadrangleEnemies.HOLLOW_OAK, QuadrangleEnemies.SAPLING, QuadrangleEnemies.SUBJECT_ZERO);
-        };
+    public static ArrayList<EnemyDef> monsters(int place) {
+        EnemyDef[] list;
+        if (place == 0) {
+            list = new EnemyDef[] {FourthFloorEnemies.CEILING_BLOB, FourthFloorEnemies.DESK_MIMIC,
+                    FourthFloorEnemies.CHALK_WRAITH, FourthFloorEnemies.CRAWLER, FourthFloorEnemies.HALL_MONITOR,
+                    FourthFloorEnemies.BRUTE};
+        } else if (place == 1) {
+            list = new EnemyDef[] {LibraryEnemies.LIBRARIAN, LibraryEnemies.UNDEAD, LibraryEnemies.BOOKWORM,
+                    LibraryEnemies.PAPERGOLEM, LibraryEnemies.WHISPERER};
+        } else if (place == 2) {
+            list = new EnemyDef[] {LaboratoryEnemies.FLASKSLIME, LaboratoryEnemies.LABASSISTANT,
+                    LaboratoryEnemies.SPECIMEN7, LaboratoryEnemies.ANATOMYMODEL, LaboratoryEnemies.TESTSUBJECTX};
+        } else if (place == 3) {
+            list = new EnemyDef[] {LobbyEnemies.SUBSTITUTE, LobbyEnemies.LEFTOVERS, LobbyEnemies.SHADOWSTALKER,
+                    LobbyEnemies.MASCOT, LobbyEnemies.PRINCIPAL};
+        } else {
+            list = new EnemyDef[] {QuadrangleEnemies.HOLLOW_OAK, QuadrangleEnemies.SAPLING,
+                    QuadrangleEnemies.SUBJECT_ZERO};
+        }
+        ArrayList<EnemyDef> monsters = new ArrayList<EnemyDef>();
+        for (EnemyDef enemy : list) monsters.add(enemy);
+        return monsters;
     }
 
     // Every monster, every place
-    public static List<EnemyDef> all() {
-        List<EnemyDef> all = new ArrayList<>();
+    public static ArrayList<EnemyDef> all() {
+        ArrayList<EnemyDef> all = new ArrayList<>();
         for (int place = 0; place < PLACES.length; place++) all.addAll(monsters(place));
         return all;
     }
@@ -84,7 +91,7 @@ public final class Bestiary {
     public static void drawPage(Graphics2D g2d, int place, int x, int y, int w, int h) {
         Graphics2D g = (Graphics2D) g2d.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        List<EnemyDef> monsters = monsters(place);
+        ArrayList<EnemyDef> monsters = monsters(place);
         int met = 0;
         for (EnemyDef e : monsters) if (met(e)) met++;
         g.setFont(HEADING);

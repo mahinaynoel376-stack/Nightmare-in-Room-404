@@ -1,5 +1,6 @@
 package nightmare404.main;
 
+import java.util.ArrayList;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -7,8 +8,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Properties;
 
 import nightmare404.entity.Monster;
@@ -156,9 +155,9 @@ public final class SaveGame {
         kai.items.hallPasses = number(p, "hallPasses", kai.items.hallPasses);
         kai.stamina = number(p, "stamina", kai.stamina);
         kai.keys.clear();
-        kai.keys.addAll(list(p, "keys"));
+        for (String key : list(p, "keys")) kai.addKey(key);
         kai.clues.clear();
-        kai.clues.addAll(list(p, "clues"));
+        for (String id : list(p, "clues")) kai.addClue(id);
         for (String scene : list(p, "scenes")) gp.director.remember(scene);
 
         String beaten = p.getProperty("beaten", ""), looted = p.getProperty("looted", ""), awake = p.getProperty("awake", "");
@@ -167,7 +166,7 @@ public final class SaveGame {
             if (i < looted.length() && looted.charAt(i) == '1') m.lootTaken = true;
             if (i < awake.length() && awake.charAt(i) == '1') wake(m);
             if (i < beaten.length() && beaten.charAt(i) == '1') {
-                if (m instanceof TreeMonster tree) tree.felledEarlier();   // (Leaves its stump)
+                if (m instanceof TreeMonster) ((TreeMonster) m).felledEarlier();   // (Leaves its stump)
                 m.defeated = true;
             }
         }
@@ -204,16 +203,16 @@ public final class SaveGame {
 
     // True if this monster has been woken up (only some monsters sleep)
     private static boolean awake(Monster m) {
-        if (m instanceof SleepingBoss b) return !b.asleep();
-        if (m instanceof Whisperer w) return !w.intangible();
-        if (m instanceof SubjectZero z) return z.awake();
+        if (m instanceof SleepingBoss) return !((SleepingBoss) m).asleep();
+        if (m instanceof Whisperer) return !((Whisperer) m).intangible();
+        if (m instanceof SubjectZero) return ((SubjectZero) m).awake();
         return false;
     }
 
     private static void wake(Monster m) {
-        if (m instanceof SleepingBoss b) b.wake();
-        if (m instanceof Whisperer w) w.solidify();
-        if (m instanceof SubjectZero z) z.wake();
+        if (m instanceof SleepingBoss) ((SleepingBoss) m).wake();
+        if (m instanceof Whisperer) ((Whisperer) m).solidify();
+        if (m instanceof SubjectZero) ((SubjectZero) m).wake();
     }
 
     private static int number(Properties p, String key, int otherwise) {
@@ -224,9 +223,11 @@ public final class SaveGame {
         }
     }
 
-    private static List<String> list(Properties p, String key) {
+    private static ArrayList<String> list(Properties p, String key) {
         String line = p.getProperty(key, "");
-        if (line.isEmpty()) return List.of();
-        return Arrays.asList(line.split("\\|"));
+        ArrayList<String> list = new ArrayList<String>();
+        if (line.isEmpty()) return list;
+        for (String part : line.split("\\|")) list.add(part);
+        return list;
     }
 }

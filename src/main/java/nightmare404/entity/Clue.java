@@ -59,12 +59,12 @@ public class Clue {
         g.setColor(new Color(220, 226, 255, (int) (50 + 70 * pulse)));
         g.fillOval(cx - 15, cy - 9, 30, 18);
         if (picture != null) {          // A book: lying there, lifting a little with the glow
-            g.drawImage(picture, x, y - (int) Math.round(2 * pulse), 32, 32, null);
+            g.drawImage(picture, x, y - Math.round(2 * pulse), 32, 32, null);
             return;
         }
         Graphics2D p = (Graphics2D) g.create();
         p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        p.translate(cx, cy - (int) Math.round(2 * pulse));
+        p.translate(cx, cy - Math.round(2 * pulse));
         p.rotate(Math.toRadians(-12 + 6 * pulse));
         p.setColor(new Color(40, 34, 26));
         p.fillRect(-9, -7, 18, 14);

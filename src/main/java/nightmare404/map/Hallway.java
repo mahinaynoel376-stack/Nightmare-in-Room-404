@@ -1,7 +1,6 @@
 package nightmare404.map;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 import nightmare404.tile.MapBuilder;
@@ -212,12 +211,12 @@ public class Hallway {
     // or just above the main entrance. The places are random but always the same for the same seed.
     private static void scatter(MapBuilder b, long seed, int[] litter, int[] junk) {
         Random random = new Random(seed);
-        List<int[]> placed = new ArrayList<>();
+        ArrayList<int[]> placed = new ArrayList<>();
         place(b, random, placed, litter, 3, false);
         place(b, random, placed, junk, 2, true);
     }
 
-    private static void place(MapBuilder b, Random random, List<int[]> placed, int[] choices, int count, boolean blocks) {
+    private static void place(MapBuilder b, Random random, ArrayList<int[]> placed, int[] choices, int count, boolean blocks) {
         for (int tries = 0; count > 0 && tries < 500; tries++) {
             int col = 1 + random.nextInt(WIDTH - 2);
             int row = blocks ? (random.nextBoolean() ? CORRIDOR_TOP : CORRIDOR_BOTTOM)
@@ -231,7 +230,7 @@ public class Hallway {
     }
 
     // True if (col, row) touches (or is) a cell already used
-    private static boolean nextTo(List<int[]> placed, int col, int row) {
+    private static boolean nextTo(ArrayList<int[]> placed, int col, int row) {
         for (int[] p : placed) {
             if (Math.abs(p[0] - col) <= 1 && Math.abs(p[1] - row) <= 1) return true;
         }

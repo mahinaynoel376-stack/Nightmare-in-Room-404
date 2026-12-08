@@ -8,7 +8,6 @@ import java.awt.Rectangle;
 import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.List;
 
 // A map of tiles, drawn in 4 layers: usually one screen (25 x 18 cells), sometimes bigger (the quadrangle).
 // Collision and doors are worked out from the tiles themselves:
@@ -52,17 +51,17 @@ public class TileMap {
     private final TileSet tiles;
     private final int ts;                // Tile size in pixels
     public final int cols, rows;         // This map's size in tiles (one screen is 25 x 18)
-    private final List<Rectangle> doors = new ArrayList<>();   // In pixels
-    private final List<Rectangle> shade;                       // Darkened areas, in pixels
-    private final List<Rectangle> edgeWalls;                   // Thin invisible walls between cells, in pixels
+    private final ArrayList<Rectangle> doors = new ArrayList<>();   // In pixels
+    private final ArrayList<Rectangle> shade;                       // Darkened areas, in pixels
+    private final ArrayList<Rectangle> edgeWalls;                   // Thin invisible walls between cells, in pixels
     private BufferedImage cache;         // The whole map drawn once; null until it's first needed
     public final Staircase stairs;       // Working stairs on this map, or null
-    private final List<View> views;      // Areas that show another map (the floor below)
+    private final ArrayList<View> views;      // Areas that show another map (the floor below)
 
     // (See View: an area of this map that shows the floor below)
 
-    TileMap(TileSet tiles, int ts, int[][][] layers, List<Rectangle> shade, List<Rectangle> edgeWalls,
-            Staircase stairs, List<View> views) {
+    TileMap(TileSet tiles, int ts, int[][][] layers, ArrayList<Rectangle> shade, ArrayList<Rectangle> edgeWalls,
+            Staircase stairs, ArrayList<View> views) {
         this.tiles = tiles;
         this.ts = ts;
         this.layers = layers;
@@ -100,7 +99,21 @@ public class TileMap {
                 }
             }
         }
-        doors.sort((a, b) -> Integer.compare(a.x, b.x));   // Number the doors from left to right
+        sortDoors();                                        // Number the doors from left to right
+    }
+
+    // Puts the doors in order from left to right (an insertion sort: each door is moved back past
+    // the ones further right than it)
+    private void sortDoors() {
+        for (int i = 1; i < doors.size(); i++) {
+            Rectangle door = doors.get(i);
+            int j = i - 1;
+            while (j >= 0 && doors.get(j).x > door.x) {
+                doors.set(j + 1, doors.get(j));
+                j--;
+            }
+            doors.set(j + 1, door);
+        }
     }
 
     // Fills this map's views with what the floor below really looks like: every layer of the
@@ -140,8 +153,8 @@ public class TileMap {
     }
 
     // This map's views (a copy of the list, so nobody can change it from outside)
-    public List<View> views() {
-        return List.copyOf(views);
+    public ArrayList<View> views() {
+        return new ArrayList<View>(views);
     }
 
     // A door only counts if the player can step onto every cell of it. Door pictures drawn on a
@@ -215,16 +228,16 @@ public class TileMap {
     // The numbers of the doors in this map's TOP wall (the floor is below them: a hallway's doors
     // into the rooms behind it), or in its BOTTOM wall (the floor is above them: a room's way out,
     // or the school's main entrance in the front of the hallway), left to right
-    public List<Integer> doorsInTopWall() {
+    public ArrayList<Integer> doorsInTopWall() {
         return doorsWhereFloorIsAbove(false);
     }
 
-    public List<Integer> doorsInBottomWall() {
+    public ArrayList<Integer> doorsInBottomWall() {
         return doorsWhereFloorIsAbove(true);
     }
 
-    private List<Integer> doorsWhereFloorIsAbove(boolean above) {
-        List<Integer> numbers = new ArrayList<>();
+    private ArrayList<Integer> doorsWhereFloorIsAbove(boolean above) {
+        ArrayList<Integer> numbers = new ArrayList<>();
         for (int i = 0; i < doors.size(); i++) {
             if (isFloorAbove(doors.get(i)) == above) numbers.add(i);
         }

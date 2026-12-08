@@ -1,6 +1,5 @@
 package nightmare404.audio;
 
-import java.util.ArrayList;
 import java.util.Random;
 
 import nightmare404.entity.SubjectZero;

@@ -1,7 +1,6 @@
 package nightmare404.story;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import nightmare404.entity.Clue;
 import nightmare404.entity.Loot;

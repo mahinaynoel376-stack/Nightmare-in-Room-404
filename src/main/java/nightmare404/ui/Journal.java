@@ -5,7 +5,6 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.ArrayList;
-import java.util.List;
 
 import nightmare404.entity.Clue;
 import nightmare404.entity.SubjectZero;
@@ -77,13 +76,13 @@ public class Journal {
 
     // The clue chosen to read again, or null if none has been found
     public Clue chosen() {
-        List<Clue> found = found();
+        ArrayList<Clue> found = found();
         return found.isEmpty() ? null : found.get(Math.min(selected, found.size() - 1));
     }
 
     // The clues found so far, in the order the journal lists them
-    private List<Clue> found() {
-        List<Clue> found = new ArrayList<>();
+    private ArrayList<Clue> found() {
+        ArrayList<Clue> found = new ArrayList<>();
         for (Floor f = gp.world.top; f != null; f = f.below) {
             if (f.quest == null) continue;
             for (Clue c : f.quest.clues) {
@@ -194,7 +193,7 @@ public class Journal {
         if (page < CLUES_AND_ENDINGS) {
             Bestiary.drawPage(g, page - 1, x, y, w, h);
         } else {
-            List<String> clues = Records.clueTitles();
+            ArrayList<String> clues = Records.clueTitles();
             int inAll = Records.cluesInAll();
             g.setFont(HEADING);
             g.setColor(INK);

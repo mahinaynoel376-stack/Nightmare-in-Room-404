@@ -244,7 +244,7 @@ public class QuestCheck {
 
         System.out.println("7. Outside: the fight is on the map");
         for (Monster m : w.monsters) if (!m.room.outdoors) m.defeated = true;   // Skip ahead: every key
-        for (Floor f = w.top; f != null; f = f.below) if (f.boss.loot != null) { f.boss.lootTaken = true; p.keys.add(f.boss.loot.key); }
+        for (Floor f = w.top; f != null; f = f.below) if (f.boss.loot != null) { f.boss.lootTaken = true; p.addKey(f.boss.loot.key); }
         p.keys.remove(SubjectZero.CALMING_ITEM);            // (Test Subject X left alone: the full fight outside)
         Room hall = f1.find("Hallway (Principal's Office)");
         put(hall, 7, 10); hold("D", 120);
@@ -364,7 +364,7 @@ public class QuestCheck {
         putPx(quad, zero.x, zero.y); gp.battleMonster = null; ticks(40);
         check("walking right onto it: nothing, but something is breathing", gp.battleMonster == null && zero.asleep()
                 && gp.notice().contains("breathing") && stand.lastHitBy != zero);
-        for (Clue c : all) p.clues.add(c.id);              // (Every clue found: the good ending, later)
+        for (Clue c : all) p.addClue(c.id);              // (Every clue found: the good ending, later)
         for (TreeMonster t : w.trees()) if (!t.defeated) stand.fell(t);
         check("the last tree falls: the camera goes over to Subject Zero, and it starts to rise",
                 gp.watching() && zero.rising() && !zero.awake());
@@ -381,7 +381,7 @@ public class QuestCheck {
         check("without Subject X's tentacle (Test Subject X left alone), it's the full, harder fight: speed "
                 + SubjectZero.speed(p) + ", roots every " + stand.rootEvery() + " frames",
                 SubjectZero.speed(p) == SubjectZero.HUNT_SPEED * SubjectZero.NORMAL_SLOWER && stand.rootEvery() == LastStand.ROOT_EVERY);
-        p.keys.add(SubjectZero.CALMING_ITEM);
+        p.addKey(SubjectZero.CALMING_ITEM);
         check("  with it, it's calmer: speed " + SubjectZero.speed(p) + ", roots every " + stand.rootEvery() + " frames",
                 SubjectZero.speed(p) < SubjectZero.HUNT_SPEED && stand.rootEvery() > LastStand.ROOT_EVERY);
         p.keys.remove(SubjectZero.CALMING_ITEM);
@@ -496,7 +496,7 @@ public class QuestCheck {
         String start = Objectives.next(gp5);
         gp5.world.firstFight.defeated = true;
         String pages = Objectives.next(gp5);
-        for (Clue c : top4.quest.clues) gp5.kai.clues.add(c.id);
+        for (Clue c : top4.quest.clues) gp5.kai.addClue(c.id);
         String recite = Objectives.next(gp5);
         ((SleepingBoss) top4.boss).wake();
         String bruteStep = Objectives.next(gp5);

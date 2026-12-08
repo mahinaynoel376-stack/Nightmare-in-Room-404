@@ -8,11 +8,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 
 import nightmare404.audio.Sound;
 import nightmare404.entity.Hunter;
@@ -124,14 +120,14 @@ public class LastStand {
     private double clock;                   // Slow motion: the world moves one step each time this reaches 1
     private long now;                       // Frames since the player came out (for the floating text)
     public Monster lastHitBy;               // The last monster to hit the player (for the checks)
-    private final Map<Hunter, String> words = new HashMap<>();
-    private final Map<Hunter, Integer> health = new HashMap<>();
-    private final List<Sapling> saplings = new ArrayList<>();
-    private final List<Strike> strikes = new ArrayList<>();
-    private final List<Eruption> eruptions = new ArrayList<>();
-    private final List<FloatText> floats = new ArrayList<>();
-    private final Set<Hunter> exploding = new HashSet<>();   // The monsters whose word is an exploding one
-    private final List<Blast> blasts = new ArrayList<>();
+    private HashMap<Hunter, String> words = new HashMap<Hunter, String>();     // Each hunting monster's word
+    private HashMap<Hunter, Integer> health = new HashMap<Hunter, Integer>();  // ...and its health
+    private ArrayList<Sapling> saplings = new ArrayList<Sapling>();
+    private ArrayList<Strike> strikes = new ArrayList<Strike>();
+    private ArrayList<Eruption> eruptions = new ArrayList<Eruption>();
+    private ArrayList<FloatText> floats = new ArrayList<FloatText>();
+    private HashSet<Hunter> exploding = new HashSet<Hunter>();   // The monsters whose word is an exploding one
+    private ArrayList<Blast> blasts = new ArrayList<Blast>();
     public double explodeChance = Settings.hard ? HARD_EXPLODE_CHANCE : NORMAL_EXPLODE_CHANCE;
 
     public LastStand(GamePanel gp) {
@@ -213,7 +209,12 @@ public class LastStand {
         String word = words.get(target);
         double damage = word.length() * DAMAGE_PER_LETTER * (1 + STREAK_BONUS * Math.min(streak, STREAK_MAX))
                 * (redPenReady ? RED_PEN : 1);
-        String note = redPenReady ? "RED PEN!" : streak >= 2 ? "x" + (streak + 1) : "";
+        String note = "";                         // What's shown with the damage
+        if (redPenReady) {
+            note = "RED PEN!";
+        } else if (streak >= 2) {
+            note = "x" + (streak + 1);
+        }
         redPenReady = false;
         streak++;
         strikes.add(new Strike(p.x + 16, p.y, target, (int) Math.round(damage), word, note, exploding.contains(target)));
@@ -226,41 +227,35 @@ public class LastStand {
     // Keys 1-4: a First Aid Kit, an Old Textbook, a Red Pen, a Hall Pass
     public void useItem(int n) {
         Player p = gp.kai;
-        switch (n) {
-            case 1 -> {
-                if (p.kits <= 0 || p.health >= p.maxHealth) return;
-                p.kits--;
-                int before = p.health;
-                p.health = Math.min(p.maxHealth, p.health + BattleScreen.KIT_HEAL);
-                say(p.x + 16, p.y - 40, "+" + (p.health - before) + " HP", TYPED);
+        if (n == 1) {
+            if (p.kits <= 0 || p.health >= p.maxHealth) return;
+            p.kits--;
+            int before = p.health;
+            p.health = Math.min(p.maxHealth, p.health + BattleScreen.KIT_HEAL);
+            say(p.x + 16, p.y - 40, "+" + (p.health - before) + " HP", TYPED);
+        } else if (n == 2) {                                // Thrown at the nearest monster in sight
+            if (p.items.textbooks <= 0) return;
+            Hunter nearest = null;
+            for (Hunter h : foesInView()) {
+                if (nearest == null || distance(h) < distance(nearest)) nearest = h;
             }
-            case 2 -> {                                // Thrown at the nearest monster in sight
-                if (p.items.textbooks <= 0) return;
-                Hunter nearest = null;
-                for (Hunter h : foesInView()) {
-                    if (nearest == null || distance(h) < distance(nearest)) nearest = h;
-                }
-                if (nearest == null) {
-                    gp.showNotice("Nothing in sight to throw it at.", 90);
-                    return;
-                }
-                p.items.textbooks--;
-                strikes.add(new Strike(p.x + 16, p.y, nearest, TEXTBOOK_DAMAGE, "BOOK", "TEXTBOOK!", false));
-                Sound.play("whoosh");
+            if (nearest == null) {
+                gp.showNotice("Nothing in sight to throw it at.", 90);
+                return;
             }
-            case 3 -> {
-                if (p.items.redPens <= 0 || redPenReady) return;
-                p.items.redPens--;
-                redPenReady = true;
-                gp.showNotice("Red Pen: your next strike hits twice as hard.", 120);
-            }
-            case 4 -> {
-                if (p.items.hallPasses <= 0 || freeze > 0) return;
-                p.items.hallPasses--;
-                freeze = HALL_PASS;
-                gp.showNotice("Hall Pass: everything out here stands still for a moment.", 150);
-            }
-            default -> { }
+            p.items.textbooks--;
+            strikes.add(new Strike(p.x + 16, p.y, nearest, TEXTBOOK_DAMAGE, "BOOK", "TEXTBOOK!", false));
+            Sound.play("whoosh");
+        } else if (n == 3) {
+            if (p.items.redPens <= 0 || redPenReady) return;
+            p.items.redPens--;
+            redPenReady = true;
+            gp.showNotice("Red Pen: your next strike hits twice as hard.", 120);
+        } else if (n == 4) {
+            if (p.items.hallPasses <= 0 || freeze > 0) return;
+            p.items.hallPasses--;
+            freeze = HALL_PASS;
+            gp.showNotice("Hall Pass: everything out here stands still for a moment.", 150);
         }
     }
 
@@ -274,7 +269,10 @@ public class LastStand {
         dropTarget();
         streak = 0;
         redPenReady = false;
-        hurt = freeze = mistakeFlash = saplingWaves = 0;
+        hurt = 0;
+        freeze = 0;
+        mistakeFlash = 0;
+        saplingWaves = 0;
         rootTimer = rootEvery();
         clock = 0;
         strikes.clear();
@@ -331,16 +329,16 @@ public class LastStand {
     private void step(Room quad) {
         Player p = gp.kai;
         if (freeze > 0) freeze--;
-        List<Hunter> all = new ArrayList<>();
+        ArrayList<Hunter> all = new ArrayList<Hunter>();
         for (Monster m : quad.monsters) {
-            if (m instanceof Hunter h && !h.defeated) all.add(h);
+            if (m instanceof Hunter && !m.defeated) all.add((Hunter) m);
         }
         all.addAll(saplings);
         for (Hunter h : all) {
             if (h.defeated) continue;
             if (freeze == 0 || !h.hunting()) h.update(p);
             if (!h.hunting()) continue;
-            health.putIfAbsent(h, h.enemy.maxHp);
+            if (!health.containsKey(h)) health.put(h, h.enemy.maxHp);
             if (!words.containsKey(h)) {
                 giveWord(h);
                 Records.met(h.enemy.name);                // (Kept for good, in the journal's records)
@@ -388,15 +386,15 @@ public class LastStand {
     }
 
     private void moveStrikes(Room quad) {
-        for (Iterator<Strike> it = strikes.iterator(); it.hasNext(); ) {
-            Strike s = it.next();
+        for (int i = strikes.size() - 1; i >= 0; i--) {   // (Backwards, so removing one skips none)
+            Strike s = strikes.get(i);
             if (s.target.defeated || !s.target.hunting()) {
-                it.remove();
+                strikes.remove(i);
                 continue;
             }
             double dx = s.target.centreX() - s.x, dy = s.target.centreY() - s.y, d = Math.hypot(dx, dy);
             if (d <= STRIKE_SPEED) {
-                it.remove();
+                strikes.remove(i);
                 impact(s);
                 continue;
             }
@@ -406,7 +404,7 @@ public class LastStand {
             boolean nearTarget = d < 30;
             if (s.travelled > CLEAR_DISTANCE && !nearTarget
                     && quad.map.stopsShots((int) Math.floor(s.x / 32), (int) Math.floor(s.y / 32))) {
-                it.remove();
+                strikes.remove(i);
                 say(s.x, s.y - 10, "BLOCKED", PALE);
             }
         }
@@ -415,11 +413,13 @@ public class LastStand {
     // A strike lands
     private void impact(Strike s) {
         Hunter h = s.target;
-        int left = health.getOrDefault(h, h.enemy.maxHp) - s.damage;
-        say(h.centreX(), h.centreY() - 30, "-" + s.damage + (s.note.isEmpty() ? "" : "  " + s.note), GOLD);
+        int left = healthOf(h) - s.damage;
+        String text = "-" + s.damage;
+        if (!s.note.isEmpty()) text = text + "  " + s.note;
+        say(h.centreX(), h.centreY() - 30, text, GOLD);
         h.stunned = Math.max(h.stunned, 8);   // It flinches
         Sound.play("punch");
-        if (h instanceof SubjectZero z) z.hurtPose = 14;
+        if (h instanceof SubjectZero) ((SubjectZero) h).hurtPose = 14;
         if (left <= 0) {
             if (s.explodes) blast(h);
             fell(h);
@@ -435,7 +435,7 @@ public class LastStand {
         blasts.add(new Blast(cx, cy, now));
         say(cx, cy - 40, "BOOM!", BLAST);
         Sound.play("impact_big");
-        List<Hunter> near = new ArrayList<>();
+        ArrayList<Hunter> near = new ArrayList<Hunter>();
         for (Hunter h : words.keySet()) {               // Every monster that's hunting
             double d = Math.hypot(h.centreX() - cx, h.centreY() - cy);
             if (h != centre && !h.defeated && d <= BLAST_RADIUS) near.add(h);
@@ -445,10 +445,13 @@ public class LastStand {
             double d = Math.max(1, Math.hypot(dx, dy));
             h.shove((int) Math.round(dx / d * BLAST_PUSH), (int) Math.round(dy / d * BLAST_PUSH));
             h.stunned = Math.max(h.stunned, BLAST_STUN);
-            int left = health.getOrDefault(h, h.enemy.maxHp) - BLAST_DAMAGE;
+            int left = healthOf(h) - BLAST_DAMAGE;
             say(h.centreX(), h.centreY() - 30, "-" + BLAST_DAMAGE, BLAST);
-            if (left <= 0) fell(h);
-            else health.put(h, left);
+            if (left <= 0) {
+                fell(h);
+            } else {
+                health.put(h, left);
+            }
         }
     }
 
@@ -461,9 +464,9 @@ public class LastStand {
         health.remove(h);
         exploding.remove(h);
         if (target == h) dropTarget();
-        if (h instanceof Sapling s) {
+        if (h instanceof Sapling) {
             Sound.play("voice_bone");             // Snap
-            saplings.remove(s);
+            saplings.remove(h);
             say(h.centreX(), h.centreY(), "snap", PALE);
             return;
         }
@@ -498,7 +501,7 @@ public class LastStand {
     private void roots(SubjectZero zero) {
         Player p = gp.kai;
         if (freeze == 0 && --rootTimer <= 0) {
-            double weakness = 1 - (double) health.getOrDefault(zero, zero.enemy.maxHp) / zero.enemy.maxHp;
+            double weakness = 1 - (double) healthOf(zero) / zero.enemy.maxHp;
             rootTimer = (int) Math.round(rootEvery() * (1 - 0.4 * weakness));
             int px = (int) p.solidArea.getCenterX(), py = (int) p.solidArea.getCenterY();
             eruptions.add(new Eruption(px, py));                 // Right where the player stands...
@@ -511,8 +514,8 @@ public class LastStand {
             Sound.play("voice_crack", 0.7);                     // The ground cracks...
             gp.director.groundCracks();                         // (The first time, Kai shouts)
         }
-        for (Iterator<Eruption> it = eruptions.iterator(); it.hasNext(); ) {
-            Eruption e = it.next();
+        for (int i = eruptions.size() - 1; i >= 0; i--) {
+            Eruption e = eruptions.get(i);
             if (e.warn > 0) {
                 if (--e.warn == 0) {
                     e.burst = ROOT_BURST;
@@ -524,14 +527,14 @@ public class LastStand {
                     }
                 }
             } else if (--e.burst <= 0) {
-                it.remove();
+                eruptions.remove(i);
             }
         }
     }
 
     // Hurt to two thirds, then to a third, Subject Zero calls up two saplings through the gates
     private void callSaplings(SubjectZero zero, Room quad) {
-        double left = (double) health.getOrDefault(zero, zero.enemy.maxHp) / zero.enemy.maxHp;
+        double left = (double) healthOf(zero) / zero.enemy.maxHp;
         if (!(saplingWaves == 0 && left <= 2 / 3.0 || saplingWaves == 1 && left <= 1 / 3.0)) return;
         saplingWaves++;
         int count = Settings.hard ? SAPLINGS_PER_WAVE : NORMAL_SAPLINGS;
@@ -551,7 +554,7 @@ public class LastStand {
     private void giveWord(Hunter h) {
         String word = newWord(h);
         words.put(h, word);
-        int left = health.getOrDefault(h, h.enemy.maxHp);
+        int left = healthOf(h);
         for (Strike s : strikes) {
             if (s.target == h) left -= s.damage;
         }
@@ -569,7 +572,7 @@ public class LastStand {
     // short for the saplings. No two monsters' words start with the same letter, so the first letter
     // typed always picks one.
     private String newWord(Hunter h) {
-        double weakness = 1 - (double) health.getOrDefault(h, h.enemy.maxHp) / h.enemy.maxHp;
+        double weakness = 1 - (double) healthOf(h) / h.enemy.maxHp;
         int shortest, longest;
         if (h instanceof SubjectZero) {
             shortest = 5 + (int) Math.round(weakness * 2);
@@ -581,18 +584,21 @@ public class LastStand {
             shortest = 3 + (int) Math.round(weakness * 2);
             longest = 5 + (int) Math.round(weakness * 3);
         }
-        Set<Character> taken = new HashSet<>();
-        for (Map.Entry<Hunter, String> e : words.entrySet()) {
-            if (e.getKey() != h) taken.add(e.getValue().charAt(0));
+        HashSet<Character> taken = new HashSet<>();
+        for (Hunter other : words.keySet()) {
+            if (other != h) taken.add(words.get(other).charAt(0));
         }
         String old = words.get(h);
-        List<String> fit = new ArrayList<>(), anyLength = new ArrayList<>();
+        ArrayList<String> fit = new ArrayList<String>();       // Words of the right length...
+        ArrayList<String> anyLength = new ArrayList<String>(); // ...and of any length
         for (String w : typingWords()) {
             if (taken.contains(w.charAt(0)) || w.equals(old)) continue;
             anyLength.add(w);
             if (w.length() >= shortest && w.length() <= longest) fit.add(w);
         }
-        List<String> from = !fit.isEmpty() ? fit : !anyLength.isEmpty() ? anyLength : typingWords();
+        ArrayList<String> from = typingWords();
+        if (!anyLength.isEmpty()) from = anyLength;
+        if (!fit.isEmpty()) from = fit;
         return from.get(random.nextInt(from.size()));
     }
 
@@ -642,8 +648,8 @@ public class LastStand {
     }
 
     // The monsters that can be struck right now: hunting, and on screen
-    public List<Hunter> foesInView() {
-        List<Hunter> foes = new ArrayList<>();
+    public ArrayList<Hunter> foesInView() {
+        ArrayList<Hunter> foes = new ArrayList<Hunter>();
         int camX = gp.cameraX(), camY = gp.cameraY();
         Rectangle view = new Rectangle(camX - 16, camY - 16, gp.screenWidth + 32, gp.screenHeight - gp.tileSize + 32);
         for (Hunter h : words.keySet()) {
@@ -658,7 +664,9 @@ public class LastStand {
     }
 
     public int healthOf(Hunter h) {
-        return health.getOrDefault(h, h.enemy.maxHp);
+        Integer hp = health.get(h);
+        if (hp == null) return h.enemy.maxHp;   // (Not hurt yet)
+        return hp;
     }
 
     public Hunter target() {
@@ -673,8 +681,8 @@ public class LastStand {
         return eruptions.size();
     }
 
-    public List<Sapling> saplings() {
-        return List.copyOf(saplings);
+    public ArrayList<Sapling> saplings() {
+        return new ArrayList<Sapling>(saplings);
     }
 
     public boolean frozen() {
@@ -691,7 +699,7 @@ public class LastStand {
     }
 
     private static Attack pickAttack(EnemyDef enemy) {
-        List<Attack> choices = new ArrayList<>();
+        ArrayList<Attack> choices = new ArrayList<>();
         for (Attack a : enemy.attacks) {
             if (a.damage <= 0) continue;
             for (int i = 0; i < Math.max(1, a.weight); i++) choices.add(a);
@@ -756,7 +764,13 @@ public class LastStand {
                 g.setColor(new Color(255, 130, 20, glow));
                 g.fillRoundRect(bx, top, w, 20, 6, 6);
             }
-            g.setColor(locked ? GOLD : explodes ? BLAST : new Color(130, 18, 18, alpha));
+            if (locked) {
+                g.setColor(GOLD);
+            } else if (explodes) {
+                g.setColor(BLAST);
+            } else {
+                g.setColor(new Color(130, 18, 18, alpha));
+            }
             g.drawRoundRect(bx, top, w, 20, 6, 6);
             int typedHere = locked ? typed : 0;
             g.setColor(TYPED);
@@ -765,7 +779,7 @@ public class LastStand {
             g.drawString(word.substring(typedHere), bx + 6 + fm.stringWidth(word.substring(0, typedHere)), top + 15);
             int max = h.enemy.maxHp;
             if (max > 1) {                              // Its health, under the word (see HealthBar)
-                int hp = health.getOrDefault(h, max);
+                int hp = healthOf(h);
                 int barW = HealthBar.ENEMY.width(1);
                 HealthBar.ENEMY.draw(g, hp, max, cx - barW / 2, top + 22, 1, alpha / 255f);
             }
@@ -817,8 +831,11 @@ public class LastStand {
         Graphics2D g = (Graphics2D) g2d.create();
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setFont(HUD_FONT);
-        String label = focused ? "FOCUSED: type a word" + (streak >= 2 ? "   streak x" + streak : "")
-                : "SPACE focus   1-4 items";
+        String label = "SPACE focus   1-4 items";
+        if (focused) {
+            label = "FOCUSED: type a word";
+            if (streak >= 2) label = label + "   streak x" + streak;
+        }
         int labelW = g.getFontMetrics().stringWidth(label);
         int middle = 440;                               // A little right of centre, clear of the room's name
         int w = 220, x = middle - w / 2, y = 16;

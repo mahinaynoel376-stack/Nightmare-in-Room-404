@@ -1,7 +1,6 @@
 package nightmare404.world;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import nightmare404.entity.FirstBlob;
 import nightmare404.entity.Monster;
@@ -70,7 +69,7 @@ public class World {
     public final Room quadrangle;   // The courtyard outside it (the last stand)
     public final Floor top;     // The highest floor: start here and follow .below to visit them all
     public final Room start;    // Where the game begins
-    public final List<Monster> monsters = new ArrayList<>();   // Every monster in the school (see Encounters)
+    public final ArrayList<Monster> monsters = new ArrayList<>();   // Every monster in the school (see Encounters)
     public SubjectZero finalBoss;   // Asleep by the quadrangle's south gate until every tree is beaten
     public NightLog nightLog;       // The janitor's night log, on the teacher's desk in Room 404 (see NightLog)
     public FirstBlob firstFight;    // The blob that drops on Kai outside Room 404 (see FirstBlob, Director)
@@ -197,10 +196,10 @@ public class World {
     }
 
     // The quadrangle's trees (every one is a monster: see TreeMonster)
-    public List<TreeMonster> trees() {
-        List<TreeMonster> trees = new ArrayList<>();
+    public ArrayList<TreeMonster> trees() {
+        ArrayList<TreeMonster> trees = new ArrayList<>();
         for (Monster m : quadrangle.monsters) {
-            if (m instanceof TreeMonster t) trees.add(t);
+            if (m instanceof TreeMonster) trees.add((TreeMonster) m);
         }
         return trees;
     }

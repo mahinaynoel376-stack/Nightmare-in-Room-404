@@ -1,9 +1,7 @@
 package nightmare404.map;
 
 import java.awt.Point;
-import java.awt.Rectangle;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.HashMap;
 
 import nightmare404.tile.MapBuilder;
@@ -39,8 +37,7 @@ public class Quadrangle {
     private static final int CAGE_GATE_COL = 38;                // The 2-tile gap in the court's fence (the middle of its top)
 
     // The locked gates in the perimeter fence (top tile of each 2-tile gate): where attackers break in
-    public static final List<Point> SPAWN_GATES = List.of(
-            new Point(0, 17), new Point(WIDTH - 1, 10), new Point(24, HEIGHT - 1));
+    public static final Point[] SPAWN_GATES = {new Point(0, 17), new Point(WIDTH - 1, 10), new Point(24, HEIGHT - 1)};
 
     // What's underfoot: '.' grass  ',' paving  ':' asphalt  'w' wall  '_' wall base  ' ' void
     private static final String[] GROUND = {
@@ -176,8 +173,8 @@ public class Quadrangle {
 
     // Where the trees are (the top-left of each 2 x 2 tree), in reading order. Every one of them is a
     // monster waiting to wake up (see Encounters and TreeMonster).
-    public static List<Point> trees() {
-        List<Point> trees = new ArrayList<>();
+    public static ArrayList<Point> trees() {
+        ArrayList<Point> trees = new ArrayList<>();
         for (int row = 0; row < HEIGHT; row++) {
             for (int col = 0; col < WIDTH; col++) {
                 if (THINGS[row].charAt(col) == 'T') trees.add(new Point(col, row));
@@ -212,16 +209,16 @@ public class Quadrangle {
     // What's under each tile comes from the GROUND map
     private static int ground(int col, int row) {
         char ch = GROUND[row].charAt(col);
-        return switch (ch) {
-            case '.' -> Ground.grass(col, row);
-            case ',' -> TileSet.PAVING;
-            case ':' -> (col * 7 + row * 3) % 5 == 0 ? TileSet.Q_ASPHALT_2 : TileSet.Q_ASPHALT_1;
-            case 'w' -> TileSet.Q_WALL;
-            case '_' -> TileSet.Q_WALL_BASE;
-            case ' ' -> TileSet.VOID;
-            default -> throw new IllegalArgumentException(
-                    "Unknown ground character '" + ch + "' at column " + col + ", row " + row);
-        };
+        if (ch == '.') return Ground.grass(col, row);
+        if (ch == ',') return TileSet.PAVING;
+        if (ch == ':') {                                    // Asphalt, a little patchy
+            if ((col * 7 + row * 3) % 5 == 0) return TileSet.Q_ASPHALT_2;
+            return TileSet.Q_ASPHALT_1;
+        }
+        if (ch == 'w') return TileSet.Q_WALL;
+        if (ch == '_') return TileSet.Q_WALL_BASE;
+        if (ch == ' ') return TileSet.VOID;
+        throw new IllegalArgumentException("Unknown ground character '" + ch + "' at column " + col + ", row " + row);
     }
 
     // The way back into the building: the main entrance, the same 4-wide doorway as on the other side,

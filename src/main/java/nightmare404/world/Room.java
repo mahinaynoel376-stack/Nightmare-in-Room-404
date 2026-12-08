@@ -1,7 +1,6 @@
 package nightmare404.world;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import nightmare404.entity.Clue;
 import nightmare404.entity.Haze;
@@ -45,10 +44,10 @@ public class Room {
     public boolean fixedScreen = false;
 
     // The monsters in this room (see Encounters); a beaten one stays in the list, marked defeated
-    public final List<Monster> monsters = new ArrayList<>();
+    public final ArrayList<Monster> monsters = new ArrayList<>();
 
     // The clues lying in this room (see story.Quests); a found one stays in the list (Player.clues says which)
-    public final List<Clue> clues = new ArrayList<>();
+    public final ArrayList<Clue> clues = new ArrayList<>();
 
     // A haze over this stairwell's way down, or null (Floor 3's east stairs: see Haze)
     public Haze haze;
@@ -92,8 +91,8 @@ public class Room {
     }
 
     // Every room this screen's doors lead to, each one once
-    public List<Room> linkedRooms() {
-        List<Room> rooms = new ArrayList<>();
+    public ArrayList<Room> linkedRooms() {
+        ArrayList<Room> rooms = new ArrayList<>();
         for (Room r : doorTo) {
             if (r != null && !rooms.contains(r)) rooms.add(r);
         }

@@ -1,6 +1,6 @@
 package nightmare404.world;
 
-import java.util.List;
+import java.util.ArrayList;
 
 import nightmare404.entity.Monster;
 import nightmare404.story.Quest;
@@ -132,7 +132,7 @@ public class Floor {
     }
 
     // True if this floor's way down (or out) is still locked for someone carrying these keys
-    public boolean locked(java.util.Set<String> keys) {
+    public boolean locked(ArrayList<String> keys) {
         if (openWhenBossBeaten) return boss != null && !boss.defeated;
         return exitKey != null && !keys.contains(exitKey);
     }
@@ -180,7 +180,7 @@ public class Floor {
     // Rooms linked by a door must both actually have one, or going through it has nowhere to arrive,
     // and both sides need the same number, so door i always has a door i to lead to. Catch those
     // mistakes now, with a clear message, instead of crashing mid-game.
-    private static void linkAll(Room room, Room hallway, List<Integer> hallDoors, String where) {
+    private static void linkAll(Room room, Room hallway, ArrayList<Integer> hallDoors, String where) {
         if (room.map.doorCount() == 0) {
             throw new IllegalStateException(room.name + " is linked to " + hallway.name + " but its map has no working door");
         }

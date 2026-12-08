@@ -227,14 +227,14 @@ public class EncounterCheck {
                     && gp.notice().contains("won't budge"));
         }
         check("while it's there, Floor 4's way down is shut", f4.locked(p.keys) && f4.lockedNote != null);
-        for (Clue c : f4.quest.clues) p.clues.add(c.id);      // Both of the janitor's pages
+        for (Clue c : f4.quest.clues) p.addClue(c.id);      // Both of the janitor's pages
         putPx(f4west, foot.x, foot.y); ticks(40); hold("U", 250);   // Long enough for its slow wake-up
         check("with both pages, Kai reads the logbook to it, it wakes up, and its battle starts", gp.battleMonster == f4.boss
                 && !golem.asleep() && !golem.waking() && gp.dialogue.said("Let me read you your own words"));
         gp.endBattle(f4.boss, false, 0, p.kits);
         check("gave up against it: it's a boulder again, and the pages are lost again", golem.asleep()
                 && !f4.quest.complete(p.clues) && gp.currentRoom.name.equals("Room 404"));
-        for (Clue c : f4.quest.clues) p.clues.add(c.id);
+        for (Clue c : f4.quest.clues) p.addClue(c.id);
         gp.battleMonster = null;
         putPx(f4west, foot.x, foot.y); ticks(40); hold("U", 250);   // Long enough for its slow wake-up
         check("  read to again, it wakes again", gp.battleMonster == f4.boss);
@@ -259,7 +259,7 @@ public class EncounterCheck {
         putPx(f3.boss.room, f3.boss.x, f3.boss.y); gp.battleMonster = null; ticks(100);   // After the grace period
         check("the Whisperer, without the checkout cards: intangible, mumbling blanks, no battle", gp.battleMonster == null
                 && whisperer.intangible() && gp.dialogue.said("blacked out") && gp.notice().contains("Checkout cards found: 0 of 3"));
-        for (Clue c : f3.quest.clues) p.clues.add(c.id);      // All three checkout cards
+        for (Clue c : f3.quest.clues) p.addClue(c.id);      // All three checkout cards
         put(f3.boss.room, 4, 14); ticks(5);                    // Away from her...
         putPx(f3.boss.room, f3.boss.x, f3.boss.y); ticks(150); // ...and back with the cards
         check("with all three cards, Kai reads her the names, she turns solid, and her battle starts", gp.battleMonster == f3.boss
@@ -294,7 +294,7 @@ public class EncounterCheck {
         check("Floor 3: with the Whisperer still there, the haze won't let the player onto the east stairs",
                 gp.currentRoom.floor == f3 && p.y >= f3foot.y - 16 && gp.notice().contains("haze won't let you through")
                 && gp.dialogue.said("It wants me to go back to the library"));
-        for (Clue c : f3.quest.clues) p.clues.add(c.id);
+        for (Clue c : f3.quest.clues) p.addClue(c.id);
         putPx(f3.boss.room, f3.boss.x, f3.boss.y); gp.battleMonster = null; ticks(150);
         boolean fought = gp.battleMonster == f3.boss;
         gp.endBattle(f3.boss, true, p.health, p.kits);
@@ -350,7 +350,7 @@ public class EncounterCheck {
         check("  ...and he can walk away from it", gp.currentRoom == hall && p.y > stoodAt);
         put(hall, 7, 10); hold("D", 120);
         check("  the locked front doors stop him too", gp.currentRoom == hall && hall.map.doorTouching(p.solidArea) == null);
-        for (Clue c : f1.quest.clues) p.clues.add(c.id);
+        for (Clue c : f1.quest.clues) p.addClue(c.id);
         putPx(hall, odoor.x + 8, odoor.y + 64); hold("U", 60);
         check("Floor 1: with all three, Kai recites what he's learned, and the office door opens", gp.currentRoom == office
                 && gp.dialogue.said("And the yearbook. You scratched out their faces"));

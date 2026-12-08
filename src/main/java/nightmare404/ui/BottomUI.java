@@ -12,7 +12,6 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 
-import nightmare404.battle.BattleScreen;
 import nightmare404.entity.Player;
 import nightmare404.main.GamePanel;
 import nightmare404.story.Line;
