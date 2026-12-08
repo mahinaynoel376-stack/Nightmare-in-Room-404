@@ -93,16 +93,30 @@ public class Stairs {
         int outerWall = mirror(side, 1);     // The end of the building
         int innerWall = mirror(side, 13);    // Where the hallway meets the stairwell
         int leftWall = Math.min(outerWall, innerWall), rightWall = Math.max(outerWall, innerWall);
-        int hall0 = west ? innerWall + 1 : 0, hall1 = west ? LAST : innerWall - 1;   // The hallway part
+        // The columns of the hallway part, of the inside of the building, and of the wall's face:
+        // all to the right of the stairwell on the west side, to its left on the east side
+        int hall0 = 0;
+        int hall1 = innerWall - 1;
+        int inside0 = 0;
+        int inside1 = outerWall - 1;
+        int face0 = 0;
+        int face1 = innerWall;
+        if (west) {
+            hall0 = innerWall + 1;
+            hall1 = LAST;
+            inside0 = outerWall + 1;
+            inside1 = LAST;
+            face0 = innerWall;
+            face1 = LAST;
+        }
 
         MapBuilder b = new MapBuilder(Hallway.WIDTH, TileMap.ROWS);
         b.fill(TileMap.LAYER_FLOOR, 0, 0, LAST, TileMap.ROWS - 1, TileSet.VOID);
 
         // The hallway part keeps the hallway's wall (rows 3-6); the stairwell's back wall is higher
         // (rows 1-4), with floor in front of it (rows 5-6). The corridor runs through both.
-        int inside0 = west ? outerWall + 1 : 0, inside1 = west ? LAST : outerWall - 1;
         int well0 = leftWall + 1, well1 = rightWall - 1;     // The stairwell's own columns
-        Hallway.wallFace(b, Hallway.CAP_ROW, west ? innerWall : 0, west ? LAST : innerWall);
+        Hallway.wallFace(b, Hallway.CAP_ROW, face0, face1);
         Hallway.wallFace(b, TOWER_CAP, well0, well1);
         b.fill(TileMap.LAYER_FLOOR, well0, TOWER_CAP + 4, well1, Hallway.CORRIDOR_TOP - 1, TileSet.FLOOR);
         Hallway.corridor(b, inside0, inside1);
