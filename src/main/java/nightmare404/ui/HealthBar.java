@@ -1,5 +1,6 @@
 package nightmare404.ui;
 
+import nightmare404.battle.Sprites;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
@@ -8,9 +9,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
-import java.net.URL;
 
-import javax.imageio.ImageIO;
 
 // Every health bar in the game, drawn from the pixel-art frames in src/main/resources/ui:
 //   hp_lead_1.png ... hp_lead_7.png    the player's (PLAYER): a heart that drains along with the bar
@@ -37,18 +36,9 @@ public class HealthBar {
         this.plainColor = plainColor;
         BufferedImage[] full = new BufferedImage[FRAMES];
         for (int i = 0; i < FRAMES; i++) {
-            String path = "/ui/" + file + "_" + (i + 1) + ".png";
-            URL url = HealthBar.class.getResource(path);
-            if (url == null) {
-                System.err.println("Could not find " + path);
-                continue;
-            }
-            try {
-                full[i] = ImageIO.read(url);
-            } catch (Exception e) {
-                System.err.println("Could not load " + path + ": " + e.getMessage());
-                continue;
-            }
+            String path = "/ui/" + file + "_" + (i + 1);
+            full[i] = Sprites.get(path, true);
+            if (full[i] == null) continue;
             Rectangle drawn = drawnPart(full[i]);
             if (drawn != null) {
                 if (box == null) box = drawn;

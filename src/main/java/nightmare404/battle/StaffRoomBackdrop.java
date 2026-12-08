@@ -164,7 +164,7 @@ public class StaffRoomBackdrop extends Backdrop {
                 Path2D q = new Path2D.Double();
                 q.moveTo(px(vpx, vpy, xb0, y0), y0); q.lineTo(px(vpx, vpy, xb1, y0), y0);
                 q.lineTo(px(vpx, vpy, xb1, y1), y1); q.lineTo(px(vpx, vpy, xb0, y1), y1); q.closePath();
-                g.setColor(Math.floorMod(ri + ci, 2) == 0 ? new Color(70, 78, 64) : new Color(54, 60, 50));
+                g.setColor((ri + ci) % 2 == 0 ? new Color(70, 78, 64) : new Color(54, 60, 50));
                 g.fill(q);
             }
         }

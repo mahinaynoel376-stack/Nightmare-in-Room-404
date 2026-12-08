@@ -1,13 +1,11 @@
 package nightmare404.entity;
 
+import nightmare404.battle.Sprites;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
-import javax.imageio.ImageIO;
 
 import nightmare404.battle.EnemyDef;
 import nightmare404.main.Settings;
@@ -233,11 +231,8 @@ public class TreeMonster extends Hunter {
         BufferedImage tree = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = tree.createGraphics();
         for (int i = 0; i < 4; i++) {
-            try (InputStream in = TreeMonster.class.getResourceAsStream("/tiles/props/tree_" + i + ".png")) {
-                if (in != null) g.drawImage(ImageIO.read(in), (i % 2) * 32, (i / 2) * 32, null);
-            } catch (IOException e) {
-                System.err.println("Could not load tree_" + i + ".png: " + e.getMessage());
-            }
+            BufferedImage quarter = Sprites.get("/tiles/props/tree_" + i, true);
+            if (quarter != null) g.drawImage(quarter, (i % 2) * 32, (i / 2) * 32, null);
         }
         g.dispose();
         plainTree = tree;

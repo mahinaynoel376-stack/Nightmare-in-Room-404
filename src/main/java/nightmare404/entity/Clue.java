@@ -1,13 +1,12 @@
 package nightmare404.entity;
 
+import nightmare404.battle.Sprites;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
-import java.io.InputStream;
 
-import javax.imageio.ImageIO;
 
 import nightmare404.story.Line;
 import nightmare404.world.Room;
@@ -40,11 +39,7 @@ public class Clue {
 
     // tiles/clues/<id>.png, if there is one
     private static BufferedImage picture(String id) {
-        try (InputStream in = Clue.class.getResourceAsStream("/tiles/clues/" + id + ".png")) {
-            return in == null ? null : ImageIO.read(in);
-        } catch (Exception e) {
-            return null;
-        }
+        return Sprites.get("/tiles/clues/" + id, false);
     }
 
     // Where standing picks it up: the middle of its tile

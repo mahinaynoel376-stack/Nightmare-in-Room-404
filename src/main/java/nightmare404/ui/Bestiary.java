@@ -27,7 +27,7 @@ import nightmare404.battle.Sprites;
 //
 // The lists come from the monsters' files, one per place (FourthFloorEnemies, LibraryEnemies...),
 // in the order they're met, the boss last. A new monster goes in its place's list here too.
-public final class Bestiary {
+public class Bestiary {
     public static final String[] PLACES = {"Floor 4: the classrooms", "Floor 3: the library",
             "Floor 2: the labs", "Floor 1: the offices", "Outside: the quadrangle"};
 
@@ -48,7 +48,6 @@ public final class Bestiary {
 
     private static final HashMap<String, BufferedImage> silhouettes = new HashMap<>();   // Made once per picture
 
-    private Bestiary() { }
 
     // The monsters of place number `place` (0: Floor 4 ... 4: Outside)
     public static ArrayList<EnemyDef> monsters(int place) {
@@ -145,7 +144,14 @@ public final class Bestiary {
         centred(g, met ? enemy.name : "???", x, y + PHOTO_H + 34);
         g.setFont(STATUS);
         int beaten = Records.timesBeaten(enemy.name);
-        String status = !met ? "Not met yet" : beaten == 0 ? "Met" : beaten == 1 ? "Beaten once" : "Beaten " + beaten + " times";
+        String status = "Beaten " + beaten + " times";
+        if (!met) {
+            status = "Not met yet";
+        } else if (beaten == 0) {
+            status = "Met";
+        } else if (beaten == 1) {
+            status = "Beaten once";
+        }
         centred(g, status, x, y + PHOTO_H + 54);
         g.dispose();
     }
@@ -155,11 +161,12 @@ public final class Bestiary {
         BufferedImage shape = silhouettes.get(key);
         if (shape != null) return shape;
         shape = new BufferedImage(picture.getWidth(), picture.getHeight(), BufferedImage.TYPE_INT_ARGB);
-        int dark = SHADOW.getRGB() & 0x00FFFFFF;
         for (int py = 0; py < picture.getHeight(); py++) {
             for (int px = 0; px < picture.getWidth(); px++) {
-                int alpha = (picture.getRGB(px, py) >>> 24) & 0xFF;
-                shape.setRGB(px, py, (alpha << 24) | dark);
+                // Each pixel: the shadow's colour, as see-through as the picture is there
+                int alpha = new Color(picture.getRGB(px, py), true).getAlpha();
+                Color dark = new Color(SHADOW.getRed(), SHADOW.getGreen(), SHADOW.getBlue(), alpha);
+                shape.setRGB(px, py, dark.getRGB());
             }
         }
         silhouettes.put(key, shape);

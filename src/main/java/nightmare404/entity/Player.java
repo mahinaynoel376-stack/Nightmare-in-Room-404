@@ -1,15 +1,14 @@
 package nightmare404.entity;
 
+import java.awt.RenderingHints;
+import nightmare404.battle.Sprites;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
-import javax.imageio.ImageIO;
 
 import nightmare404.audio.Sound;
 import nightmare404.battle.BattleScreen;
@@ -212,23 +211,12 @@ public class Player {
     }
 
     public void getPlayerImage() {
-        try (InputStream is = getClass().getResourceAsStream("/characters/player/down_think_2.png")) {
-            if (is != null) thinking = ImageIO.read(is);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        // Loads e.g. /characters/player/down_walk1.png from src/main/resources
+        thinking = Sprites.get("/characters/player/down_think_2", false);
+        // Loads e.g. /characters/player/down_walk1.png from src/main/resources (see battle.Sprites)
         for (int d = 0; d < DIRECTIONS.length; d++) {
             for (int f = 0; f < FRAMES.length; f++) {
-                String path = "/characters/player/" + DIRECTIONS[d] + "_" + FRAMES[f] + ".png";
-                try (InputStream is = getClass().getResourceAsStream(path)) {
-                    if (is == null) {
-                        throw new IllegalStateException("Missing player sprite: " + path);
-                    }
-                    sprites[d][f] = ImageIO.read(is);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+                String path = "/characters/player/" + DIRECTIONS[d] + "_" + FRAMES[f];
+                sprites[d][f] = Sprites.get(path, true);
             }
         }
     }
@@ -505,8 +493,7 @@ public class Player {
         int w = (int) Math.round(ts * DRAW_SCALE);
         int h = (int) Math.round(ts * 2 * DRAW_SCALE);
         Graphics2D g = (Graphics2D) g2d.create();
-        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
-                java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);   // (Smooth, so no pixel rows go missing)
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);   // (Smooth, so no pixel rows go missing)
         g.drawImage(image, left + (ts - w) / 2, top + ts * 2 - h, w, h, null);
         g.dispose();
     }

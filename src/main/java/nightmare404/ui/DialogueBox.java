@@ -186,7 +186,7 @@ public class DialogueBox {
         }
         if (shown >= current.text.length()) visible = text.length();
         int lineY = y + 34;
-        ArrayList<String> lines = wrap(text, fm, X + W - 24 - textX);
+        ArrayList<String> lines = TextWrap.wrap(text, fm, X + W - 24 - textX);
         for (int i = 0; i < lines.size(); i++) {
             if (visible <= 0) break;
             String line = lines.get(i);
@@ -227,27 +227,5 @@ public class DialogueBox {
         }
         g2.drawImage(img, x + (size - w) / 2, y + (size - h) / 2, w, h, null);
         g2.dispose();
-    }
-
-    // Splits text into lines no wider than width pixels, breaking between words (and at each \n)
-    public static ArrayList<String> wrap(String text, FontMetrics fm, int width) {
-        ArrayList<String> lines = new ArrayList<String>();
-        String[] paragraphs = text.split("\n");
-        for (int p = 0; p < paragraphs.length; p++) {
-            String line = "";
-            String[] words = paragraphs[p].split(" ");
-            for (int i = 0; i < words.length; i++) {
-                String longer = words[i];
-                if (!line.isEmpty()) longer = line + " " + words[i];
-                if (fm.stringWidth(longer) > width && !line.isEmpty()) {
-                    lines.add(line);
-                    line = words[i];
-                } else {
-                    line = longer;
-                }
-            }
-            lines.add(line);
-        }
-        return lines;
     }
 }

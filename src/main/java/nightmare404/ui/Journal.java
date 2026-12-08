@@ -62,7 +62,9 @@ public class Journal {
 
     // A or D: the page before or after
     public void turn(int step) {
-        page = Math.floorMod(page + step, PAGES.length);
+        page = page + step;
+        if (page < 0) page = PAGES.length - 1;          // (Round from the first page to the last, and back)
+        if (page >= PAGES.length) page = 0;
     }
 
     public int page() {
@@ -71,7 +73,11 @@ public class Journal {
 
     public void move(int step) {
         int n = found().size();
-        if (n > 0) selected = Math.floorMod(selected + step, n);
+        if (n > 0) {
+            selected = selected + step;
+            if (selected < 0) selected = n - 1;
+            if (selected >= n) selected = 0;
+        }
     }
 
     // The clue chosen to read again, or null if none has been found
@@ -146,9 +152,12 @@ public class Journal {
             ly += 22;
             g.setFont(ENTRY);
             SubjectZero zero = world.finalBoss;
-            String status = zero != null && zero.defeated ? "Subject Zero is gone."
-                    : zero != null && zero.awake() ? "Every tree is down. Subject Zero is awake."
-                    : "Trees still standing: " + world.treesLeft() + " of " + world.trees().size();
+            String status = "Trees still standing: " + world.treesLeft() + " of " + world.trees().size();
+            if (zero != null && zero.defeated) {
+                status = "Subject Zero is gone.";
+            } else if (zero != null && zero.awake()) {
+                status = "Every tree is down. Subject Zero is awake.";
+            }
             g.drawString(status, x + 80, ly);
         }
 
@@ -220,8 +229,12 @@ public class Journal {
                 String title = Story.endingTitle(remembered);
                 int times = Records.timesReached(title);
                 g.setColor(times > 0 ? INK : FADED);
-                String line = times == 0 ? "???"
-                        : title + "  (" + (times == 1 ? "once" : times + " times") + ", first on " + Records.firstReached(title) + ")";
+                String line = "???";                    // (Not reached yet)
+                if (times > 0) {
+                    String howOften = times + " times";
+                    if (times == 1) howOften = "once";
+                    line = title + "  (" + howOften + ", first on " + Records.firstReached(title) + ")";
+                }
                 g.drawString(line, x + 80, ly);
                 ly += 22;
             }

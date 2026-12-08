@@ -1,5 +1,6 @@
 package nightmare404.ui;
 
+import java.util.Random;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.MultipleGradientPaint.CycleMethod;
@@ -18,7 +19,7 @@ import nightmare404.world.Room;
 //   Outside (the quadrangle) is left as it is.
 //
 // Change the numbers below to make it lighter or darker (0 = no darkness, 1 = black).
-public final class Lighting {
+public class Lighting {
     private static final float HALLWAY_LIGHTS_ON = 0.12f;    // The hallway, lights on
     private static final float HALLWAY_LIGHTS_OFF = 0.62f;   // ...and when they cut out
     private static final float ROOM_NEAR = 0.30f;            // A room, around the player...
@@ -28,7 +29,6 @@ public final class Lighting {
     private static final int STRETCH = 150;      // A flicker can come once in every stretch of 150 frames (2.5 s)
     private static final int[] NIGHT = {6, 8, 18};   // The dark is a little blue
 
-    private Lighting() { }
 
     // Darkens a view `width` x `height` pixels for the player in `room`, standing at (playerX, playerY)
     // on screen. ticks: frames since the game began (the flicker follows them).
@@ -48,30 +48,24 @@ public final class Lighting {
 
     // How dark the hallway is at this frame. In about half the 2.5-second stretches there's a burst,
     // at a random moment and 0.2-0.7 seconds long, where every few frames the lights are off or on
-    // at random. The rest of the time they're steady. (The same frame always gives the same answer.)
+    // at random. The rest of the time they're steady.
+    // The random numbers come from a Random made with the stretch's number as its seed: the same seed
+    // always gives the same numbers, so the same frame always gives the same answer.
     public static float hallwayDarkness(long ticks) {
         if (!Settings.flicker) return HALLWAY_LIGHTS_ON;   // Turned off on the main menu's Options
-        long stretch = mix(ticks / STRETCH);
-        boolean burstHere = (stretch & 1) == 0;
-        int start = (int) Math.floorMod(stretch >> 8, (long) STRETCH - 45);
-        int length = 12 + (int) Math.floorMod(stretch >> 24, 31L);
-        int at = (int) Math.floorMod(ticks, (long) STRETCH);
+        Random stretch = new Random(ticks / STRETCH);
+        boolean burstHere = stretch.nextBoolean();
+        int start = stretch.nextInt(STRETCH - 45);
+        int length = 12 + stretch.nextInt(31);
+        int at = (int) (ticks % STRETCH);                 // How far into its stretch this frame is
         boolean inBurst = burstHere && at >= start && at < start + length;
-        if (inBurst && (mix(ticks / 3) & 1) == 0) return HALLWAY_LIGHTS_OFF;   // Off, for 3 frames
+        if (!inBurst) return HALLWAY_LIGHTS_ON;
+        Random flick = new Random(ticks / 3 + 1000000);   // Off or on, for 3 frames at a time
+        if (flick.nextBoolean()) return HALLWAY_LIGHTS_OFF;
         return HALLWAY_LIGHTS_ON;
     }
 
     private static Color night(float darkness) {
         return new Color(NIGHT[0], NIGHT[1], NIGHT[2], Math.round(darkness * 255));
-    }
-
-    // Scrambles a number (so the flicker looks random but needs nothing stored)
-    private static long mix(long x) {
-        x ^= x >>> 33;
-        x *= 0xff51afd7ed558ccdL;
-        x ^= x >>> 33;
-        x *= 0xc4ceb9fe1a85ec53L;
-        x ^= x >>> 33;
-        return x;
     }
 }

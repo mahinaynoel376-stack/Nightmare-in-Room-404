@@ -1,5 +1,6 @@
 package nightmare404.ui;
 
+import nightmare404.battle.Sprites;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -8,10 +9,8 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.TexturePaint;
 import java.awt.image.BufferedImage;
-import java.io.InputStream;
 import java.util.Random;
 
-import javax.imageio.ImageIO;
 
 // A sheet of old paper: what the janitor's notes, the pages Kai finds (see DialogueBox) and the note
 // in the corner (see QuestTracker) are written on. Aged yellow, grainy, with torn edges that go darker
@@ -20,7 +19,7 @@ import javax.imageio.ImageIO;
 //
 // The torn edge comes from a seed: the same seed gives the same edge every frame, so it doesn't
 // flicker. The grain is a picture that tiles.
-public final class OldPaper {
+public class OldPaper {
     public static final Color INK = new Color(40, 30, 22);           // Dark brown-black, like old pen
     public static final Color LABEL = new Color(200, 172, 122);      // A darker strip of paper, for a title tab
     private static final Color PAPER = new Color(222, 202, 156);     // (If the grain picture is missing)
@@ -35,7 +34,6 @@ public final class OldPaper {
     private static BufferedImage grain;
     private static boolean loaded;
 
-    private OldPaper() { }
 
     // The sheet, filling (x, y, w, h). rough: how deep the tears go (in pixels). ruled: faint lines,
     // starting firstRule pixels down, every gap pixels.
@@ -141,11 +139,7 @@ public final class OldPaper {
     private static BufferedImage grain() {
         if (!loaded) {
             loaded = true;
-            try (InputStream in = OldPaper.class.getResourceAsStream("/ui/paper_grain.png")) {
-                if (in != null) grain = ImageIO.read(in);
-            } catch (Exception e) {
-                grain = null;
-            }
+            grain = Sprites.get("/ui/paper_grain", false);
         }
         return grain;
     }

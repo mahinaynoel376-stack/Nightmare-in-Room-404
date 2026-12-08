@@ -1,12 +1,11 @@
 package nightmare404.entity;
 
+import nightmare404.battle.Sprites;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
-import java.io.InputStream;
 
-import javax.imageio.ImageIO;
 
 import nightmare404.world.Room;
 
@@ -27,11 +26,7 @@ public class NightLog {
         this.x = col * ts;
         this.y = row * ts;
         this.ts = ts;
-        try (InputStream in = NightLog.class.getResourceAsStream("/tiles/classroom/night_log.png")) {
-            if (in != null) picture = ImageIO.read(in);
-        } catch (Exception e) {
-            picture = null;             // (No picture: it's drawn as a plain rectangle)
-        }
+        picture = Sprites.get("/tiles/classroom/night_log", false);   // (None: it's drawn as a plain rectangle)
     }
 
     // Where standing picks it up: the desk's tile, and a little way round it

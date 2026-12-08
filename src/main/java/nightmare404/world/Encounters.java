@@ -1,5 +1,6 @@
 package nightmare404.world;
 
+import java.awt.Point;
 import nightmare404.battle.EnemyDef;
 import nightmare404.battle.FourthFloorEnemies;
 import nightmare404.battle.LaboratoryEnemies;
@@ -155,7 +156,7 @@ public class Encounters {
         // ---------- Outside: the quadrangle's trees ----------
         // (On Normal only the first NORMAL_TREES of them are alive; the rest are just trees.)
         int trees = 0;
-        for (java.awt.Point tree : Quadrangle.trees()) {
+        for (Point tree : Quadrangle.trees()) {
             if (!Settings.hard && trees == NORMAL_TREES) break;
             e.add(new TreeMonster(QuadrangleEnemies.HOLLOW_OAK, world.quadrangle, ts, tree.x, tree.y));
             trees++;

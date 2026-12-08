@@ -1,8 +1,9 @@
 package nightmare404.tile;
 
+import java.util.Arrays;
+import java.net.URL;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.InputStream;
 import javax.imageio.ImageIO;
 
 // Every tile image in the game, loaded once and shared by all rooms.
@@ -476,7 +477,7 @@ public class TileSet {
             images[POD_SMASHED_FIRST + i] = load(LAB_DIR + "pod_smashed_" + i + ".png");
         }
 
-        java.util.Arrays.fill(solid, true);
+        Arrays.fill(solid, true);
         for (int id : WALKABLE) {
             solid[id] = false;
         }
@@ -548,11 +549,10 @@ public class TileSet {
     }
 
     private BufferedImage load(String path) {
-        try (InputStream is = getClass().getResourceAsStream(path)) {
-            if (is == null) {
-                throw new IllegalStateException("Missing tile: " + path);
-            }
-            return ImageIO.read(is);
+        URL url = TileSet.class.getResource(path);
+        if (url == null) throw new IllegalStateException("Missing tile: " + path);
+        try {
+            return ImageIO.read(url);
         } catch (IOException e) {
             throw new IllegalStateException("Can't read tile: " + path, e);
         }

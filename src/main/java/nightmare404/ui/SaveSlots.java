@@ -11,7 +11,7 @@ import nightmare404.main.SaveGame;
 // The save slots' boxes, one under the other: each says what's saved in it (where, the difficulty,
 // health and clues, and when), or "Empty". The pause menu's Save and the main menu's Load Game both
 // draw them (see PauseMenu and LoadScreen).
-public final class SaveSlots {
+public class SaveSlots {
     public static final int BOX_H = 72, GAP = 12;
     public static final int HEIGHT = SaveGame.SLOTS * BOX_H + (SaveGame.SLOTS - 1) * GAP;   // All of them
 
@@ -25,7 +25,6 @@ public final class SaveSlots {
     private static final Color PALE = new Color(206, 200, 184);
     private static final Color DIM = new Color(130, 124, 112);
 
-    private SaveSlots() { }
 
     // Draws the boxes w pixels wide, the first one's top-left at (x, y). selected: the chosen slot (1 to SLOTS).
     public static void draw(Graphics2D g, int x, int y, int w, int selected) {

@@ -7,7 +7,7 @@ import nightmare404.battle.Attack;
 import nightmare404.battle.EnemyDef;
 
 // The choices on the main menu (see MainMenu). They last until the game is closed.
-public final class Settings {
+public class Settings {
     // Where the game keeps its files (the saved game, see SaveGame, and the records, see Records): a
     // ".nightmare404" folder in the player's home folder (on Windows, Users/<name>/.nightmare404).
     // Not next to the game itself: a JAR can't be written into, and an installed EXE's folder usually
@@ -72,5 +72,4 @@ public final class Settings {
         return percent <= 0 ? "Off" : percent + "%";
     }
 
-    private Settings() { }
 }

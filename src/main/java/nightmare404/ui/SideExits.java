@@ -12,11 +12,10 @@ import nightmare404.world.Room;
 // (West, Entrance, East), where walking off the side takes you to the next one. New players easily
 // miss that the library carries on to the left and right, so each open side gets a gently pulsing
 // arrow with the name of the part it leads to. (Hallways scroll as you walk, so they don't need any.)
-public final class SideExits {
+public class SideExits {
     private static final Font LABEL = new Font(Font.SANS_SERIF, Font.BOLD, 12);
     private static final Color SHADE = new Color(8, 6, 6, 170);
 
-    private SideExits() { }
 
     // Draws the arrows for this room. width, height: the play area (the screen above the bottom bar).
     public static void draw(Graphics2D g2d, Room room, long ticks, int width, int height) {

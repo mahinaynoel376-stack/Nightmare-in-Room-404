@@ -56,10 +56,14 @@ public class PauseMenu {
     // W or S: the line, or the slot, above or below
     public void move(int step) {
         if (choosingSlot) {
-            slot = Math.floorMod(slot - 1 + step, SaveGame.SLOTS) + 1;
+            slot = slot + step;
+            if (slot < 1) slot = SaveGame.SLOTS;
+            if (slot > SaveGame.SLOTS) slot = 1;
             askingToOverwrite = false;
         } else {
-            selected = Math.floorMod(selected + step, ITEMS.length);
+            selected = selected + step;
+            if (selected < 0) selected = ITEMS.length - 1;
+            if (selected >= ITEMS.length) selected = 0;
         }
         message = "";
     }

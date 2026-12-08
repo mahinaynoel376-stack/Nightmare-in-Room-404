@@ -206,7 +206,9 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
     private void showPicking(boolean show) {
         picking = show;
         hover = -1;
-        sel = show ? (Settings.hard ? 1 : 0) : START;
+        sel = START;
+        if (show && Settings.hard) sel = 1;           // (The difficulty chosen last time)
+        if (show && !Settings.hard) sel = 0;
     }
 
     private void showOptions(boolean show) {
@@ -254,9 +256,15 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
         g.setPaint(new GradientPaint(0, 0, new Color(10, 18, 16), 1280, 0, new Color(15, 26, 23)));
         g.fill(view);
         g.setColor(new Color(26, 40, 36));
-        for (int x = Math.floorDiv(left, 66) * 66; x < right; x += 66) g.fillRect(x, top, 62, 560 - top);   // lockers
+        int firstX = 0;                                  // The lockers, every 66 px, starting left of the window
+        while (firstX > left) firstX -= 66;
+        for (int x = firstX; x < right; x += 66) g.fillRect(x, top, 62, 560 - top);
         g.setColor(new Color(0, 0, 0, 150));
-        for (int y = 140 + Math.floorDiv(top - 140, 140) * 140; y < 560; y += 140) if (y > top) g.fillRect(left, y, view.width, 4);
+        int firstY = 0;                                  // Their shelves, every 140 px
+        while (firstY > top) firstY -= 140;
+        for (int y = firstY; y < 560; y += 140) {
+            if (y > top) g.fillRect(left, y, view.width, 4);
+        }
         g.setPaint(new GradientPaint(0, 560, new Color(13, 21, 19), 0, Math.max(720, bottom), new Color(3, 5, 5)));
         g.fillRect(left, 560, view.width, bottom - 560);                          // floor
         g.setColor(new Color(0, 0, 0)); g.fillRect(left, 558, view.width, 3);
@@ -279,7 +287,7 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
 
     private void drawMenu(Graphics2D g) {
         String[] lines = lines();
-        java.util.Arrays.fill(hit, null);
+        for (int i = 0; i < hit.length; i++) hit[i] = null;
         if (options || picking) {
             g.setFont(new Font("Monospaced", Font.BOLD, 20)); g.setColor(TAPE);
             g.drawString(picking ? "DIFFICULTY" : "OPTIONS", 80, 310);
@@ -290,7 +298,13 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
             hit[i] = new Rectangle(50, y - 34, 470, 54);
             if (on) { g.setColor(BLOOD); g.fillRect(56, y - 14, 26, 5); }
             g.setFont(new Font("Monospaced", Font.PLAIN, 32));
-            g.setColor(on ? Color.WHITE : enabled(i) ? INK : GREYED);
+            if (on) {
+                g.setColor(Color.WHITE);
+            } else if (enabled(i)) {
+                g.setColor(INK);
+            } else {
+                g.setColor(GREYED);
+            }
             g.drawString(lines[i], on ? 96 : 80, y);
             if (i == sel) {                                     // what the chosen line does, under it
                 g.setFont(new Font("Monospaced", Font.PLAIN, 17)); g.setColor(DIM);

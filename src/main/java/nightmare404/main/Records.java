@@ -4,11 +4,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Properties;
 
 // The records: everything the player has met, found and reached in every game ever played on this
@@ -18,10 +15,9 @@ import java.util.Properties;
 //   endings    every ending reached, how many times, and the day it was first reached
 // They're kept in records.properties in Settings.dataFolder (a plain text file of "key=value" lines),
 // written again after every change, so quitting the game, or starting a new one, never loses them.
-public final class Records {
+public class Records {
     private static Properties data;     // Read from the file the first time it's needed
 
-    private Records() { }
 
     private static File file() {
         return new File(Settings.dataFolder, "records.properties");
@@ -33,8 +29,10 @@ public final class Records {
             data = new Properties();
             File f = file();
             if (f.isFile()) {
-                try (InputStream in = new FileInputStream(f)) {
+                try {
+                    FileInputStream in = new FileInputStream(f);
                     data.load(in);
+                    in.close();
                 } catch (IOException e) {
                     System.err.println("Could not read the records: " + e.getMessage());
                 }
@@ -45,8 +43,10 @@ public final class Records {
 
     private static void write() {
         Settings.dataFolder.mkdirs();
-        try (OutputStream out = new FileOutputStream(file())) {
+        try {
+            FileOutputStream out = new FileOutputStream(file());
             data().store(out, "Nightmare in Room 404: what you've met, found and reached");
+            out.close();
         } catch (IOException e) {
             System.err.println("Could not save the records: " + e.getMessage());
         }
@@ -56,7 +56,9 @@ public final class Records {
     private static ArrayList<String> list(String key) {
         String line = data().getProperty(key, "");
         if (line.isEmpty()) return new ArrayList<>();
-        return new ArrayList<>(Arrays.asList(line.split("\\|")));
+        ArrayList<String> list = new ArrayList<String>();
+        for (String part : line.split("\\|")) list.add(part);
+        return list;
     }
 
     private static void addToList(String key, String item) {

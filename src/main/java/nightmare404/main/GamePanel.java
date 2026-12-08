@@ -32,6 +32,7 @@ import nightmare404.ui.LocationSign;
 import nightmare404.ui.PauseMenu;
 import nightmare404.ui.QuestTracker;
 import nightmare404.ui.SideExits;
+import nightmare404.ui.TextWrap;
 import nightmare404.ui.WakeUp;
 import nightmare404.world.Room;
 import nightmare404.world.World;
@@ -196,11 +197,16 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     }
 
     private void releaseKeys() {
+        stopWalking();
+        sprintPressed = false;
+    }
+
+    // As if W, A, S and D were let go
+    private void stopWalking() {
         upPressed = false;
         downPressed = false;
         leftPressed = false;
         rightPressed = false;
-        sprintPressed = false;
     }
 
     public void enterRoom(Room room) {
@@ -305,7 +311,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
             return;
         }
         if (dialogue.isOpen()) {         // The world waits while someone's talking
-            upPressed = downPressed = leftPressed = rightPressed = false;
+            stopWalking();
             dialogue.update(advance || space);
             talking = true;
             return;
@@ -342,7 +348,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
             if (unlock) lastStand.dropTarget();
             if (item > 0) lastStand.useItem(item);
             for (char c : letters) lastStand.type(c);
-            if (lastStand.focused()) upPressed = downPressed = leftPressed = rightPressed = false;
+            if (lastStand.focused()) stopWalking();
         }
 
         ticks++;
@@ -810,20 +816,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         g.setComposite(AlphaComposite.SrcOver.derive(Math.min(1f, noticeTicks / 30f)));
         g.setFont(NOTICE_FONT);
         FontMetrics fm = g.getFontMetrics();
-        java.util.List<String> lines = new ArrayList<>();
-        for (String paragraph : notice.split("\n")) {   // "\n" starts a new line; long lines wrap
-            StringBuilder line = new StringBuilder();
-            for (String word : paragraph.split(" ")) {
-                String trial = line.length() == 0 ? word : line + " " + word;
-                if (fm.stringWidth(trial) > screenWidth - 120 && line.length() > 0) {
-                    lines.add(line.toString());
-                    line = new StringBuilder(word);
-                } else {
-                    line = new StringBuilder(trial);
-                }
-            }
-            lines.add(line.toString());
-        }
+        ArrayList<String> lines = TextWrap.wrap(notice, fm, screenWidth - 120);
         int w = 0;
         for (String l : lines) w = Math.max(w, fm.stringWidth(l));
         w += 32;

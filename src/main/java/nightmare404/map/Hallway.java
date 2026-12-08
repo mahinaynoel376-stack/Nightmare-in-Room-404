@@ -219,8 +219,16 @@ public class Hallway {
     private static void place(MapBuilder b, Random random, ArrayList<int[]> placed, int[] choices, int count, boolean blocks) {
         for (int tries = 0; count > 0 && tries < 500; tries++) {
             int col = 1 + random.nextInt(WIDTH - 2);
-            int row = blocks ? (random.nextBoolean() ? CORRIDOR_TOP : CORRIDOR_BOTTOM)
-                             : CORRIDOR_TOP + random.nextInt(CORRIDOR_BOTTOM - CORRIDOR_TOP + 1);
+            int row;
+            if (blocks) {                       // Against the top or the bottom wall
+                if (random.nextBoolean()) {
+                    row = CORRIDOR_TOP;
+                } else {
+                    row = CORRIDOR_BOTTOM;
+                }
+            } else {                            // Anywhere along the corridor
+                row = CORRIDOR_TOP + random.nextInt(CORRIDOR_BOTTOM - CORRIDOR_TOP + 1);
+            }
             if (b.get(TileMap.LAYER_OBJECTS, col, row) != TileMap.EMPTY || nextTo(placed, col, row)) continue;
             if (blocks && (col < 2 || col > LAST - 2 || inFrontOfOpening(b, col, row))) continue;
             b.set(TileMap.LAYER_OBJECTS, col, row, choices[random.nextInt(choices.length)]);

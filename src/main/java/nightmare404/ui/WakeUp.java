@@ -1,5 +1,6 @@
 package nightmare404.ui;
 
+import java.net.URL;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
@@ -10,9 +11,9 @@ import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.InputStream;
 import javax.imageio.ImageIO;
 
+import nightmare404.entity.Player;
 import nightmare404.main.GamePanel;
 
 // The opening scene, before anything is said: Kai wakes up at his desk in Room 404.
@@ -69,9 +70,10 @@ public class WakeUp {
 
     private BufferedImage load(String name) {
         String path = "/characters/player/" + name + ".png";
-        try (InputStream is = getClass().getResourceAsStream(path)) {
-            if (is == null) throw new IllegalStateException("Missing sprite: " + path);
-            return ImageIO.read(is);
+        URL url = WakeUp.class.getResource(path);
+        if (url == null) throw new IllegalStateException("Missing sprite: " + path);
+        try {
+            return ImageIO.read(url);
         } catch (IOException e) {
             throw new IllegalStateException("Can't read " + path, e);
         }
@@ -101,9 +103,18 @@ public class WakeUp {
         int ts = gp.tileSize;
         int x = CHAIR_COL * ts, y = (CHAIR_ROW - 1) * ts;
         if (ticks >= STAND) {                       // Up, and out into the aisle (where the player starts)
-            BufferedImage image = ticks < STEP ? standing : ticks < STEP + 10 ? stepping : ticks < TURN ? facingUp : facingDown;
-            int top = ticks < STEP ? y - 22 : ticks < STEP + 10 ? y - 28 : y - ts;
-            nightmare404.entity.Player.drawSprite(g, image, x, top, ts);   // (The same size as when he walks)
+            BufferedImage image = facingDown;
+            int top = y - ts;
+            if (ticks < STEP) {
+                image = standing;
+                top = y - 22;
+            } else if (ticks < STEP + 10) {
+                image = stepping;
+                top = y - 28;
+            } else if (ticks < TURN) {
+                image = facingUp;
+            }
+            Player.drawSprite(g, image, x, top, ts);   // (The same size as when he walks)
             return;
         }
         BufferedImage image;

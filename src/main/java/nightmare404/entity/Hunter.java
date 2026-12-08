@@ -21,7 +21,8 @@ public class Hunter extends Monster {
 
     // Forgets how it was getting round things, and stops reeling (when it's put back in its place)
     protected void resetHunt() {
-        stuck = sidestep = 0;
+        stuck = 0;
+        sidestep = 0;
         stunned = 0;
     }
 

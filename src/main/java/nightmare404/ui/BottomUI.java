@@ -1,5 +1,6 @@
 package nightmare404.ui;
 
+import java.util.Random;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -242,11 +243,10 @@ public class BottomUI {
 
     // Grey static: 2x2 blocks of random greys, a new pattern every few frames
     private void drawStatic(Graphics2D g, int x, int y) {
-        long seed = gp.ticks / 3;
+        Random random = new Random(gp.ticks / 3);       // (The same pattern for 3 frames)
         for (int by = 0; by < PHOTO_H; by += 2) {
             for (int bx = 0; bx < PHOTO_W; bx += 2) {
-                seed = seed * 6364136223846793005L + 1442695040888963407L;
-                int v = 30 + (int) ((seed >>> 33) % 120);
+                int v = 30 + random.nextInt(120);
                 g.setColor(new Color(v, v, v));
                 g.fillRect(x + bx, y + by, 2, 2);
             }

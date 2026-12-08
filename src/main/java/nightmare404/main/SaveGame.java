@@ -5,8 +5,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.time.LocalDateTime;
 import java.util.Properties;
 
@@ -33,10 +31,9 @@ import nightmare404.world.Room;
 // GamePanel() and then set from the file.
 // It also keeps a few things just for the slot boxes (see summary): when it was saved, where, the
 // health and how many clues were found.
-public final class SaveGame {
+public class SaveGame {
     public static final int SLOTS = 3;
 
-    private SaveGame() { }
 
     public static File file(int slot) {
         return new File(Settings.dataFolder, "save" + slot + ".properties");
@@ -130,8 +127,10 @@ public final class SaveGame {
         p.setProperty("cluesInAll", String.valueOf(gp.director.cluesInAll()));
 
         Settings.dataFolder.mkdirs();
-        try (OutputStream out = new FileOutputStream(file(slot))) {
+        try {
+            FileOutputStream out = new FileOutputStream(file(slot));
             p.store(out, "Nightmare in Room 404: saved game, slot " + slot);
+            out.close();
             return true;
         } catch (IOException e) {
             System.err.println("Could not save the game: " + e.getMessage());
@@ -192,8 +191,10 @@ public final class SaveGame {
     private static Properties read(int slot) {
         if (!exists(slot)) return null;
         Properties p = new Properties();
-        try (InputStream in = new FileInputStream(file(slot))) {
+        try {
+            FileInputStream in = new FileInputStream(file(slot));
             p.load(in);
+            in.close();
             return p;
         } catch (IOException e) {
             System.err.println("Could not read the saved game in slot " + slot + ": " + e.getMessage());

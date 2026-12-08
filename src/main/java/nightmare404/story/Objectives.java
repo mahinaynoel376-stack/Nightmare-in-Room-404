@@ -15,7 +15,6 @@ import nightmare404.world.World;
 // from how things are right now (who's beaten, what's found, what's in Kai's pocket), floor by floor,
 // in the order the floor has to be done. The words are in Story.
 public class Objectives {
-    private Objectives() { }
 
     public static String next(GamePanel gp) {
         Room room = gp.currentRoom;

@@ -200,7 +200,7 @@ public class LabBackdrop extends Backdrop {
                 Path2D q = new Path2D.Double();
                 q.moveTo(px(vpx, vpy, xb0, y0), y0); q.lineTo(px(vpx, vpy, xb1, y0), y0);
                 q.lineTo(px(vpx, vpy, xb1, y1), y1); q.lineTo(px(vpx, vpy, xb0, y1), y1); q.closePath();
-                g.setColor(Math.floorMod(ri + ci, 2) == 0 ? new Color(60, 66, 66) : new Color(46, 50, 50));
+                g.setColor((ri + ci) % 2 == 0 ? new Color(60, 66, 66) : new Color(46, 50, 50));
                 g.fill(q);
                 g.setColor(new Color(20, 22, 22));
                 g.setStroke(new BasicStroke(1));

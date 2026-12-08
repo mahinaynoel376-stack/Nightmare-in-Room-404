@@ -92,7 +92,7 @@ public class QuestTracker {
         FontMetrics labelFm = g2d.getFontMetrics(LABEL);
         int labelW = labelFm.stringWidth("NEXT ") + 2;
         ArrayList<String> nextLines = new ArrayList<String>();
-        if (!next.isEmpty()) nextLines = DialogueBox.wrap(next, g2d.getFontMetrics(HAND), WIDTH - TEXT_X - labelW - 10);
+        if (!next.isEmpty()) nextLines = TextWrap.wrap(next, g2d.getFontMetrics(HAND), WIDTH - TEXT_X - labelW - 10);
 
         int lines = nextLines.size() + rows.size();
         int h = TOP + lines * LINE + 30;

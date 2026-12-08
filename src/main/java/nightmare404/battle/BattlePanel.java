@@ -41,6 +41,7 @@ import nightmare404.audio.Music;
 import nightmare404.audio.Sound;
 import nightmare404.main.GamePanel;
 import nightmare404.main.Settings;
+import nightmare404.ui.TextWrap;
 import nightmare404.ui.HealthBar;
 
 // The word battle's screen: spell words from a 4 x 4 grid of letters to hurt the monster, while it
@@ -1341,7 +1342,7 @@ public class BattlePanel extends JPanel implements ActionListener, KeyListener, 
         int ly = notesY + 10;
         String[] paragraphs = enemy.notes.split("\n");
         for (int p = 0; p < paragraphs.length; p++) {
-            ArrayList<String> lines = wrap(g.getFontMetrics(), paragraphs[p], 214);
+            ArrayList<String> lines = TextWrap.wrap(paragraphs[p], g.getFontMetrics(), 214);
             for (int l = 0; l < lines.size(); l++) {
                 if (ly > 514) break;
                 g.drawString(lines.get(l), 562, ly);
@@ -1603,7 +1604,7 @@ public class BattlePanel extends JPanel implements ActionListener, KeyListener, 
         }
         if (title == null) return;
         g.setFont(new Font(SERIF, Font.PLAIN, 13));
-        ArrayList<String> lines = wrap(g.getFontMetrics(), body, 210);
+        ArrayList<String> lines = TextWrap.wrap(body, g.getFontMetrics(), 210);
         int w = 230;
         int h = 32 + lines.size() * 16;
         int x = Math.min(mouse.x + 14, W - w - 6);
@@ -1678,24 +1679,5 @@ public class BattlePanel extends JPanel implements ActionListener, KeyListener, 
         g.drawString(s, x + 1, y + 2);
         g.setColor(c);
         g.drawString(s, x, y);
-    }
-
-    // Splits text into lines no wider than width
-    static ArrayList<String> wrap(FontMetrics fm, String text, int width) {
-        ArrayList<String> lines = new ArrayList<String>();
-        String line = "";
-        String[] words = text.split(" ");
-        for (int i = 0; i < words.length; i++) {
-            String longer = words[i];
-            if (!line.isEmpty()) longer = line + " " + words[i];
-            if (fm.stringWidth(longer) > width && !line.isEmpty()) {
-                lines.add(line);
-                line = words[i];
-            } else {
-                line = longer;
-            }
-        }
-        if (!line.isEmpty()) lines.add(line);
-        return lines;
     }
 }

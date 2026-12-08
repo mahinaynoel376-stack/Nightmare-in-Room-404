@@ -185,10 +185,10 @@ public class TileMap {
             if (box.intersects(wall)) return true;
         }
 
-        int leftCol = Math.floorDiv(box.x, ts);
-        int rightCol = Math.floorDiv(box.x + box.width - 1, ts);
-        int topRow = Math.floorDiv(box.y, ts);
-        int bottomRow = Math.floorDiv(box.y + box.height - 1, ts);
+        int leftCol = cellOf(box.x);
+        int rightCol = cellOf(box.x + box.width - 1);
+        int topRow = cellOf(box.y);
+        int bottomRow = cellOf(box.y + box.height - 1);
 
         for (int row = topRow; row <= bottomRow; row++) {
             for (int col = leftCol; col <= rightCol; col++) {
@@ -198,6 +198,14 @@ public class TileMap {
             }
         }
         return false;
+    }
+
+    // The column (or row) of the cell this pixel is in. Off the left (or top) of the map, pixels -1 to
+    // -32 are in cell -1, -33 to -64 in cell -2 and so on. (Plain px / ts would put -1 in cell 0,
+    // because Java's division rounds towards zero.)
+    private int cellOf(int px) {
+        if (px < 0) return (px + 1) / ts - 1;
+        return px / ts;
     }
 
     // The door the hitbox is touching, or null

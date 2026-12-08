@@ -8,8 +8,9 @@ import java.util.HashMap;
 
 import javax.imageio.ImageIO;
 
-// The pictures of the monsters and of Kai, loaded once and kept.
-// A name starting with / is a full path in src/main/resources; any other name is in /battle.
+// Loads the game's pictures (.png files in src/main/resources), once each, and keeps them.
+// A name starting with / is a full path in src/main/resources (without the .png); any other name is a
+// monster's or Kai's picture in /battle.
 public class Sprites {
     // Every picture loaded so far. A picture that couldn't be found is kept as null, so it isn't looked for again.
     private static HashMap<String, BufferedImage> pictures = new HashMap<String, BufferedImage>();
