@@ -29,6 +29,9 @@ Run every command from the **project folder** (`GameProd`). Each script **overwr
 | `make_fences_court.py` | the quadrangle's fences (see-through; the side fences as an upright line, corner posts), the side gates, the main gate (brick pillars, iron leaves, chained; and open), and the basketball court: 154 painted tiles and two 2 x 2 hoops. Run it **after** `make_quad_tiles.py` | the asphalt tile |
 | `make_quest_art.py` | Subject Zero, the final boss: awake, striking and hurt (`battle/subject_zero*.png`), and asleep as a heap of leaves | Test Subject X's battle sprites |
 | `make_desk_wakeup.py` | Kai waking up at his desk for the opening scene (`characters/player/desk_*.png`, 6 frames of 64 × 64): asleep and breathing, stirring, sitting up with her eyes shut, then open, looking back | her walking sprites |
+| `make_night_log.py` | the janitor's night log lying on the teacher's desk in Room 404 (`tiles/classroom/night_log.png`, one 32 × 32 tile drawn over the desk) | the teacher's desk tiles (for the preview) |
+| `make_clue_books.py` | the ground floor's three clues as books lying on the floor (`tiles/clues/1F-1..3.png`: the Staff Handbook, the register, the yearbook) | nothing |
+| `make_paper_grain.py` | the grain of the old paper the notes and pages are drawn on (`ui/paper_grain.png`, 128 × 128, tiles without seams) | nothing |
 | `make_treant.py` | the Hollow Oak's 3 battle sprites (`battle/treant*.png`): the quadrangle's tree with eyes, a mouth, arms and roots | the tree tiles in `tiles/props` |
 
 ```bat
@@ -39,6 +42,9 @@ python tools/art/make_library_tiles.py docs/images/floor3-library/library_sheet.
 python tools/art/make_lab_tiles.py     docs/images/floor2-lab/lab_sheet.png docs/images/floor3-library/library_sheet.png src/main/resources/tiles/lab lab_preview.png
 python tools/art/make_ground_tiles.py  docs/images/floor1-ground/ground_sheet.png src/main/resources/tiles/ground ground_preview.png
 python tools/art/make_quad_tiles.py    docs/images/quadrangle/quad_sheet.png src/main/resources/tiles/quad src/main/resources/tiles/ground quad_preview.png
+python tools/art/make_night_log.py   src/main/resources night_log_preview.png
+python tools/art/make_clue_books.py  src/main/resources books_preview.png
+python tools/art/make_paper_grain.py src/main/resources grain_preview.png
 python tools/art/make_treant.py
 python tools/art/make_desk_wakeup.py   desk_preview.png
 python tools/art/make_zero_rising.py   rising_preview.png

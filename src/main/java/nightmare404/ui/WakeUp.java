@@ -104,7 +104,7 @@ public class WakeUp {
         if (ticks >= STAND) {                       // Up, and out into the aisle (where the player starts)
             BufferedImage image = ticks < STEP ? standing : ticks < STEP + 10 ? stepping : ticks < TURN ? facingUp : facingDown;
             int top = ticks < STEP ? y - 22 : ticks < STEP + 10 ? y - 28 : y - ts;
-            g.drawImage(image, x, top, ts, ts * 2, null);
+            nightmare404.entity.Player.drawSprite(g, image, x, top, ts);   // (The same size as when he walks)
             return;
         }
         BufferedImage image;

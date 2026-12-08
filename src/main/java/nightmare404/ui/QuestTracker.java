@@ -17,7 +17,7 @@ import nightmare404.story.Quest;
 import nightmare404.world.Floor;
 import nightmare404.world.World;
 
-// The objective, as a note taped up in the top-right corner: a scrap of lined paper, a little crooked,
+// The objective, as a note taped up in the top-right corner: a torn scrap of old paper, a little crooked,
 // written in pen. On it, top to bottom:
 //   the floor's quest, underlined
 //   NEXT: what to do now, in red pen (see story.Objectives). When it changes, it's highlighted for a
@@ -30,14 +30,10 @@ public class QuestTracker {
     private static final Font HAND = new Font(Font.SERIF, Font.ITALIC, 13);
     private static final Font LABEL = new Font(Font.SANS_SERIF, Font.BOLD, 10);
     private static final Font SMALL = new Font(Font.SANS_SERIF, Font.PLAIN, 10);
-    private static final Color PAPER = new Color(232, 224, 200);
-    private static final Color PAPER_EDGE = new Color(150, 136, 110);
-    private static final Color RULE = new Color(150, 176, 206);     // The ruled lines
-    private static final Color MARGIN = new Color(206, 110, 110);   // The red margin line
-    private static final Color TAPE = new Color(222, 214, 170, 170);
+    private static final Color MARGIN = new Color(190, 90, 80, 150); // The red margin line
     private static final Color INK = new Color(30, 40, 92);         // Blue pen, like the name on the ID card
     private static final Color RED_PEN = new Color(176, 24, 24);
-    private static final Color FADED = new Color(120, 110, 96);
+    private static final Color FADED = new Color(110, 92, 70);
     private static final Color MARKER = new Color(250, 226, 80);    // The highlighter, over a new step
 
     private static final int WIDTH = 240, LINE = 17, TOP = 44;      // Line spacing, and where the first line is
@@ -97,25 +93,13 @@ public class QuestTracker {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.rotate(Math.toRadians(1.5), x + WIDTH / 2.0, y + h / 2.0);     // Taped up a little crooked
 
-        // The paper: a shadow, the sheet with its corner folded down, ruled lines and a red margin
-        g.setColor(new Color(0, 0, 0, 110));
-        g.fillRect(x + 4, y + 4, WIDTH, h);
-        int[] px = {x, x + WIDTH, x + WIDTH, x + WIDTH - 14, x};
-        int[] py = {y, y, y + h - 14, y + h, y + h};
-        g.setColor(PAPER);
-        g.fillPolygon(px, py, 5);
-        g.setColor(PAPER_EDGE);
-        g.drawPolygon(px, py, 5);
-        g.setColor(new Color(204, 194, 166));                            // The folded corner
-        g.fillPolygon(new int[] {x + WIDTH, x + WIDTH - 14, x + WIDTH - 14}, new int[] {y + h - 14, y + h, y + h - 14}, 3);
-        g.setColor(RULE);
-        for (int ly = y + TOP + 4; ly < y + h - 6; ly += LINE) g.drawLine(x + 4, ly, x + WIDTH - 4, ly);
+        // The paper: a torn sheet of old paper (see OldPaper), faintly ruled, with a red margin
+        OldPaper.draw(g, x, y, WIDTH, h, 77, 4, TOP + 4, LINE);
         g.setColor(MARGIN);
-        g.drawLine(x + 22, y + 2, x + 22, y + h - 2);
+        g.drawLine(x + 22, y + 4, x + 22, y + h - 4);
 
         // A strip of tape holding it up
-        g.setColor(TAPE);
-        g.fillRect(x + WIDTH / 2 - 26, y - 6, 52, 13);
+        OldPaper.tape(g, x + WIDTH / 2 + 20, y - 6, 52, 3);
 
         // The quest, underlined
         g.setFont(TITLE);

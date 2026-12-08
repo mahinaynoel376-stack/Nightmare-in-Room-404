@@ -243,7 +243,7 @@ public class EncounterCheck {
         check("  read to again, it wakes again", started == f4.boss);
         gp.endBattle(f4.boss, new BattleResult(true, 80, 3));
         check("won: it drops nothing, and Kai sees the way down is clear", f4.boss.defeated && f4.boss.loot == null
-                && gp.dialogue.said("The stairs down are clear") && gp.notice().contains("way down is clear"));
+                && gp.dialogue.said("the stairs are clear") && gp.notice().contains("way down is clear"));
         check("the way down is open, with no key", !f4.locked(p.keys) && p.keys.isEmpty());
         started = null;
         hold("U", 40);                           // Long enough to climb the flight, not to come back up
@@ -320,8 +320,8 @@ public class EncounterCheck {
         gp.endBattle(assistant, new BattleResult(true, p.health, p.kits));
         check("  beaten, it drops it", assistant.defeated && gp.notice().contains("glints"));
         putPx(chemistry, assistant.x, assistant.y); started = null; ticks(80);
-        check("  picked up: the keycard, and Kai wonders whether to open that door", p.keys.contains("Containment Keycard")
-                && gp.dialogue.said("Do I really want to open that door"));
+        check("  picked up: the keycard, and and the log said he needn't go in", p.keys.contains("Containment Keycard")
+                && gp.dialogue.said("I don't have to go in"));
         putPx(contHall, cdoor.x + 8, cdoor.y + 64); hold("U", 60);
         check("with the keycard, the Containment Lab opens", gp.currentRoom == containment);
         SleepingBoss specimen = (SleepingBoss) f2.boss;
@@ -347,10 +347,16 @@ public class EncounterCheck {
         putPx(hall, odoor.x + 8, odoor.y + 64); hold("U", 60);
         check("Floor 1: the Principal won't see Kai without the floor's three books", gp.currentRoom == hall
                 && gp.dialogue.said("I do not see students without an appointment") && gp.notice().contains("Books found: 0 of 3"));
+        int stoodAt = p.y;
+        check("  the locked door stops him: he isn't left standing on it", hall.map.doorTouching(p.solidArea) == null);
+        hold("D", 30);
+        check("  ...and he can walk away from it", gp.currentRoom == hall && p.y > stoodAt);
+        put(hall, 7, 10); hold("D", 120);
+        check("  the locked front doors stop him too", gp.currentRoom == hall && hall.map.doorTouching(p.solidArea) == null);
         for (Clue c : f1.quest.clues) p.clues.add(c.id);
         putPx(hall, odoor.x + 8, odoor.y + 64); hold("U", 60);
         check("Floor 1: with all three, Kai recites what he's learned, and the office door opens", gp.currentRoom == office
-                && gp.dialogue.said("Is that smart enough for you"));
+                && gp.dialogue.said("And the yearbook. You scratched out their faces"));
         takeBossKey(f1, "Master Key");
         put(hall, 7, 10); hold("D", 120);
         check("Floor 1: with it, it leads outside", gp.currentRoom == gp.world.quadrangle);

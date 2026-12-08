@@ -57,18 +57,24 @@ public class BattleScreen {
     // The player has a limited time to make their move. When it runs out, the word they were spelling
     // is dropped and the monster takes its turn. Weak monsters give plenty of time, strong ones very
     // little: it goes by the monster's health, TURN_MOST seconds for 80 HP or less (the 4th floor's),
-    // a second less for every 4 HP more, and never less than TURN_LEAST (the Principal, at 200 HP).
+    // a second less for every 4 HP more, and never less than TURN_LEAST (the Principal).
     // The clock only runs on the player's turn (not while the monster attacks, nor with the menu open);
     // Shuffle and the items are free, so they don't stop it.
     // (It can be turned off on the main menu's Options: Settings.turnTimer.)
     static final int TURN_MOST = 45, TURN_LEAST = 15;
     static final int TICKS_PER_SECOND = 62;      // The battle's clock ticks every 16 ms
 
+    // The floor bosses were cut to 75% of their health (they were too tanky), but their clock still
+    // goes by the old health, so it's as short as before: Brute 30s, Whisperer 25s, Subject X 23s,
+    // the Principal 15s
+    static final double BOSS_HEALTH = 0.75;
+
     // On Hard it's 20% shorter (Settings.HARD_TIMER), worked out from the monster's Normal health, so its
     // extra health on Hard doesn't cut the clock a second time.
     public static int turnSeconds(EnemyDef enemy) {
         int health = enemy.maxHp();
         if (nightmare404.main.Settings.hard) health = (int) Math.round(health / nightmare404.main.Settings.HARD_HEALTH);
+        if (BOSSES.contains(enemy.name())) health = (int) Math.round(health / BOSS_HEALTH);   // (Their old health)
         int seconds = Math.max(TURN_LEAST, Math.min(TURN_MOST, TURN_MOST - (health - 80) / 4));
         if (nightmare404.main.Settings.hard) seconds = (int) Math.round(seconds * nightmare404.main.Settings.HARD_TIMER);
         return seconds;

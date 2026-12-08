@@ -1,6 +1,5 @@
 package nightmare404.ui;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -33,13 +32,7 @@ public class DialogueBox {
     private static final int X = 16, W = 768, H = 132;  // The box (its y is just above the bottom bar)
     private static final int PORTRAIT = 100;            // The face beside the text
 
-    private static final Color BOX = new Color(8, 6, 6, 235);
-    private static final Color BORDER = new Color(130, 18, 18);
-    private static final Color PALE = new Color(206, 200, 184);
-    private static final Color GOLD = new Color(232, 184, 70);
-    private static final Color PAPER = new Color(226, 218, 196);
-    private static final Color PAPER_LINE = new Color(150, 170, 210);
-    private static final Color INK = new Color(34, 26, 20);
+    private static final Color RED_PEN = new Color(150, 28, 24);   // Tips are written in red pen
     private static final Font TEXT = new Font(Font.SERIF, Font.PLAIN, 18);
     private static final Font THOUGHT = new Font(Font.SERIF, Font.ITALIC, 18);
     private static final Font NAME = new Font(Font.SERIF, Font.BOLD, 15);
@@ -134,28 +127,12 @@ public class DialogueBox {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         int y = bottomBarTop - H - 10;
         Style style = current.style();
-        boolean paper = style == Style.PAPER;
 
-        // The box: dark with a blood-red edge, or a sheet of lined school paper for something written
-        if (paper) {
-            g.setColor(PAPER);
-            g.fillRect(X, y, W, H);
-            g.setColor(PAPER_LINE);
-            for (int ly = y + 34; ly < y + H; ly += 24) g.drawLine(X, ly + 4, X + W, ly + 4);
-            g.setColor(new Color(190, 60, 60));
-            g.drawLine(X + 40, y, X + 40, y + H);
-            g.setColor(INK);
-            g.setStroke(new BasicStroke(2));
-            g.drawRect(X, y, W, H);
-        } else {
-            g.setColor(BOX);
-            g.fillRect(X, y, W, H);
-            g.setColor(style == Style.TIP ? GOLD.darker() : BORDER);
-            g.setStroke(new BasicStroke(2));
-            g.drawRect(X, y, W, H);
-        }
+        // The box: a torn sheet of old paper (see OldPaper), with a strip of tape on it
+        OldPaper.draw(g, X, y, W, H, 404, 6, 38, 24);
+        OldPaper.tape(g, X + W - 150, y - 6, 64, -4);
 
-        // Who's speaking (or what the paper is), on a tab over the box's top-left corner
+        // Who's speaking (or what the paper is), on a torn strip of darker paper over the top-left corner
         String name = switch (style) {
             case SPEECH, PAPER -> current.speaker();
             case TIP -> "HOW TO PLAY";
@@ -166,31 +143,28 @@ public class DialogueBox {
             FontMetrics nm = g.getFontMetrics();
             String label = style == Style.SPEECH ? name.toUpperCase() : name;
             int tabW = nm.stringWidth(label) + 24;
-            g.setColor(paper ? INK : BOX);
-            g.fillRect(X + 12, y - 22, tabW, 24);
-            g.setColor(paper ? PAPER : style == Style.TIP ? GOLD : BORDER);
-            g.drawRect(X + 12, y - 22, tabW, 24);
-            g.setColor(paper ? PAPER : style == Style.TIP ? GOLD : PALE);
+            OldPaper.label(g, X + 12, y - 24, tabW, 28, label.length());
+            g.setColor(style == Style.TIP ? RED_PEN : OldPaper.INK);
             g.drawString(label, X + 24, y - 5);
         }
 
-        // The face, if the speaker has one
-        int textX = X + (paper ? 56 : 20);
+        // The face, if the speaker has one: in a frame of darker paper
+        int textX = X + 44;
         BufferedImage face = style == Style.SPEECH && current.portrait() != null
                 ? portrait(current.portrait()) : null;
         if (face != null) {
-            int px = X + 14, py = y + (H - PORTRAIT) / 2;
-            g.setColor(new Color(24, 20, 20));
+            int px = X + 18, py = y + (H - PORTRAIT) / 2;
+            g.setColor(OldPaper.LABEL);
             g.fillRect(px, py, PORTRAIT, PORTRAIT);
             drawFitted(g, face, px + 4, py + 4, PORTRAIT - 8);
-            g.setColor(BORDER);
+            g.setColor(OldPaper.INK);
             g.drawRect(px, py, PORTRAIT, PORTRAIT);
             textX = px + PORTRAIT + 18;
         }
 
         // The text, wrapped to the box, typed out so far
         g.setFont(style == Style.THOUGHT ? THOUGHT : TEXT);
-        g.setColor(paper ? INK : style == Style.TIP ? GOLD : PALE);
+        g.setColor(style == Style.TIP ? RED_PEN : OldPaper.INK);   // (Tips in red pen)
         FontMetrics fm = g.getFontMetrics();
         String text = current.text();
         if (style == Style.THOUGHT) text = "(" + text + ")";
@@ -206,7 +180,7 @@ public class DialogueBox {
 
         // A blinking arrow once the whole line is out: press to go on
         if (shown >= current.text().length() && (ticks / 20) % 2 == 0) {
-            g.setColor(paper ? INK : PALE);
+            g.setColor(OldPaper.INK);
             int ax = X + W - 26, ay = y + H - 22;
             g.fillPolygon(new int[] {ax, ax + 12, ax + 6}, new int[] {ay, ay, ay + 8}, 3);
             g.setFont(PROMPT);

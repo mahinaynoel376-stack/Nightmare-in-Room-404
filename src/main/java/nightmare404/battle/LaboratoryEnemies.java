@@ -67,7 +67,7 @@ public class LaboratoryEnemies {
     public static final EnemyDef TESTSUBJECTX = new EnemyDef(
             "Test Subject X",
             "LabExperiment",
-            170,                                   
+            128,                                   
             "Containment Lab",
             "Students who entered the laboratory after dark were never recorded as missing. Their names simply disappeared from the attendance sheet.\n"
                     + "- Janitor's logbook, last entry",

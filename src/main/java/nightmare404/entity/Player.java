@@ -247,14 +247,18 @@ public class Player {
 
         // 2. Move, stopping at walls and furniture. Then, if we stepped onto a door or off the
         //    side of the screen, follow the current room's link to the next room.
+        int fromX = x, fromY = y;
+        boolean wasOnDoor = gp.currentRoom.map.doorTouching(solidArea) != null;
         moveWithCollision(dx, dy);
         Rectangle doorHere = gp.currentRoom.map.doorTouching(solidArea);
         Room behindDoor = doorHere == null ? null : gp.currentRoom.doorLeadsTo(gp.currentRoom.map.doorIndex(doorHere));
         if (behindDoor != null && behindDoor.outdoors && gp.currentRoom.floor.locked(keys)) {
             // The way out of the building is locked until the player has the floor's key
+            stepBack(fromX, fromY, wasOnDoor);          // A locked door is a wall: step back off it
             gp.director.lockedOut(gp.currentRoom.floor);
         } else if (behindDoor != null && behindDoor.lockedWith != null && !keys.contains(behindDoor.lockedWith)) {
-            gp.director.doorLocked(behindDoor);         // A locked room (the Containment Lab)
+            stepBack(fromX, fromY, wasOnDoor);          // (The same: don't walk into the door)
+            gp.director.doorLocked(behindDoor);         // A locked room (the Containment Lab, the Principal's office)
         } else if (behindDoor != null) {
             goThroughDoor(doorHere);
         } else if (!checkStairs()) {
@@ -277,6 +281,15 @@ public class Player {
             spriteCounter = 0;
             walkStep = 0;
         }
+    }
+
+    // Walked into a locked door: go back to where he was, so he doesn't end up standing on it. (If he
+    // was already on it, from an older saved game, he's let walk, so he can get off it.)
+    private void stepBack(int fromX, int fromY, boolean wasOnDoor) {
+        if (wasOnDoor) return;
+        x = fromX;
+        y = fromY;
+        syncHitbox();
     }
 
     // Leaves a breadcrumb where he's standing, if he's come far enough from the last one. In a new
@@ -469,8 +482,22 @@ public class Player {
 
         // The sprite is 1 tile wide and 2 tiles tall, so it's drawn one tile above
         // the hitbox: the feet sit on (x, y) and the head extends upward
-        int spriteY = y - size;
-        g2d.drawImage(image, x, spriteY, size, size * 2, null);
+        drawSprite(g2d, image, x, y - size, size);
         // The health bar is drawn in the bottom UI bar (see BottomUI)
+    }
+
+    // Kai is drawn a little smaller than his 1 x 2 tile picture, so he fits the rooms (the desks,
+    // the doors). His feet stay where they were: the bottom middle of the picture's 1 x 2 tiles.
+    public static final double DRAW_SCALE = 0.85;
+
+    // Draws one of Kai's 1 x 2 tile pictures, scaled down, into the 1 x 2 tiles at (left, top)
+    public static void drawSprite(Graphics2D g2d, BufferedImage image, int left, int top, int ts) {
+        int w = (int) Math.round(ts * DRAW_SCALE);
+        int h = (int) Math.round(ts * 2 * DRAW_SCALE);
+        Graphics2D g = (Graphics2D) g2d.create();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+                java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);   // (Smooth, so no pixel rows go missing)
+        g.drawImage(image, left + (ts - w) / 2, top + ts * 2 - h, w, h, null);
+        g.dispose();
     }
 }

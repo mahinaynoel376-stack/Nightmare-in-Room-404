@@ -60,8 +60,12 @@ public class QuestCheck {
 
         System.out.println("1. The opening");
         ticks(1);
-        check("the game opens with the intro in Room 404", gp.dialogue.said("STAY IN YOUR SEAT") && gp.currentRoom.name.equals("Room 404"));
-        check("...which explains the controls and the clues", gp.dialogue.said("J opens your journal") && gp.dialogue.said("Find all ten"));
+        check("the game opens with the intro in Room 404: the night log on the teacher's desk", gp.dialogue.said("NIGHT LOG") && gp.currentRoom.name.equals("Room 404"));
+        check("...which explains the controls", gp.dialogue.said("J opens your journal"));
+        check("the note in the corner says to take the notebook", Objectives.next(gp).equals(Story.NEXT_LOG));
+        put(gp.world.start, 18, 11); ticks(1);
+        check("standing by the teacher's desk picks up the night log: its pages, and the clues explained", gp.director.seen("nightLog")
+                && gp.dialogue.said("Do what it says and you might get out") && gp.dialogue.said("I do what the log says") && gp.dialogue.said("Find all ten"));
 
         System.out.println("2. The dialogue box");
         DialogueBox box = new DialogueBox();
@@ -95,7 +99,7 @@ public class QuestCheck {
         started = null;
         put(hall404, 8, 8); ticks(1);
         check("out in the hallway, Kai sees the state of the place, and something drips on him",
-                gp.dialogue.said("reality is twisted") && gp.dialogue.said("are those.. monsters") && gp.dialogue.said("drips onto your shoulder"));
+                gp.dialogue.said("The hallway is wrong") && gp.dialogue.said("drips onto your shoulder"));
         check("the blob drops from the ceiling beside him (the world waits while it falls)", firstFight.falling()
                 && Math.abs(firstFight.x - p.x) <= 28 && firstFight.y == p.y && started == null);
         int beforeDrop = p.x;
@@ -107,15 +111,15 @@ public class QuestCheck {
         gp.inBattle = false;
         gp.endBattle(firstFight, new nightmare404.battle.BattleScreen.BattleResult(false, 0, p.kits));
         check("losing it: back in Room 404, and Kai gets his breath back (the first time)", gp.currentRoom.name.equals("Room 404")
-                && gp.dialogue.said("I'm back here again?") && gp.notice().contains("wake up"));
+                && gp.dialogue.said("Still here. Again.") && gp.notice().contains("wake up"));
         started = null;
         ticks(1);                                          // (A moment back in Room 404...)
         put(hall404, 8, 8); ticks(1 + nightmare404.entity.FirstBlob.DROP_TICKS + 5);   // (...then out through the door again)
         check("out again: it's still there, waiting, and comes for him again", started == firstFight && gp.dialogue.said("still there in the hallway"));
         gp.inBattle = false;
         gp.endBattle(firstFight, won());
-        check("winning it: Kai catches his breath and decides to look for the logbook's pages", firstFight.defeated
-                && gp.dialogue.said("somewhat fend them off") && gp.dialogue.said("missing pages of the janitor's logbook"));
+        check("winning it: words hurt them, and the log says where the pages are", firstFight.defeated
+                && gp.dialogue.said("Words hurt them") && gp.dialogue.said("The log says the pages are there"));
         started = null;
         put(f4.find("Room 404"), 12, 12); ticks(1);
         put(hall404, 8, 8); ticks(10);
@@ -157,7 +161,7 @@ public class QuestCheck {
         putPx(r402, page1.x, page1.y); ticks(1);
         check("walking over the page picks it up, and the player reads it", p.clues.contains(page1.id)
                 && gp.dialogue.said("Kids keep staying late in 404"));
-        check("...and Kai reacts to it", gp.dialogue.said("That's MY classroom"));
+        check("...and Kai reacts to it", gp.dialogue.said("That's my classroom"));
         check("...finds a first aid kit with it (" + p.kits + "), and is told how many pages are found",
                 p.kits == kits + 1 && gp.notice().contains("1 of 2") && !gp.notice().contains("weaker"));
         Monster mimic = r402.monsters.get(0);
@@ -175,22 +179,22 @@ public class QuestCheck {
         Room west = f4.find("West Stairs");
         putPx(west, west.map.stairs.downFoot.x, west.map.stairs.downFoot.y); ticks(40);
         check("walking into the West Stairs: the way down is blocked, and the boulder seems to breathe",
-                gp.dialogue.said("blocked. Of course they are") && gp.dialogue.said("seems to breathe"));
+                gp.dialogue.said("Something huge is wedged in the stairwell") && gp.dialogue.said("seems to breathe"));
         hold("U", 250);   // Long enough for the Brute's slow wake-up
         check("with both pages, Kai reads them to the boulder; it wakes, he recognises the janitor, and the battle starts",
-                started == brute && gp.dialogue.said("Let me read you your own words") && gp.dialogue.said("You're the janitor"));
+                started == brute && gp.dialogue.said("Let me read you your own words") && gp.dialogue.said("You came down here to stop it"));
         gp.inBattle = false;
         gp.endBattle(brute, won());
-        check("right after the win, a few words for the janitor, and the way down is clear", gp.dialogue.said("only trying to help us")
-                && gp.dialogue.said("The stairs down are clear") && gp.notice().contains("way down is clear"));
+        check("right after the win, a few words for the janitor, and the way down is clear", gp.dialogue.said("Thank you.")
+                && gp.dialogue.said("the stairs are clear") && gp.notice().contains("way down is clear"));
         started = null; ticks(70);
         check("it drops no key: the way down is open once it's beaten", brute.loot == null && !f4.locked(p.keys)
-                && gp.dialogue.said("Down we go"));
+                && gp.dialogue.said("The keys fall loose"));
 
         System.out.println("5b. Scenes along the way");
         Room libEntrance = f3.find("Library (Entrance)"), libEast = f3.find("Library (East)");
         put(libEntrance, 12, 14); ticks(1);
-        check("Floor 3: walking into the library", gp.dialogue.said("hear my own heartbeat") && gp.dialogue.said("Nope nope nope"));
+        check("Floor 3: the log's page for the library, then walking into it", gp.dialogue.said("The old librarian never left") && gp.dialogue.said("a page turns"));
         put(libEast, 4, 14); ticks(1);
         check("...and into the back of it, where the whispering is", gp.dialogue.said("It's saying names"));
         Clue lastBell = null;
@@ -216,17 +220,17 @@ public class QuestCheck {
                 && !eastStairs.haze.active());
         Room containment = w.floor2.find("Containment Lab");
         put(containment, 12, 14); ticks(1);
-        check("Floor 2: the first lab walked into smells, and the Containment Lab has its smashed pods",
-                gp.dialogue.said("don't touch anything green") && gp.dialogue.said("something's floating in it"));
+        check("Floor 2: the log's page for the labs, and the Containment Lab has its smashed pods",
+                gp.dialogue.said("They kept two kids in the Containment Lab") && gp.dialogue.said("floating in the middle pod"));
         Room front = f1.find("Hallway (Principal's Office)");
         put(front, 7, 10); hold("D", 120);
-        check("Floor 1: the front doors are locked, and Kai isn't happy about it", gp.currentRoom == front
-                && gp.dialogue.said("Locked?! Come on") && gp.notice().equals(f1.lockedNote));
+        check("Floor 1: the front doors are locked, and the log said who has the key", gp.currentRoom == front
+                && gp.dialogue.said("keeps the front door key on him") && gp.notice().equals(f1.lockedNote));
         Clue yearbook = null;
         for (Clue c : f1.quest.clues) if (c.id.equals("1F-3")) yearbook = c;
         putPx(yearbook.room, yearbook.x, yearbook.y); ticks(1);
         check("Floor 1's yearbook: Kai's own photo, half rubbed away", p.clues.contains("1F-3")
-                && gp.dialogue.said("grading them out of existence"));
+                && gp.dialogue.said("Half of me is already gone"));
 
         System.out.println("6. The journal");
         gp.journal.open();
@@ -244,7 +248,7 @@ public class QuestCheck {
         put(hall, 7, 10); hold("D", 120);
         Room quad = w.quadrangle;
         check("through the main entrance, outside, and the scene plays", gp.currentRoom == quad
-                && gp.dialogue.said("are they moving?") && gp.dialogue.said("SPACE to focus"));
+                && gp.dialogue.said("I never made it out to the quad") && gp.dialogue.said("the trees begin to move") && gp.dialogue.said("SPACE to focus"));
         check("going outside moves the checkpoint to the main entrance", p.checkpointRoom == quad);
         SubjectZero zero = w.finalBoss;
         check("Subject Zero sleeps up the path from the south gate, and can't be struck or grab anyone", zero.asleep()
@@ -367,9 +371,9 @@ public class QuestCheck {
         check("  it rises out of its heap and wakes, then the camera comes back (" + risen + " frames)",
                 zero.awake() && !gp.watching() && gp.cameraY() == Math.max(0, Math.min(p.y + 16 - 288, quad.map.heightPx() - 576)));
         check("the last tree falls: Subject Zero wakes, with a few words of its own", zero.awake() && zero.hunting()
-                && gp.dialogue.said("STAY... IN... YOUR... SEAT") && gp.dialogue.said("I remember all of them"));
-        check("  halfway through the trees, Kai saw where the roots lead; facing it, he won't sit down",
-                gp.dialogue.said("toward the south gate") && gp.dialogue.said("I'm not sitting back down"));
+                && gp.dialogue.said("what was... my name") && gp.dialogue.said("I remember all of them"));
+        check("  halfway through the trees, Kai saw where the roots lead; facing it, he's walking out",
+                gp.dialogue.said("toward the south gate") && gp.dialogue.said("I'm walking out"));
 
         System.out.println("11. Subject Zero");
         check("without Subject X's tentacle (Test Subject X left alone), it's the full, harder fight: speed "
@@ -392,7 +396,7 @@ public class QuestCheck {
         check("it comes for the player (" + (int) before + " -> " + (int) dist(zero) + " px)", dist(zero) < before);
         int eruptHp = p.health;
         for (int i = 0; i < 400 && stand.eruptions() == 0; i++) gp.update();
-        check("the ground cracks under the player: roots are coming", stand.eruptions() > 0 && gp.dialogue.said("Move, move, MOVE!"));
+        check("the ground cracks under the player: roots are coming", stand.eruptions() > 0 && gp.dialogue.said("The ground cracks open under your feet"));
         for (int i = 0; i < LastStand.ROOT_WARN + 5; i++) gp.update();
         check("stand still and they burst up under you (" + (eruptHp - p.health) + ")", eruptHp - p.health == LastStand.ROOT_DAMAGE);
         for (int i = 0; i < 400 && stand.eruptions() == 0; i++) gp.update();
@@ -411,7 +415,7 @@ public class QuestCheck {
             if (strike(zero)) hits++;
         }
         check("hurt to two thirds (" + hits + " strikes), it calls up " + LastStand.NORMAL_SAPLINGS + " saplings through the gates (on Normal)",
-                stand.saplings().size() == LastStand.NORMAL_SAPLINGS && gp.notice().contains("saplings") && gp.dialogue.said("calling them in through the gates"));
+                stand.saplings().size() == LastStand.NORMAL_SAPLINGS && gp.notice().contains("saplings") && gp.dialogue.said("calling more of them in"));
         ticks(2);                                          // (They get their words as they come in)
         Hunter sapling = stand.saplings().get(0);
         for (Hunter s : stand.saplings()) if (dist(s) < dist(sapling)) sapling = s;   // The one in sight
@@ -429,7 +433,7 @@ public class QuestCheck {
         check("on the way, the sky turns gold", gp.dialogue.said("The sky over the south gate turns gold"));
         walkOut(gp);
         check("walking out through the south gate: the good ending (REMEMBERED)", gp.ended && gp.endedRemembered
-                && gp.dialogue.said("Every name is back") && gp.dialogue.said("Not ever again"));
+                && gp.dialogue.said("Every name is back") && gp.dialogue.said("Someone should remember him"));
 
         GamePanel gp2 = new GamePanel();
         gp2.peaceful();
@@ -449,7 +453,7 @@ public class QuestCheck {
                 gp2.kai.y - startY == 20 * Player.DIZZY_SPEED);
         walkOut(gp2);
         check("out through the gate: the other ending (FORGOTTEN)", gp2.ended && !gp2.endedRemembered
-                && gp2.dialogue.said("Nobody can remember who used to sit there") && gp2.dialogue.said("Whose desk was that"));
+                && gp2.dialogue.said("Nobody can remember who used to sit there") && gp2.dialogue.said("Did I forget someone?"));
 
         // The opening scene (skipped without a screen, so it's started here)
         GamePanel gp3 = new GamePanel();
@@ -486,6 +490,7 @@ public class QuestCheck {
         // The note in the corner: what to do next, step by step (see Objectives)
         GamePanel gp5 = new GamePanel();
         nightmare404.world.Floor top4 = gp5.world.floor4;
+        gp5.director.remember("nightLog");
         String start = Objectives.next(gp5);
         gp5.world.firstFight.defeated = true;
         String pages = Objectives.next(gp5);

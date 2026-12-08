@@ -27,6 +27,7 @@ public final class Objectives {
         boolean allClues = f.quest == null || f.quest.complete(kai.clues);
         switch (f.number) {
             case 4 -> {
+                if (gp.world.nightLog != null && !gp.director.seen("nightLog")) return Story.NEXT_LOG;
                 FirstBlob blob = gp.world.firstFight;
                 if (blob != null && !blob.defeated) return Story.NEXT_HALLWAY;
                 if (bossBeaten) return Story.NEXT_4_DOWN;

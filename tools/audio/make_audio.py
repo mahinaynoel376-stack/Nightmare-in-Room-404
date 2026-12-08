@@ -166,8 +166,8 @@ AMBIENCE = [
 # Sounds: name, file, start, length, level. (One-off hits, voices, doors...)
 SFX = [
     # Doors and places
-    ('door',          'creepy-creaking-door',        0.0, 3.0, -22),
-    ('door_big',      'large-door-horror-creaking',  0.0, 4.6, -21),
+    ('door',          'creepy-creaking-door',        0.0, 2.0, -22),
+    ('door_big',      'large-door-horror-creaking',  0.0, 2.0, -21),
     ('door_locked',   'creaking-old-iron-door',      0.0, 2.0, -22),
     # The story
     ('clue',          'eerie-resonant-tone',         0.0, 3.1, -21),

@@ -14,7 +14,7 @@ import nightmare404.world.World;
 //
 //   Floor 4  The Janitor's Logbook   a torn page in Room 402, another in Room 403 (both needed: read
 //                                    to the boulder on the stairs, they wake the Brute; see SleepingBoss)
-//   Floor 3  Overdue                 three checkout cards: two in Library (Entrance), one in Library (West)
+//   Floor 3  Overdue                 three checkout cards: one in Library (Entrance), two among the shelves of Library (West)
 //                                    (all three needed: their names make the Whisperer solid; see Whisperer)
 //   Floor 2  Project REMEMBER        a lab report page in the Chemistry Lab, another in the Biology Lab
 //   Floor 1  Permanent Record        three books: the Staff Handbook (its memo tucked inside) in the
@@ -39,7 +39,7 @@ public class Quests {
         q.clue(f4, "4F-2", "Torn logbook page", "Room 403", 21, 9, Story.LOGBOOK_OCT_9, 0, 0, 1, 0);
 
         Quest f3 = q.quest(world.floor3, "Overdue", "Checkout cards");
-        q.clue(f3, "3F-1", "Checkout card", "Library (Entrance)", 4, 13, Story.CARD_ROOM_404, 0, 1, 0, 0);
+        q.clue(f3, "3F-1", "Checkout card", "Library (West)", 21, 10, Story.CARD_ROOM_404, 0, 1, 0, 0);
         q.clue(f3, "3F-2", "Checkout card", "Library (West)", 3, 12, Story.CARD_NIGHT_CLASS, 1, 0, 0, 0);
         q.clue(f3, "3F-3", "Checkout card", "Library (Entrance)", 20, 9, Story.CARD_LAST_BELL, 0, 0, 1, 0);
 

@@ -180,8 +180,8 @@ public class Director {
     // After a battle the player won (the monster is already marked defeated)
     public void afterWin(Monster m) {
         if (m == gp.world.firstFight) {
-            String drop = randomDrop(m);
-            play(Story.AFTER_FIRST_FIGHT, () -> {
+            String drop = randomDrop(m);       // (If he left the night log on the desk, he goes back for it)
+            play(seen("nightLog") ? Story.AFTER_FIRST_FIGHT : Story.AFTER_FIRST_FIGHT_NO_LOG, () -> {
                 if (!drop.isEmpty()) gp.showNotice(drop, 180);
             });
         } else if (m.boss) {
@@ -320,6 +320,13 @@ public class Director {
         String supplies = clue.supplies.supplies();
         String notice = supplies.isEmpty() ? note : note + "\nFound with it: " + supplies;
         play(lines, () -> gp.showNotice(notice, 300));
+    }
+
+    // The player picked up the janitor's night log from the teacher's desk in Room 404 (see NightLog)
+    public void nightLogFound() {
+        seen.add("nightLog");
+        Sound.play("clue");
+        play(Story.NIGHT_LOG, null);
     }
 
     // The player picked up what a boss dropped

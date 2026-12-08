@@ -80,7 +80,7 @@ public class FourthFloorEnemies {
     public static final EnemyDef BRUTE = new EnemyDef(
             "Brute",
             "brute3",
-            140,                                   
+            105,                                   
             "WEST STAIRS",
             "Students who stayed late in Room 404 were never marked absent. They were never marked anything at all.\n"
                     + "- Janitor's logbook, last entry",

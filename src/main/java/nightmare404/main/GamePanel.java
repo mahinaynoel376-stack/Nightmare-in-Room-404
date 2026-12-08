@@ -15,6 +15,7 @@ import nightmare404.battle.BattleScreen.BattleResult;
 import nightmare404.battle.LastStand;
 import nightmare404.battle.TypingBattle;
 import nightmare404.entity.Clue;
+import nightmare404.entity.NightLog;
 import nightmare404.entity.FirstBlob;
 import nightmare404.entity.Monster;
 import nightmare404.entity.Player;
@@ -158,6 +159,7 @@ public class GamePanel extends JPanel implements Runnable {
     // Every monster beaten and every floor's key in the player's pocket: for the checks that only test walking
     public void peaceful() {
         if (world.firstFight != null) world.firstFight.defeated = true;   // (No first fight in the hallway either)
+        director.remember("nightLog");   // (And the night log already picked up)
         for (Monster m : world.monsters) {
             m.defeated = true;
             if (m.loot != null) {
@@ -439,6 +441,13 @@ public class GamePanel extends JPanel implements Runnable {
             dawn.update();
             if (dialogue.isOpen() || dawn.leaving()) return;
         }
+        NightLog log = world.nightLog;   // Standing next to the teacher's desk picks up the night log
+        if (log != null && log.room == currentRoom && !director.seen("nightLog")
+                && log.area().intersects(kai.solidArea)) {
+            releaseKeys();
+            director.nightLogFound();
+            return;
+        }
         for (Clue clue : currentRoom.clues) {   // Walking over a clue picks it up
             if (!kai.clues.contains(clue.id) && clue.area().intersects(kai.solidArea)) {
                 director.clueFound(clue);
@@ -712,6 +721,9 @@ public class GamePanel extends JPanel implements Runnable {
         for (Clue clue : currentRoom.clues) {
             if (!kai.clues.contains(clue.id)) clue.draw(view, ticks);
         }
+        if (world.nightLog != null && world.nightLog.room == currentRoom && !director.seen("nightLog")) {
+            world.nightLog.draw(view, ticks);       // Still on the teacher's desk
+        }
         if (wakeUp.playing()) {
             wakeUp.drawKai(view);                   // Still at his desk (the opening scene)
         } else if (!(currentRoom.outdoors && lastStand.hidePlayer(ticks))) {   // (Blinks just after a hit)
@@ -739,7 +751,7 @@ public class GamePanel extends JPanel implements Runnable {
             // In the library: arrows at the sides that lead on to its other parts (see SideExits)
             SideExits.draw(g2d, currentRoom, ticks, screenWidth, screenHeight - tileSize);
             if (currentRoom.outdoors && !ended && !dawn.on()) lastStand.drawHud(g2d);
-            tracker.draw(g2d);
+            if (director.seen("nightLog")) tracker.draw(g2d);   // (Only once he has the janitor's night log)
             if (noticeTicks > 0 && !dialogue.isOpen()) drawNotice(g2d);
         }
         dawn.drawFade(g2d, screenWidth, screenHeight);   // Out through the gate: fading out

@@ -5,6 +5,7 @@ import java.util.List;
 
 import nightmare404.entity.FirstBlob;
 import nightmare404.entity.Monster;
+import nightmare404.entity.NightLog;
 import nightmare404.entity.SubjectZero;
 import nightmare404.entity.TreeMonster;
 import nightmare404.map.Classroom;
@@ -72,6 +73,7 @@ public class World {
     public final Room start;    // Where the game begins
     public final List<Monster> monsters = new ArrayList<>();   // Every monster in the school (see Encounters)
     public SubjectZero finalBoss;   // Asleep by the quadrangle's south gate until every tree is beaten
+    public NightLog nightLog;       // The janitor's night log, on the teacher's desk in Room 404 (see NightLog)
     public FirstBlob firstFight;    // The blob that drops on Kai outside Room 404 (see FirstBlob, Director)
 
     public World(TileSet tiles, int ts) {
@@ -188,6 +190,7 @@ public class World {
         showFloorsBelow();
         showOutside();
         start = startRoom;
+        nightLog = new NightLog(startRoom, 19, 10, ts);   // On the teacher's desk (Classroom.ROOM_404)
 
         // ---------- The monsters, then the clues ----------
         Encounters.populate(this, ts);
