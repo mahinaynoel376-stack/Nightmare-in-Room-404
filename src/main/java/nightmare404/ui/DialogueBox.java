@@ -27,28 +27,13 @@ import nightmare404.story.Line.Style;
 // The game loop (its own thread) calls update() and Swing calls draw(), so the methods that touch the
 // queue are synchronized: only one thread at a time can be inside them.
 public class DialogueBox {
-    private static final double CHARS_PER_TICK = 1.5;   // Typing speed: 90 letters a second
-    private static final int PRESS_DELAY = 10;          // Ticks before a new conversation takes a key press
-    private static final int X = 16, W = 768, H = 132;  // The box (its y is just above the bottom bar)
-    private static final int PORTRAIT = 100;            // The face beside the text
 
-    private static final Color RED_PEN = new Color(150, 28, 24);   // Tips are written in red pen
-    private static final Font TEXT = new Font(Font.SERIF, Font.PLAIN, 18);
-    private static final Font THOUGHT = new Font(Font.SERIF, Font.ITALIC, 18);
-    private static final Font NAME = new Font(Font.SERIF, Font.BOLD, 15);
-    private static final Font PROMPT = new Font(Font.SANS_SERIF, Font.BOLD, 12);
+    // ============================================================================ DATA STRUCTURE: QUEUE
+    // A conversation is a queue of lines: open() adds them to the back, and each key press takes
+    // the front one off (next(): queue.poll()) and shows the next. First in, first out.
 
-    private final ArrayDeque<Line> queue = new ArrayDeque<>();
-    private Line current;           // The line on show, or null when the box is closed
-    private double shown;           // How many of its letters have been typed out so far
-    private int wait;               // Ticks left before a key press counts
-    private long ticks;             // For the blinking arrow
-    private Runnable then;          // What happens when the conversation ends
-
-    // With no screen (the checks and debug tools run headless) nobody can press a key, so every
-    // conversation is skipped at once: its lines are still logged, and its `then` still runs.
-    public boolean autoSkip = GraphicsEnvironment.isHeadless();
-    private final List<Line> log = new ArrayList<>();   // Every line ever opened, oldest first (for the checks)
+    private final ArrayDeque<Line> queue = new ArrayDeque<>();   // The lines still to show
+    private Line current;           // The line on show (taken off the front), or null when the box is closed
 
     // Starts a conversation (or adds to the one on show). `then` runs when it's over; it may be null.
     public void open(List<Line> lines, Runnable then) {
@@ -105,6 +90,29 @@ public class DialogueBox {
         current = queue.poll();
         shown = 0;
     }
+
+    // ============================================================================ (end of the queue)
+
+    private static final double CHARS_PER_TICK = 1.5;   // Typing speed: 90 letters a second
+    private static final int PRESS_DELAY = 10;          // Ticks before a new conversation takes a key press
+    private static final int X = 16, W = 768, H = 132;  // The box (its y is just above the bottom bar)
+    private static final int PORTRAIT = 100;            // The face beside the text
+
+    private static final Color RED_PEN = new Color(150, 28, 24);   // Tips are written in red pen
+    private static final Font TEXT = new Font(Font.SERIF, Font.PLAIN, 18);
+    private static final Font THOUGHT = new Font(Font.SERIF, Font.ITALIC, 18);
+    private static final Font NAME = new Font(Font.SERIF, Font.BOLD, 15);
+    private static final Font PROMPT = new Font(Font.SANS_SERIF, Font.BOLD, 12);
+
+    private double shown;           // How many of its letters have been typed out so far
+    private int wait;               // Ticks left before a key press counts
+    private long ticks;             // For the blinking arrow
+    private Runnable then;          // What happens when the conversation ends
+
+    // With no screen (the checks and debug tools run headless) nobody can press a key, so every
+    // conversation is skipped at once: its lines are still logged, and its `then` still runs.
+    public boolean autoSkip = GraphicsEnvironment.isHeadless();
+    private final List<Line> log = new ArrayList<>();   // Every line ever opened, oldest first (for the checks)
 
     // How many lines have been opened so far (for the checks)
     public synchronized int linesSaid() {

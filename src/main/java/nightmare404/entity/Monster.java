@@ -32,6 +32,28 @@ import nightmare404.world.Room;
 // The monsters have no walking frames (only the standing sprite from their battle), so they bob a little.
 // (The quadrangle's trees are monsters too, with their own rules: see TreeMonster.)
 public class Monster {
+
+    // ============================================================================ DATA STRUCTURE: STACK
+    // While a monster chases Kai, it pushes every step it takes onto its trail. When it gives up,
+    // it pops them off to walk back to its patrol route, the last step first. Last in, first out.
+
+    private final ArrayDeque<Point> trail = new ArrayDeque<>();   // Where it's been while chasing
+
+    // Chasing: push the spot it just stepped from (the oldest is dropped past MAX_TRAIL steps)
+    private void rememberStep(int fromX, int fromY) {
+        trail.push(new Point(fromX, fromY));
+        if (trail.size() > MAX_TRAIL) trail.removeLast();
+    }
+
+    // Given up: pop the last spot and step back onto it
+    private void retraceStep() {
+        Point back = trail.pop();
+        x = back.x;
+        y = back.y;
+        syncHitbox();
+    }
+
+    // ============================================================================ (end of the stack)
     public static final int PATROL_SPEED = 2;           // Pixels per tick (the player walks at 3, sprints at 4)
     public static final int CHASE_SPEED = 3;
     public static final int NOTICE_RANGE = 4 * 32;      // Notices the player within 4 tiles...
@@ -58,7 +80,6 @@ public class Monster {
 
     private final Point[] route;            // Patrol waypoints, in pixels; the first is where it starts
     private int target;                     // The waypoint it's walking to
-    private final ArrayDeque<Point> trail = new ArrayDeque<>();   // Where it's been while chasing
     private int stuck;
     private int lastSeenX, lastSeenY;       // Where it's heading: where it last saw the player, or a breadcrumb of theirs
     private int searching;                  // Ticks since it last saw the player (while chasing)
@@ -165,14 +186,10 @@ public class Monster {
                 if (stuck % SIDESTEP_AFTER == 0) startSidestep();
             } else {
                 stuck = 0;
-                trail.push(new Point(oldX, oldY));
-                if (trail.size() > MAX_TRAIL) trail.removeLast();
+                rememberStep(oldX, oldY);
             }
         } else if (!trail.isEmpty()) {
-            Point back = trail.pop();               // Retrace its steps back to its route
-            x = back.x;
-            y = back.y;
-            syncHitbox();
+            retraceStep();                          // Retrace its steps back to its route
         } else {
             Point goal = route[target];
             if (x == goal.x && y == goal.y) {

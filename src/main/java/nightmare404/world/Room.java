@@ -18,13 +18,20 @@ import nightmare404.tile.TileMap;
 //
 // A null link means "nothing there": walking that way just hits a wall.
 public class Room {
-    public final String name;
-    public final Floor floor;
-    public final TileMap map;   // What this screen looks like and where its walls are
+
+    // ============================================================================ DATA STRUCTURE: LINKED LIST
+    // A Room is one NODE of its floor's doubly linked list of hallway screens (see Floor):
+    // left and right are its links to the nodes beside it. door links to the room behind it.
 
     public Room left;    // The screen you reach by walking off the left edge
     public Room right;   // The screen you reach by walking off the right edge
     public Room door;    // The room behind this hallway screen (or, for a room, the hallway screen in front of it)
+
+    // ============================================================================ (end of the linked list)
+
+    public final String name;
+    public final Floor floor;
+    public final TileMap map;   // What this screen looks like and where its walls are
 
     // Where each working door of this screen leads, by its number (TileMap.door(i)): the room on the
     // other side, and which of that room's doors you come out of. Usually all of a screen's doors

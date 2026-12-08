@@ -16,6 +16,27 @@ import java.util.List;
 //   - every DOOR_LEFT tile followed by a DOOR_RIGHT tile is a 2-tile-wide door
 // Build one with MapBuilder.
 public class TileMap {
+
+    // ============================================================================ DATA STRUCTURE: ARRAY
+    // Every map is a grid of tile IDs: int[layer][row][col], one 2D array for each of its 4 layers
+    // (floor, side walls, front walls, objects). Drawing, collisions and doors read from it.
+
+    private final int[][][] layers;      // [layer][row][col] = tile ID, or EMPTY
+    private final boolean[][] solid;     // [row][col], true = the player can't walk here
+
+    // The tile ID at a cell in one layer (EMPTY if nothing is there).
+    // Used by the hallway to copy a room's doors onto its own wall.
+    public int tileAt(int layer, int col, int row) {
+        return layers[layer][row][col];
+    }
+
+    // True if the player can't walk on this cell
+    public boolean isSolid(int col, int row) {
+        return solid[row][col];
+    }
+
+    // ============================================================================ (end of the array)
+
     public static final int COLS = 25, ROWS = 18;   // The size of one screen (and of most maps)
     public static final int EMPTY = -1;
 
@@ -31,8 +52,6 @@ public class TileMap {
     private final TileSet tiles;
     private final int ts;                // Tile size in pixels
     public final int cols, rows;         // This map's size in tiles (one screen is 25 x 18)
-    private final int[][][] layers;      // [layer][row][col] = tile ID, or EMPTY
-    private final boolean[][] solid;     // [row][col], true = the player can't walk here
     private final List<Rectangle> doors = new ArrayList<>();   // In pixels
     private final List<Rectangle> shade;                       // Darkened areas, in pixels
     private final List<Rectangle> edgeWalls;                   // Thin invisible walls between cells, in pixels
@@ -90,12 +109,6 @@ public class TileMap {
             }
         }
         doors.sort((a, b) -> Integer.compare(a.x, b.x));   // Number the doors from left to right
-    }
-
-    // The tile ID at a cell in one layer (EMPTY if nothing is there).
-    // Used by the hallway to copy a room's doors onto its own wall.
-    public int tileAt(int layer, int col, int row) {
-        return layers[layer][row][col];
     }
 
     // Fills this map's views with what the floor below really looks like: every layer of the
@@ -157,10 +170,6 @@ public class TileMap {
 
     public int heightPx() {
         return rows * ts;
-    }
-
-    public boolean isSolid(int col, int row) {
-        return solid[row][col];
     }
 
     // True if the hitbox overlaps a solid cell or an edge wall.
