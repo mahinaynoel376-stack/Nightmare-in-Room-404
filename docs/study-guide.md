@@ -29,7 +29,7 @@ Nine sessions of about 1–2 hours each. For every part, learn **what it does**,
 | 3 | The world | Section 11 | `world/Room.java`, `world/Floor.java`, `world/World.java` | Draw the linked list of rooms and floors on paper |
 | 4 | Maps and tiles | Section 11 | `tile/TileMap.java`, `tile/MapBuilder.java`, one file in `map/` | Explain map layers, collision, edge walls and the tile cache |
 | 5 | The player and monsters | Sections 3, 8 | `entity/Player.java`, `entity/Monster.java` | Explain running and stamina, and how a monster notices and chases you |
-| 6 | The word battle | Sections 4, 5 | `battle/BattleScreen.java` (rules only, skip drawing) | Work out the damage of any word, and explain the turn timer |
+| 6 | The word battle | Sections 4, 5 | `battle/BattleScreen.java`, `battle/BattlePanel.java` (rules only, skip drawing) | Work out the damage of any word, and explain the turn timer |
 | 7 | Enemies and difficulty | Sections 6, 9 | `battle/*Enemies.java`, `main/Settings.java` | Name every floor's monsters and boss, and explain what Hard changes |
 | 8 | The last stand | Section 7 | `battle/LastStand.java`, `entity/SubjectZero.java` | Explain focus, strikes, exploding words and Subject Zero's attacks |
 | 9 | Quests, saving, audio, then practice | Section 10 | `story/Quests.java`, `story/Director.java`, `main/SaveGame.java`, `audio/Music.java` | Explain saving and losing, then answer all of Section 12 |
@@ -340,8 +340,8 @@ It wakes when the last tree falls.
 | Subject Zero with the tentacle | 1.5 or slower | 1.5 |
 | *Kai (for comparison)* | *walk 3, run 5* | *same* |
 
-### The typing race
-`TypingBattle` is an older version of the tree fight (a word and a timer on a battle screen). It's still in the code and works, but the game now fights the trees on the map. If asked: "We first made a typing race on its own screen, then moved the fight onto the map so the quadrangle's layout matters."
+### Why on the map?
+If asked: "We first made a typing race on its own screen, then moved the fight onto the map so the quadrangle's layout matters." (The old typing race was deleted when the code was simplified.)
 
 ---
 
@@ -413,28 +413,47 @@ You wake up at the main entrance with **at least 50 HP**. Trees you've felled st
 - **Esc** pauses: Resume, Save, Main Menu.
 - **3 save slots.** Saving over a used slot asks first.
 - You can't save in the last moments (Subject Zero rising, or after it's beaten).
-- Save files are plain text (`key=value`) in a `.nightmare404` folder in the player's home folder. **Why there:** the game's own folder (JAR or EXE) usually can't be written to. **Why text files:** easy to read and debug, and they don't break when a class changes.
+- Save files are plain text (`key=value`) in a `.nightmare404` folder in the player's home folder. **Why there:** the folder the game's JAR is in often can't be written to. **Why text files:** easy to read and debug, and they don't break when a class changes.
 - **Records** (the journal's creature cards, clues and endings) are kept in their own file and are never reset, not even by a new game.
 
 ---
 
 ## 11. Where everything is in the code
 
-78 Java files, about 16,400 lines, in 9 packages under `src/main/java/nightmare404/`.
+92 Java files, about 16,900 lines (13,400 without blank lines and comments), in 9 packages under `src/main/java/nightmare404/`. Every class is in its own file.
 
 | Package | Lines | What it does | Key files |
 |---|---|---|---|
-| `main` | 1,462 | Starts the game, runs the game loop, settings, saving | `Main`, `GamePanel` (the loop: update then draw about 60 times a second), `Settings`, `SaveGame`, `Records` |
-| `world` | 792 | The school as a **linked list** | `Room` (links: left, right, door), `Floor` (doubly linked list of rooms), `World` (builds it all), `Encounters` (where monsters stand) |
-| `map` | 1,567 | The layout of each place | `Classroom`, `Hallway`, `Library`, `Lab`, `Office`, `Ground`, `Quadrangle`, `Stairs` |
-| `tile` | 1,142 | Drawing maps and collision | `TileMap` (layers, collision, the cached image), `TileSet`, `MapBuilder` (edge walls) |
-| `entity` | 2,031 | Everything that moves | `Player`, `Monster`, `TreeMonster`, `SubjectZero`, `Sapling`, `SleepingBoss`, `Whisperer`, `Clue`, `Loot` |
-| `battle` | 4,806 | The fights | `BattleScreen` (word battle), `LastStand` (outside), `TypingBattle`, `*Enemies` (monster stats), `*Backdrop` (backgrounds drawn in code) |
-| `story` | 1,168 | Story and quests | `Story` (every line of text), `Quests` (where clues are), `Director` (when scenes play) |
-| `ui` | 2,780 | Screens and menus | `MainMenu`, `PauseMenu`, `DialogueBox`, `Journal`, `Bestiary`, `HealthBar`, `QuestTracker`, `EndingScreen` |
-| `audio` | 684 | Music and sound | `Music` (which track plays where), `Sound` (effects), `Audio` (our own mixer) |
+| `main` | 1,399 | Starts the game, runs the game loop, settings, saving | `Main` (the window, and which screen it shows), `GamePanel` (the loop: update then draw about 60 times a second), `Settings`, `SaveGame`, `Records` |
+| `world` | 788 | The school as a **linked list** | `Room` (links: left, right, door), `Floor` (doubly linked list of rooms), `World` (builds it all), `Encounters` (where monsters stand) |
+| `map` | 1,727 | The layout of each place | `Classroom`, `Hallway`, `Library`, `Lab`, `Office`, `Ground`, `Quadrangle`, `Stairs` |
+| `tile` | 1,136 | Drawing maps and collision | `TileMap` (layers, collision, the cached image), `TileSet` (every tile picture), `MapBuilder` (edge walls) |
+| `entity` | 2,254 | Everything that moves | `Player`, `Monster`, `Hunter`, `TreeMonster`, `SubjectZero`, `Sapling`, `SleepingBoss`, `Whisperer`, `Clue` |
+| `battle` | 4,867 | The fights | `BattleScreen` (starts a word battle), `BattlePanel` (the word battle itself), `LastStand` (outside), `*Enemies` (monster stats), `*Backdrop` (backgrounds drawn in code) |
+| `story` | 1,258 | Story and quests | `Story` (every line of text), `Quests` (where clues are), `Director` (when scenes play) |
+| `ui` | 3,057 | Screens and menus | `MainMenu`, `LoadScreen`, `PauseMenu`, `DialogueBox`, `Journal`, `Bestiary`, `HealthBar`, `QuestTracker`, `EndingScreen`, `TextWrap` |
+| `audio` | 407 | Music and sound | `Music` (which track plays where), `Sound` (effects), `Channel` (one music track that fades in and out), `Audio` (opens the sound files) |
 
-**Tests:** 18 files and about 2,700 lines in `src/test/java` (686 checks). Run with `run-checks.bat`.
+### How the code is written
+The code only uses what an introductory Java course teaches:
+- **Classes and objects**, `extends` and overriding (for example `Monster` → `Hunter` → `TreeMonster`, and `Backdrop` → `LabBackdrop`).
+- **Arrays, `ArrayList`, `HashMap` and `HashSet`**, `if`/`else`, loops, the classic `switch` (`case ...: break;`), `static final` constants, and plain `try`/`catch`.
+- Kinds of things are `int` constants (for example `Line.SPEECH`, `Loot.LOOK_KEY`), not enums.
+- No lambdas, streams, records, threads or inner classes. Everything runs on Swing's own thread.
+
+**The game loop:** `GamePanel` is a `javax.swing.Timer` that fires every 16 ms. Each time, it works out how many 1/60-second steps have passed (`System.nanoTime()`), runs `update()` that many times, then calls `repaint()`. So the game keeps 60 updates a second even if the timer is late.
+
+**The keys:** `GamePanel` is a `KeyListener`. `keyPressed` and `keyReleased` set `boolean`s (up, down, run...). A key that should act once per press (E, Space, Esc) only counts again after it's let go, so holding it down does nothing more. Typed letters go into an `ArrayList<Character>` that `update()` reads.
+
+**The sound:** each music track and sound effect is a Java `Clip`, opened the first time it's needed and kept in a `HashMap`. A `Channel` fades music in and out by changing the Clip's volume a little on each tick of its own Swing `Timer`. If a Clip can't be opened (no sound card), the game carries on silently.
+
+**The four data structures** (marked `DATA STRUCTURE:` in the code):
+| Structure | Where | What it's for |
+|---|---|---|
+| Linked list | `Room`, `Floor` | The rooms of a floor, and the floors through the stairs |
+| Stack | `Monster` (its trail) | Retracing its steps back to its route after a chase |
+| Queue | `DialogueBox` | The lines of a conversation, shown one after another |
+| 2D array | `TileMap` | The tiles of a map, by layer, column and row |
 
 ### Big design decisions (likely questions)
 - **Linked list instead of a grid:** each room knows its neighbours directly; floors link through the stairs.
@@ -442,7 +461,8 @@ You wake up at the main entrance with **at least 50 HP**. Trees you've felled st
 - **Tile cache:** each map is drawn once into an image, which made frames 6–7× faster.
 - **Edge walls:** thin invisible walls so the stairs can only be entered from one end.
 - **Line of sight:** monsters can't see through walls, so sneaking works.
-- **Own sound mixer:** Java's `Clip` changed volume too late, so we mix the sounds ourselves.
+- **Swing Timer instead of a thread:** everything (updating, drawing, keys, battles) runs on one thread, so nothing can change in the middle of being drawn.
+- **Java's built-in `Clip` for sound:** simple to read. (An earlier version mixed the sounds itself, which was faster to change volume but much harder to follow.)
 - **Text save files in the home folder:** writable everywhere, easy to debug.
 
 ---

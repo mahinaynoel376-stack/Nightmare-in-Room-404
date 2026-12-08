@@ -685,6 +685,21 @@ The synthesised chime is gone from `make_extra_sfx.py` (it still makes the crumb
 **Decisions:** CC-BY means the game must credit the author. `src/main/resources/CREDITS.txt` does, and it ships inside the JAR. It links the OpenGameArt page rather than the author's old website, which a comment on that page says has been taken over. The `Jingle_Lose_00` from the same library could replace the defeat sound later.
 **Checks:** all 14 pass.
 
+## 2026-12-08 — Simplifying the code
+
+**Goal:** make the code readable for someone who has done an introductory Java course, delete what the game doesn't use, and keep every feature.
+**What happened:** the code was rewritten in small steps, each checked and committed on its own:
+- **Plain classes only.** Records became classes with public fields; enums became `int` constants (`Line.SPEECH`, `Loot.LOOK_KEY`...); the interfaces `Backdrop` and the map underlays became a base class and plain arrays; every nested and anonymous class moved into its own file (`BattlePanel`, `Sprites`, `Items`, `Strike`, `Eruption`...). `Hunter` is an ordinary class.
+- **No callbacks.** The dialogue box remembers what to do next by name ("fight", "dropBlob"...) and asks the `Director`. The menus call `Main.startGame()`, `Main.loadSlot(n)` and so on directly. A battle calls `GamePanel.battleOver(...)` when it ends.
+- **One thread.** The game loop is a Swing `Timer` with the same 60-updates-a-second catch-up as before. Keys come through a `KeyListener` setting booleans. All the `synchronized`, `volatile` and concurrent queues are gone.
+- **Sound with `Clip`.** Our own mixer (two threads) was replaced by Java's `Clip`; a `Channel` fades music with its own Swing `Timer`.
+- **Style pass.** No lambdas, method references, streams, `Optional`, arrow switches, `instanceof` patterns, `List.of`, varargs, try-with-resources, bit tricks or chained assignments. One statement per line and one variable per declaration. The three word-wrap copies became `ui/TextWrap`.
+- **Deleted:** `TypingBattle` (never opened in real play) and its backdrop, `BattleScreen`'s test harness, the no-enemies cheat, the old-save migration, `module-info.java`, `build-exe.bat`, `build-installer.bat`, `tools/`, the checks (`src/test`, `run-checks.bat`) with every method only they used, and 44 pictures nothing draws (40 tiles plus the Hollow Oak's battle poses and Kai's side-thinking frames).
+- **Docs** moved out of the repository into a zip.
+**Problems:** a Clip can't change volume as smoothly as the mixer did, so fades move in 90 small steps. Swapping a loop that comes back mid-fade had to keep the old track's level, or it jumped.
+**Decisions:** the checks were kept as a safety net until the very end (all 676 passed after every step) and then deleted, as asked. The four `DATA STRUCTURE:` sections (linked list, stack, queue, 2D array) stayed. Tile IDs didn't move: a deleted tile leaves its number without a picture, so maps and saves still work. The game was played through under a virtual screen (menu, walking, first fight, journal, saving, pause → main menu → Load Game).
+**Open issues:** sound couldn't be heard on the test machine: listen once to the music, fades and effects.
+
 ## Open issues and ideas
 
 - ~~Redraw `down_idle`'s head to match the walk frames~~ (done: the new sprites, 2026-11-12; Down walks `walk1 → idle → walk2 → idle` again).
