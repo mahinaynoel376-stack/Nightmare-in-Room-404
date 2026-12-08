@@ -1,9 +1,6 @@
 package nightmare404.map;
 
-import static nightmare404.tile.TileMap.*;
-import static nightmare404.tile.TileSet.*;
-
-import java.util.Map;
+import java.util.HashMap;
 
 import nightmare404.tile.TileMap;
 import nightmare404.tile.TileSet;
@@ -101,27 +98,59 @@ public class Lab {
         "                         ",
     };
 
-    private static final Map<Character, Integer> LEGEND = Map.ofEntries(
-            Map.entry('.', EMPTY), Map.entry('w', EMPTY), Map.entry('_', EMPTY),
-            Map.entry('D', LAB_DOOR_L), Map.entry('d', LAB_DOOR_R),
-            Map.entry('Z', LAB_DOOR_SEALED_L), Map.entry('z', LAB_DOOR_SEALED_R),
-            Map.entry('W', WINDOW), Map.entry('L', LAB_LAMP), Map.entry('F', BROKEN_LIGHT),
-            Map.entry('A', HAZARD_TRIANGLE), Map.entry('Y', HAZARD_SIGN), Map.entry('P', PERIODIC_TABLE),
-            Map.entry('V', VENT_EYES), Map.entry('M', CRACKED_MONITOR), Map.entry('/', CRACKED_WALL),
-            Map.entry('X', LAB_DOOR_BLOODY), Map.entry('!', HANDPRINT), Map.entry('c', SCRATCHES),
-            Map.entry('<', COBWEB_LEFT), Map.entry('>', COBWEB_RIGHT),
-            Map.entry('1', SPECIMEN_SHELF_1), Map.entry('2', SPECIMEN_SHELF_2), Map.entry('3', SPECIMEN_SHELF_3),
-            Map.entry('4', SPECIMEN_SHELF_BROKEN), Map.entry('R', REAGENT_SHELF),
-            Map.entry('m', BENCH_MICROSCOPE), Map.entry('u', BENCH_BURNER), Map.entry('n', BENCH_SINK),
-            Map.entry('S', SKELETON), Map.entry('h', STOOL), Map.entry('H', STOOL_FALLEN),
-            Map.entry('t', LAB_TABLE), Map.entry('x', LAB_BOXES),
-            Map.entry('O', CONTAINMENT_POD), Map.entry('Q', POD_BROKEN), Map.entry('e', GLOWING_EYES),
-            Map.entry('g', SLIME), Map.entry('G', TOXIC_PUDDLE), Map.entry('f', FOOTPRINTS),
-            Map.entry('i', BROKEN_GLASS), Map.entry('r', DANGLING_WIRES),
-            Map.entry('*', BLOOD_SPLAT), Map.entry('~', CRACK));
+    private static final HashMap<Character, Integer> LEGEND = legend();
+
+    private static HashMap<Character, Integer> legend() {
+        HashMap<Character, Integer> legend = new HashMap<Character, Integer>();
+        legend.put('.', TileMap.EMPTY);
+        legend.put('w', TileMap.EMPTY);
+        legend.put('_', TileMap.EMPTY);
+        legend.put('D', TileSet.LAB_DOOR_L);
+        legend.put('d', TileSet.LAB_DOOR_R);
+        legend.put('Z', TileSet.LAB_DOOR_SEALED_L);
+        legend.put('z', TileSet.LAB_DOOR_SEALED_R);
+        legend.put('W', TileSet.WINDOW);
+        legend.put('L', TileSet.LAB_LAMP);
+        legend.put('F', TileSet.BROKEN_LIGHT);
+        legend.put('A', TileSet.HAZARD_TRIANGLE);
+        legend.put('Y', TileSet.HAZARD_SIGN);
+        legend.put('P', TileSet.PERIODIC_TABLE);
+        legend.put('V', TileSet.VENT_EYES);
+        legend.put('M', TileSet.CRACKED_MONITOR);
+        legend.put('/', TileSet.CRACKED_WALL);
+        legend.put('X', TileSet.LAB_DOOR_BLOODY);
+        legend.put('!', TileSet.HANDPRINT);
+        legend.put('c', TileSet.SCRATCHES);
+        legend.put('<', TileSet.COBWEB_LEFT);
+        legend.put('>', TileSet.COBWEB_RIGHT);
+        legend.put('1', TileSet.SPECIMEN_SHELF_1);
+        legend.put('2', TileSet.SPECIMEN_SHELF_2);
+        legend.put('3', TileSet.SPECIMEN_SHELF_3);
+        legend.put('4', TileSet.SPECIMEN_SHELF_BROKEN);
+        legend.put('R', TileSet.REAGENT_SHELF);
+        legend.put('m', TileSet.BENCH_MICROSCOPE);
+        legend.put('u', TileSet.BENCH_BURNER);
+        legend.put('n', TileSet.BENCH_SINK);
+        legend.put('S', TileSet.SKELETON);
+        legend.put('h', TileSet.STOOL);
+        legend.put('H', TileSet.STOOL_FALLEN);
+        legend.put('t', TileSet.LAB_TABLE);
+        legend.put('x', TileSet.LAB_BOXES);
+        legend.put('O', TileSet.CONTAINMENT_POD);
+        legend.put('Q', TileSet.POD_BROKEN);
+        legend.put('e', TileSet.GLOWING_EYES);
+        legend.put('g', TileSet.SLIME);
+        legend.put('G', TileSet.TOXIC_PUDDLE);
+        legend.put('f', TileSet.FOOTPRINTS);
+        legend.put('i', TileSet.BROKEN_GLASS);
+        legend.put('r', TileSet.DANGLING_WIRES);
+        legend.put('*', TileSet.BLOOD_SPLAT);
+        legend.put('~', TileSet.CRACK);
+        return legend;
+    }
 
     public static TileMap build(TileSet tiles, int ts, int part) {
-        TileMap map = SingleRoom.build(tiles, ts, mapFor(part), LEGEND, Lab::underlay);
+        TileMap map = SingleRoom.build(tiles, ts, mapFor(part), LEGEND, floorTiles());
         if (part == PART_CONTAINMENT) smashedPod(map, CONTAINMENT);
         return map;
     }
@@ -132,10 +161,10 @@ public class Lab {
         for (int row = 0; row < rows.length; row++) {
             int col = rows[row].indexOf('Q');
             if (col < 0) continue;
-            int size = POD_SMASHED_SIZE;
+            int size = TileSet.POD_SMASHED_SIZE;
             for (int r = 0; r < size; r++) {
                 for (int c = 0; c < size; c++) {
-                    map.setTile(LAYER_OBJECTS, col - 1 + c, row - size + 1 + r, POD_SMASHED_FIRST + r * size + c);
+                    map.setTile(TileMap.LAYER_OBJECTS, col - 1 + c, row - size + 1 + r, TileSet.POD_SMASHED_FIRST + r * size + c);
                 }
             }
         }
@@ -143,9 +172,9 @@ public class Lab {
 
     // The name plaque for the hallway wall in front of each lab (3 tiles: this ID and the next two)
     public static int sign(int part) {
-        if (part == PART_CHEMISTRY) return SIGN_CHEMISTRY;
-        if (part == PART_BIOLOGY) return SIGN_BIOLOGY;
-        return SIGN_CONTAINMENT;
+        if (part == PART_CHEMISTRY) return TileSet.SIGN_CHEMISTRY;
+        if (part == PART_BIOLOGY) return TileSet.SIGN_BIOLOGY;
+        return TileSet.SIGN_CONTAINMENT;
     }
 
     private static String[] mapFor(int part) {
@@ -154,10 +183,21 @@ public class Lab {
         return CONTAINMENT;
     }
 
+    // The tile under every cell of the map (see underlay)
+    private static int[][] floorTiles() {
+        int[][] floor = new int[TileMap.ROWS][TileMap.COLS];
+        for (int row = 0; row < TileMap.ROWS; row++) {
+            for (int col = 0; col < TileMap.COLS; col++) {
+                floor[row][col] = underlay(col, row);
+            }
+        }
+        return floor;
+    }
+
     // Tiled wall on rows 3-4, the wall base on row 5, lab floor below (two tiles mixed, like the library)
     private static int underlay(int col, int row) {
-        if (row <= 4) return LAB_WALL;
-        if (row == 5) return LAB_WALL_BASE;
-        return (col * 7 + row * 3) % 5 == 0 ? LAB_FLOOR_2 : LAB_FLOOR_1;
+        if (row <= 4) return TileSet.LAB_WALL;
+        if (row == 5) return TileSet.LAB_WALL_BASE;
+        return (col * 7 + row * 3) % 5 == 0 ? TileSet.LAB_FLOOR_2 : TileSet.LAB_FLOOR_1;
     }
 }

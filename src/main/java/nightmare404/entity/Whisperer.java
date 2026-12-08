@@ -36,7 +36,7 @@ public class Whisperer extends Monster {
 
     // The boss standing at (col, row)
     public Whisperer(EnemyDef enemy, Room room, int ts, int col, int row) {
-        super(enemy, room, true, ts, new int[] {col, row});
+        super(enemy, room, true, ts, new int[][] {{col, row}});
         faded = scaled(Sprites.get(enemy.sprite + "_intangible", true), BOSS_HEIGHT);
     }
 

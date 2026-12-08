@@ -1,7 +1,5 @@
 package nightmare404.map;
 
-import static nightmare404.tile.TileMap.*;
-
 import nightmare404.tile.MapBuilder;
 import nightmare404.tile.TileMap;
 import nightmare404.tile.TileSet;
@@ -22,12 +20,12 @@ public class Classroom {
 
     // Builds the map for one classroom from its OBJECTS grid
     public static TileMap build(TileSet tiles, int ts, int[][] objects) {
-        return new MapBuilder()
-                .copy(LAYER_FLOOR, SHELL_FLOOR)
-                .copy(LAYER_WALLS_V, SHELL_WALLS_V)
-                .copy(LAYER_WALLS_H, SHELL_WALLS_H)
-                .copy(LAYER_OBJECTS, objects)
-                .build(tiles, ts);
+        MapBuilder b = new MapBuilder();
+        b.copy(TileMap.LAYER_FLOOR, SHELL_FLOOR);
+        b.copy(TileMap.LAYER_WALLS_V, SHELL_WALLS_V);
+        b.copy(TileMap.LAYER_WALLS_H, SHELL_WALLS_H);
+        b.copy(TileMap.LAYER_OBJECTS, objects);
+        return b.build(tiles, ts);
     }
 
     // ----- Furniture for each room -----

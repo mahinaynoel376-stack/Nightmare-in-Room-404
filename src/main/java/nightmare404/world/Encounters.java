@@ -168,7 +168,7 @@ public class Encounters {
 
     // A monster walking back and forth between (col0, row0), where it starts, and (col1, row1)
     private Monster patrol(Floor floor, String room, EnemyDef enemy, int col0, int row0, int col1, int row1) {
-        Monster m = new Monster(enemy, find(floor, room), false, ts, new int[] {col0, row0}, new int[] {col1, row1});
+        Monster m = new Monster(enemy, find(floor, room), false, ts, new int[][] {{col0, row0}, {col1, row1}});
         add(m);
         return m;
     }
@@ -185,7 +185,7 @@ public class Encounters {
     // two tiles). Beaten, it drops loot, whose key opens the floor's way out; lockedNote is what the
     // player reads at the locked way out without it.
     private void boss(Floor floor, String room, EnemyDef enemy, int col, int row, int shiftX, Loot loot, String lockedNote) {
-        boss(floor, new Monster(enemy, find(floor, room), true, ts, new int[] {col, row}), shiftX, loot, lockedNote);
+        boss(floor, new Monster(enemy, find(floor, room), true, ts, new int[][] {{col, row}}), shiftX, loot, lockedNote);
     }
 
     // A boss with no key to drop: the floor's way down opens as soon as it's beaten (the Brute, which

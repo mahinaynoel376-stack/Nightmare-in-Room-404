@@ -15,7 +15,7 @@ public abstract class Hunter extends Monster {
     public int stunned;                             // Ticks left standing still (reeling or flinching)
     private int stuck, sidestep, sideX, sideY;
 
-    protected Hunter(EnemyDef enemy, Room room, boolean boss, int ts, int height, int[]... routeTiles) {
+    protected Hunter(EnemyDef enemy, Room room, boolean boss, int ts, int height, int[][] routeTiles) {
         super(enemy, room, boss, ts, height, routeTiles);
     }
 

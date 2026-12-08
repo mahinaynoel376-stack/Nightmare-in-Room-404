@@ -1,7 +1,5 @@
 package nightmare404.entity;
 
-import static nightmare404.tile.TileMap.LAYER_OBJECTS;
-
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
@@ -54,12 +52,12 @@ public class TreeMonster extends Hunter {
     // A tree whose 2 x 2 tiles have their top-left at (col, row) on the room's map. It stands (its
     // feet, see Monster) on the trunk row, halfway across the two columns.
     public TreeMonster(EnemyDef enemy, Room room, int ts, int col, int row) {
-        super(enemy, room, false, ts, SIZE, new int[] {col, row + 1});
+        super(enemy, room, false, ts, SIZE, new int[][] {{col, row + 1}});
         treeCol = col;
         treeRow = row;
         treeTiles = new int[4];
         for (int i = 0; i < 4; i++) {
-            treeTiles[i] = room.map.tileAt(LAYER_OBJECTS, col + i % 2, row + i / 2);
+            treeTiles[i] = room.map.tileAt(TileMap.LAYER_OBJECTS, col + i % 2, row + i / 2);
         }
         nudge(ts / 2);
     }
@@ -83,7 +81,7 @@ public class TreeMonster extends Hunter {
         popping = 0;
         if (uprooted) {
             for (int i = 0; i < 4; i++) {
-                room.map.setTile(LAYER_OBJECTS, treeCol + i % 2, treeRow + i / 2, treeTiles[i]);
+                room.map.setTile(TileMap.LAYER_OBJECTS, treeCol + i % 2, treeRow + i / 2, treeTiles[i]);
             }
             uprooted = false;
         }
@@ -132,9 +130,9 @@ public class TreeMonster extends Hunter {
         popping = 1;
         uprooted = true;
         for (int i = 0; i < 4; i++) {
-            room.map.setTile(LAYER_OBJECTS, treeCol + i % 2, treeRow + i / 2, TileMap.EMPTY);
+            room.map.setTile(TileMap.LAYER_OBJECTS, treeCol + i % 2, treeRow + i / 2, TileMap.EMPTY);
         }
-        room.map.setTile(LAYER_OBJECTS, treeCol, treeRow + 1, TileSet.CRACK);
+        room.map.setTile(TileMap.LAYER_OBJECTS, treeCol, treeRow + 1, TileSet.CRACK);
     }
 
     @Override

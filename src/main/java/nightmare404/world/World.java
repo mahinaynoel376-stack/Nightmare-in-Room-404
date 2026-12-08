@@ -85,14 +85,14 @@ public class World {
         TileMap room404 = Classroom.build(tiles, ts, Classroom.ROOM_404);
 
         // 1. The hallway, appended left to right. append() links each new screen to the previous one.
-        floor4.append("West Stairs", Stairs.build(tiles, ts, Stairs.WEST_SIDE, Stairs.FLIGHT_OPEN, Stairs.FLIGHT_BLOCKED));
+        floor4.append("West Stairs", Stairs.build(tiles, ts, Stairs.WEST_SIDE, Stairs.FLIGHT_OPEN, Stairs.FLIGHT_BLOCKED, Stairs.NO_SIGN));
         Room hall402 = floor4.append("Hallway (Room 402)",
                 Hallway.outside(tiles, ts, room402, Hallway.FIRST_SCREEN, new int[] {5, 11}, new int[] {8}));
         Room hall403 = floor4.append("Hallway (Room 403)",
                 Hallway.outside(tiles, ts, room403, Hallway.MIDDLE_SCREEN, new int[] {5, 8}, new int[] {11}));
         Room hall404 = floor4.append("Hallway (Room 404)",
                 Hallway.outside(tiles, ts, room404, Hallway.LAST_SCREEN, new int[] {5, 8, 11}, new int[] {}));
-        floor4.append("East Stairs (destroyed)", Stairs.build(tiles, ts, Stairs.EAST_SIDE, Stairs.FLIGHT_COLLAPSED, Stairs.FLIGHT_BLOCKED));
+        floor4.append("East Stairs (destroyed)", Stairs.build(tiles, ts, Stairs.EAST_SIDE, Stairs.FLIGHT_COLLAPSED, Stairs.FLIGHT_BLOCKED, Stairs.NO_SIGN));
 
         // 2. The classrooms, each attached to the hallway screen in front of it.
         floor4.addRoomBehind("Room 402", room402, hall402);
@@ -104,12 +104,12 @@ public class World {
 
         // 1. The hallway: same layout as Floor 4, so the stairwells sit right under Floor 4's.
         //    You arrive at the west end (up to Floor 4) and leave from the east end (down to Floor 2).
-        floor3.append("West Stairs", Stairs.build(tiles, ts, Stairs.WEST_SIDE, Stairs.FLIGHT_COLLAPSED, Stairs.FLIGHT_OPEN));
+        floor3.append("West Stairs", Stairs.build(tiles, ts, Stairs.WEST_SIDE, Stairs.FLIGHT_COLLAPSED, Stairs.FLIGHT_OPEN, Stairs.NO_SIGN));
         floor3.append("Hallway (Library West)", Hallway.libraryFront(tiles, ts, Library.PART_WEST));
         Room hallEntrance = floor3.append("Hallway (Library Entrance)",
                 Hallway.libraryFront(tiles, ts, Library.PART_ENTRANCE));
         floor3.append("Hallway (Library East)", Hallway.libraryFront(tiles, ts, Library.PART_EAST));
-        floor3.append("East Stairs", Stairs.build(tiles, ts, Stairs.EAST_SIDE, Stairs.FLIGHT_OPEN, Stairs.FLIGHT_COLLAPSED));
+        floor3.append("East Stairs", Stairs.build(tiles, ts, Stairs.EAST_SIDE, Stairs.FLIGHT_OPEN, Stairs.FLIGHT_COLLAPSED, Stairs.NO_SIGN));
 
         // 2. The library: three screens joined left/right, but only the middle one has a door.
         Room libraryEntrance = floor3.addRoomBehind("Library (Entrance)",
@@ -131,7 +131,7 @@ public class World {
         TileMap containment = Lab.build(tiles, ts, Lab.PART_CONTAINMENT);
 
         // 1. The hallway. You arrive at the east end (up to Floor 3) and leave from the west end (down to Floor 1).
-        floor2.append("West Stairs", Stairs.build(tiles, ts, Stairs.WEST_SIDE, Stairs.FLIGHT_OPEN, Stairs.FLIGHT_COLLAPSED));
+        floor2.append("West Stairs", Stairs.build(tiles, ts, Stairs.WEST_SIDE, Stairs.FLIGHT_OPEN, Stairs.FLIGHT_COLLAPSED, Stairs.NO_SIGN));
         Room hallChemistry = floor2.append("Hallway (Chemistry Lab)",
                 Hallway.labFront(tiles, ts, chemistry, Lab.PART_CHEMISTRY, Hallway.FIRST_SCREEN));
         Room hallBiology = floor2.append("Hallway (Biology Lab)",
@@ -140,7 +140,7 @@ public class World {
                 Hallway.labFront(tiles, ts, containment, Lab.PART_CONTAINMENT, Hallway.LAST_SCREEN));
         //    A crooked LABORATORY sign hangs over the east stairs: the first thing you see on this floor.
         floor2.append("East Stairs", Stairs.build(tiles, ts, Stairs.EAST_SIDE, Stairs.FLIGHT_COLLAPSED, Stairs.FLIGHT_OPEN,
-                TileSet.LABORATORY_SIGN, TileSet.LABORATORY_SIGN + 1, TileSet.LABORATORY_SIGN + 2));
+                new int[] {TileSet.LABORATORY_SIGN, TileSet.LABORATORY_SIGN + 1, TileSet.LABORATORY_SIGN + 2}));
 
         // 2. The three labs, each behind its own hallway screen (like Floor 4's classrooms)
         floor2.addRoomBehind("Chemistry Lab", chemistry, hallChemistry);

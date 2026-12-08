@@ -1,8 +1,5 @@
 package nightmare404.map;
 
-import static nightmare404.tile.TileMap.*;
-import static nightmare404.tile.TileSet.*;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -55,14 +52,14 @@ public class Hallway {
 
     // What's scattered along each floor's corridor (see scatter): things on the floor you can walk
     // over, then bigger things that block (left against the walls)
-    private static final int[] CLASSROOM_LITTER = {CRACK, BLOOD_SPLAT, BROKEN_GLASS, SCATTERED_BOOKS};
-    private static final int[] CLASSROOM_JUNK = {CHAIR_FALLEN, CHAIR_BROKEN_1, CHAIR_BROKEN_2, DESK_BROKEN_1, DESK_BROKEN_2};
-    private static final int[] LIBRARY_LITTER = {SCATTERED_BOOKS, OPEN_BOOK, CRACK};
-    private static final int[] LIBRARY_JUNK = {BOOK_STACK, CHAIR_FALLEN};
-    private static final int[] LAB_LITTER = {BROKEN_GLASS, SLIME, CRACK};
-    private static final int[] LAB_JUNK = {RUBBLE, CHAIR_FALLEN, DESK_BROKEN_2};
-    private static final int[] OFFICE_LITTER = {CRACK, BROKEN_GLASS, BLOOD_SPLAT};
-    private static final int[] OFFICE_JUNK = {CHAIR_FALLEN, CHAIR_BROKEN_2, RUBBLE};
+    private static final int[] CLASSROOM_LITTER = {TileSet.CRACK, TileSet.BLOOD_SPLAT, TileSet.BROKEN_GLASS, TileSet.SCATTERED_BOOKS};
+    private static final int[] CLASSROOM_JUNK = {TileSet.CHAIR_FALLEN, TileSet.CHAIR_BROKEN_1, TileSet.CHAIR_BROKEN_2, TileSet.DESK_BROKEN_1, TileSet.DESK_BROKEN_2};
+    private static final int[] LIBRARY_LITTER = {TileSet.SCATTERED_BOOKS, TileSet.OPEN_BOOK, TileSet.CRACK};
+    private static final int[] LIBRARY_JUNK = {TileSet.BOOK_STACK, TileSet.CHAIR_FALLEN};
+    private static final int[] LAB_LITTER = {TileSet.BROKEN_GLASS, TileSet.SLIME, TileSet.CRACK};
+    private static final int[] LAB_JUNK = {TileSet.RUBBLE, TileSet.CHAIR_FALLEN, TileSet.DESK_BROKEN_2};
+    private static final int[] OFFICE_LITTER = {TileSet.CRACK, TileSet.BROKEN_GLASS, TileSet.BLOOD_SPLAT};
+    private static final int[] OFFICE_JUNK = {TileSet.CHAIR_FALLEN, TileSet.CHAIR_BROKEN_2, TileSet.RUBBLE};
 
     // Where a screen sits in its floor's row of three room fronts (between the two stairwells).
     // It decides where the pillars go: ONE pillar between two rooms, standing right on the seam
@@ -77,8 +74,8 @@ public class Hallway {
     // strip is the right half of the left screen's last column, its right strip the left half of the
     // right screen's first column. The camera scrolls across the seam, so the halves show as one pillar.
     private static void seamPillars(MapBuilder b, int pos) {
-        if (pos != FIRST_SCREEN) b.wallVLeft(LAYER_OBJECTS, 0, CAP_ROW, BASE_ROW);     // Right half of the pillar on the left seam
-        if (pos != LAST_SCREEN) b.wallVRight(LAYER_WALLS_V, LAST, CAP_ROW, BASE_ROW);  // Left half of the pillar on the right seam
+        if (pos != FIRST_SCREEN) b.wallVLeft(TileMap.LAYER_OBJECTS, 0, CAP_ROW, BASE_ROW);     // Right half of the pillar on the left seam
+        if (pos != LAST_SCREEN) b.wallVRight(TileMap.LAYER_WALLS_V, LAST, CAP_ROW, BASE_ROW);  // Left half of the pillar on the right seam
     }
 
     // The hallway screen in front of one classroom (Floor 4).
@@ -100,8 +97,8 @@ public class Hallway {
         seamPillars(b, pos);
         copyDoors(b, tiles, room);
         windows(b, new int[] {5, 11}, new int[] {}, ground);
-        for (int i = 0; i < SIGN_WIDTH; i++) {
-            b.set(LAYER_OBJECTS, 7 + i, CAP_ROW + 1, sign + i);   // Plaque above the middle of the wall
+        for (int i = 0; i < TileSet.SIGN_WIDTH; i++) {
+            b.set(TileMap.LAYER_OBJECTS, 7 + i, CAP_ROW + 1, sign + i);   // Plaque above the middle of the wall
         }
         return b;
     }
@@ -110,13 +107,13 @@ public class Hallway {
     public static TileMap officeFront(TileSet tiles, int ts, TileMap office, int part, int pos) {
         MapBuilder b = namedRoomFront(tiles, office, pos, Office.sign(part), true);
         if (part == Office.PART_FACULTY) {
-            b.set(LAYER_OBJECTS, 7, 9, BLOOD_SPLAT);
+            b.set(TileMap.LAYER_OBJECTS, 7, 9, TileSet.BLOOD_SPLAT);
         } else if (part == Office.PART_PRINCIPAL) {
-            b.set(LAYER_OBJECTS, 12, WINDOW_ROW, FIRE_ALARM);
+            b.set(TileMap.LAYER_OBJECTS, 12, WINDOW_ROW, TileSet.FIRE_ALARM);
             mainEntrance(b);                                      // The middle of the building
         } else if (part == Office.PART_RECORDS) {
-            b.set(LAYER_OBJECTS, 2, WINDOW_ROW, SCRATCHES);       // Claw marks over the broken door
-            b.set(LAYER_OBJECTS, 10, 10, CRACK);
+            b.set(TileMap.LAYER_OBJECTS, 2, WINDOW_ROW, TileSet.SCRATCHES);       // Claw marks over the broken door
+            b.set(TileMap.LAYER_OBJECTS, 10, 10, TileSet.CRACK);
         }
         scatter(b, 100 + part, OFFICE_LITTER, OFFICE_JUNK);
         return b.build(tiles, ts);
@@ -127,17 +124,17 @@ public class Hallway {
     // door (TileSet.doorSize knows it), linked to the quadrangle by Floor.addOutside.
     public static final int ENTRANCE_COL = 6;   // Its left column: columns 6-9, the middle of the screen
     private static void mainEntrance(MapBuilder b) {
-        for (int i = 0; i < MAIN_ENTRANCE_WIDTH; i++) {
+        for (int i = 0; i < TileSet.MAIN_ENTRANCE_WIDTH; i++) {
             int col = ENTRANCE_COL + i;
-            b.set(LAYER_WALLS_H, col, RAIL_ROW, EMPTY);              // Open up the low wall here
-            b.set(LAYER_OBJECTS, col, RAIL_ROW, MAIN_ENTRANCE_FIRST + i);
+            b.set(TileMap.LAYER_WALLS_H, col, RAIL_ROW, TileMap.EMPTY);              // Open up the low wall here
+            b.set(TileMap.LAYER_OBJECTS, col, RAIL_ROW, TileSet.MAIN_ENTRANCE_FIRST + i);
             for (int row = BELOW_CAP_ROW; row <= BELOW_FLOOR_ROW; row++) {
-                b.set(LAYER_FLOOR, col, row, (col * 3 + row) % 4 == 0 ? G_FLOOR_2 : G_FLOOR_1);   // The path outside
+                b.set(TileMap.LAYER_FLOOR, col, row, (col * 3 + row) % 4 == 0 ? TileSet.G_FLOOR_2 : TileSet.G_FLOOR_1);   // The path outside
             }
         }
-        for (int col : new int[] {ENTRANCE_COL - 1, ENTRANCE_COL + MAIN_ENTRANCE_WIDTH}) {
-            b.set(LAYER_OBJECTS, col, RAIL_ROW, PILLAR_TOP);
-            b.set(LAYER_OBJECTS, col, RAIL_ROW + 1, PILLAR_BOTTOM);
+        for (int col : new int[] {ENTRANCE_COL - 1, ENTRANCE_COL + TileSet.MAIN_ENTRANCE_WIDTH}) {
+            b.set(TileMap.LAYER_OBJECTS, col, RAIL_ROW, TileSet.PILLAR_TOP);
+            b.set(TileMap.LAYER_OBJECTS, col, RAIL_ROW + 1, TileSet.PILLAR_BOTTOM);
         }
     }
 
@@ -146,18 +143,18 @@ public class Hallway {
     public static TileMap labFront(TileSet tiles, int ts, TileMap lab, int part, int pos) {
         MapBuilder b = namedRoomFront(tiles, lab, pos, Lab.sign(part), false);
         if (part == Lab.PART_CHEMISTRY) {
-            b.set(LAYER_OBJECTS, 13, WINDOW_ROW, HAZARD_DECAL);  // Warning sign over the sealed door
-            b.set(LAYER_OBJECTS, 7, 9, TOXIC_PUDDLE);
+            b.set(TileMap.LAYER_OBJECTS, 13, WINDOW_ROW, TileSet.HAZARD_DECAL);  // Warning sign over the sealed door
+            b.set(TileMap.LAYER_OBJECTS, 7, 9, TileSet.TOXIC_PUDDLE);
         } else if (part == Lab.PART_BIOLOGY) {
-            b.set(LAYER_OBJECTS, 12, WINDOW_ROW, HANDPRINT);
-            b.set(LAYER_OBJECTS, 9, 10, FOOTPRINTS);
+            b.set(TileMap.LAYER_OBJECTS, 12, WINDOW_ROW, TileSet.HANDPRINT);
+            b.set(TileMap.LAYER_OBJECTS, 9, 10, TileSet.FOOTPRINTS);
         } else if (part == Lab.PART_CONTAINMENT) {
-            b.set(LAYER_OBJECTS, 2, WINDOW_ROW, HAZARD_DECAL);   // Warning sign over the sealed door
+            b.set(TileMap.LAYER_OBJECTS, 2, WINDOW_ROW, TileSet.HAZARD_DECAL);   // Warning sign over the sealed door
             // The trail from the smashed pod carries on out of the door and along the corridor,
             // towards the collapsed east stairs
             int[][] trail = {{13, 7}, {14, 8}, {15, 9}, {16, 10}};
             for (int i = 0; i < trail.length; i++) {
-                b.set(LAYER_OBJECTS, trail[i][0], trail[i][1], i % 2 == 0 ? FOOTPRINTS : SLIME);
+                b.set(TileMap.LAYER_OBJECTS, trail[i][0], trail[i][1], i % 2 == 0 ? TileSet.FOOTPRINTS : TileSet.SLIME);
             }
         }
         scatter(b, 200 + part, LAB_LITTER, LAB_JUNK);
@@ -169,12 +166,12 @@ public class Hallway {
     private static void copyDoors(MapBuilder b, TileSet tiles, TileMap room) {
         for (int d = 0; d < ROOM_DOOR_COLS.length; d++) {
             for (int half = 0; half < 2; half++) {
-                int id = room.tileAt(LAYER_OBJECTS, ROOM_DOOR_COLS[d] + half, Classroom.DOOR_ROW);
-                if (id == EMPTY) continue;
+                int id = room.tileAt(TileMap.LAYER_OBJECTS, ROOM_DOOR_COLS[d] + half, Classroom.DOOR_ROW);
+                if (id == TileMap.EMPTY) continue;
                 int col = HALL_DOOR_COLS[d] + half;
-                b.set(LAYER_OBJECTS, col, BASE_ROW, id);
+                b.set(TileMap.LAYER_OBJECTS, col, BASE_ROW, id);
                 if (!tiles.isSolid(id)) {
-                    b.set(LAYER_FLOOR, col, BASE_ROW, FLOOR);
+                    b.set(TileMap.LAYER_FLOOR, col, BASE_ROW, TileSet.FLOOR);
                 }
             }
         }
@@ -188,20 +185,20 @@ public class Hallway {
         MapBuilder b = corridorScreen(false);
         if (part == Library.PART_WEST) {
             windows(b, new int[] {2, 6, 10, 14}, new int[] {}, false);
-            b.set(LAYER_OBJECTS, 0, CAP_ROW + 1, COBWEB_LEFT);
-            b.set(LAYER_OBJECTS, 5, CAP_ROW + 1, SCRATCHES);        // Claw marks on the wall...
-            b.set(LAYER_OBJECTS, 10, 9, BLOOD_SPLAT);               // ...and blood on the floor
+            b.set(TileMap.LAYER_OBJECTS, 0, CAP_ROW + 1, TileSet.COBWEB_LEFT);
+            b.set(TileMap.LAYER_OBJECTS, 5, CAP_ROW + 1, TileSet.SCRATCHES);        // Claw marks on the wall...
+            b.set(TileMap.LAYER_OBJECTS, 10, 9, TileSet.BLOOD_SPLAT);               // ...and blood on the floor
         } else if (part == Library.PART_ENTRANCE) {
-            b.bigDoor(6, WINDOW_ROW, FLOOR);                        // The only way into the library
-            b.set(LAYER_OBJECTS, 7, CAP_ROW + 1, LIBRARY_PLAQUE_L);
-            b.set(LAYER_OBJECTS, 8, CAP_ROW + 1, LIBRARY_PLAQUE_R);
+            b.bigDoor(6, WINDOW_ROW, TileSet.FLOOR);                        // The only way into the library
+            b.set(TileMap.LAYER_OBJECTS, 7, CAP_ROW + 1, TileSet.LIBRARY_PLAQUE_L);
+            b.set(TileMap.LAYER_OBJECTS, 8, CAP_ROW + 1, TileSet.LIBRARY_PLAQUE_R);
             windows(b, new int[] {3, 13}, new int[] {}, false);
-            b.set(LAYER_OBJECTS, 11, WINDOW_ROW, HANDPRINT);        // A bloody handprint beside the door
-            b.set(LAYER_OBJECTS, 4, 10, CRACK);
+            b.set(TileMap.LAYER_OBJECTS, 11, WINDOW_ROW, TileSet.HANDPRINT);        // A bloody handprint beside the door
+            b.set(TileMap.LAYER_OBJECTS, 4, 10, TileSet.CRACK);
         } else if (part == Library.PART_EAST) {
             windows(b, new int[] {2, 6, 10, 14}, new int[] {}, false);
-            b.set(LAYER_OBJECTS, LAST, CAP_ROW + 1, COBWEB_RIGHT);
-            b.set(LAYER_OBJECTS, 6, 8, BLOOD_DRIPS);
+            b.set(TileMap.LAYER_OBJECTS, LAST, CAP_ROW + 1, TileSet.COBWEB_RIGHT);
+            b.set(TileMap.LAYER_OBJECTS, 6, 8, TileSet.BLOOD_DRIPS);
         }
         scatter(b, 300 + part, LIBRARY_LITTER, LIBRARY_JUNK);
         return b.build(tiles, ts);
@@ -225,9 +222,9 @@ public class Hallway {
             int col = 1 + random.nextInt(WIDTH - 2);
             int row = blocks ? (random.nextBoolean() ? CORRIDOR_TOP : CORRIDOR_BOTTOM)
                              : CORRIDOR_TOP + random.nextInt(CORRIDOR_BOTTOM - CORRIDOR_TOP + 1);
-            if (b.get(LAYER_OBJECTS, col, row) != EMPTY || nextTo(placed, col, row)) continue;
+            if (b.get(TileMap.LAYER_OBJECTS, col, row) != TileMap.EMPTY || nextTo(placed, col, row)) continue;
             if (blocks && (col < 2 || col > LAST - 2 || inFrontOfOpening(b, col, row))) continue;
-            b.set(LAYER_OBJECTS, col, row, choices[random.nextInt(choices.length)]);
+            b.set(TileMap.LAYER_OBJECTS, col, row, choices[random.nextInt(choices.length)]);
             placed.add(new int[] {col, row});
             count--;
         }
@@ -246,7 +243,7 @@ public class Hallway {
     private static boolean inFrontOfOpening(MapBuilder b, int col, int row) {
         int wallRow = row == CORRIDOR_TOP ? BASE_ROW : RAIL_ROW;
         for (int c = col - 1; c <= col + 1; c++) {
-            if (b.get(LAYER_OBJECTS, c, wallRow) != EMPTY) return true;
+            if (b.get(TileMap.LAYER_OBJECTS, c, wallRow) != TileMap.EMPTY) return true;
         }
         return false;
     }
@@ -256,8 +253,8 @@ public class Hallway {
     // see floorBelow) on the upper floors, or grass on the ground floor. Each kind of hallway screen
     // then adds its own doors, windows and pillars on top.
     private static MapBuilder corridorScreen(boolean ground) {
-        MapBuilder b = new MapBuilder(WIDTH, ROWS);
-        b.fill(LAYER_FLOOR, 0, 0, LAST, ROWS - 1, VOID);
+        MapBuilder b = new MapBuilder(WIDTH, TileMap.ROWS);
+        b.fill(TileMap.LAYER_FLOOR, 0, 0, LAST, TileMap.ROWS - 1, TileSet.VOID);
 
         wallFace(b, CAP_ROW, 0, LAST);
         corridor(b, 0, LAST);
@@ -275,8 +272,8 @@ public class Hallway {
 
         // The floor below has its own (unreachable) doors
         for (int col : HALL_DOOR_COLS) {
-            b.set(LAYER_OBJECTS, col, BELOW_BASE_ROW, DOOR_LEFT);
-            b.set(LAYER_OBJECTS, col + 1, BELOW_BASE_ROW, DOOR_RIGHT);
+            b.set(TileMap.LAYER_OBJECTS, col, BELOW_BASE_ROW, TileSet.DOOR_LEFT);
+            b.set(TileMap.LAYER_OBJECTS, col + 1, BELOW_BASE_ROW, TileSet.DOOR_RIGHT);
         }
         return b;
     }
@@ -285,9 +282,9 @@ public class Hallway {
     // The low wall stays, so the player can't step out onto the grass from the corridor.
     static void outsideGrass(MapBuilder b, int col0, int col1) {
         for (int col = col0; col <= col1; col++) {
-            b.set(LAYER_FLOOR, col, BELOW_CAP_ROW, GRASS_EDGE);
+            b.set(TileMap.LAYER_FLOOR, col, BELOW_CAP_ROW, TileSet.GRASS_EDGE);
             for (int row = BELOW_CAP_ROW + 1; row <= BELOW_FLOOR_ROW; row++) {
-                b.set(LAYER_FLOOR, col, row, Ground.grass(col, row));
+                b.set(TileMap.LAYER_FLOOR, col, row, Ground.grass(col, row));
             }
         }
     }
@@ -295,31 +292,31 @@ public class Hallway {
     // Windows on the front wall, and (except on the ground floor) the same windows on the floor below
     private static void windows(MapBuilder b, int[] windowCols, int[] curtainCols, boolean ground) {
         for (int col : windowCols) {
-            b.set(LAYER_OBJECTS, col, WINDOW_ROW, WINDOW);
-            if (!ground) b.set(LAYER_OBJECTS, col, BELOW_CAP_ROW + 2, WINDOW);
+            b.set(TileMap.LAYER_OBJECTS, col, WINDOW_ROW, TileSet.WINDOW);
+            if (!ground) b.set(TileMap.LAYER_OBJECTS, col, BELOW_CAP_ROW + 2, TileSet.WINDOW);
         }
         for (int col : curtainCols) {
-            b.set(LAYER_OBJECTS, col, WINDOW_ROW, WINDOW_CURTAIN);
-            if (!ground) b.set(LAYER_OBJECTS, col, BELOW_CAP_ROW + 2, WINDOW_CURTAIN);
+            b.set(TileMap.LAYER_OBJECTS, col, WINDOW_ROW, TileSet.WINDOW_CURTAIN);
+            if (!ground) b.set(TileMap.LAYER_OBJECTS, col, BELOW_CAP_ROW + 2, TileSet.WINDOW_CURTAIN);
         }
     }
 
     // A wall seen from the front: a top edge strip, two rows of wall and a base row
     static void wallFace(MapBuilder b, int capRow, int col0, int col1) {
-        b.fill(LAYER_FLOOR, col0, capRow, col1, capRow, VOID);
+        b.fill(TileMap.LAYER_FLOOR, col0, capRow, col1, capRow, TileSet.VOID);
         b.wallH(capRow, col0, col1);
-        b.fill(LAYER_FLOOR, col0, capRow + 1, col1, capRow + 2, WALL);
-        b.fill(LAYER_FLOOR, col0, capRow + 3, col1, capRow + 3, WALL_BASE);
+        b.fill(TileMap.LAYER_FLOOR, col0, capRow + 1, col1, capRow + 2, TileSet.WALL);
+        b.fill(TileMap.LAYER_FLOOR, col0, capRow + 3, col1, capRow + 3, TileSet.WALL_BASE);
     }
 
     // The walkable corridor floor
     static void corridor(MapBuilder b, int col0, int col1) {
-        b.fill(LAYER_FLOOR, col0, CORRIDOR_TOP, col1, CORRIDOR_BOTTOM, FLOOR);
+        b.fill(TileMap.LAYER_FLOOR, col0, CORRIDOR_TOP, col1, CORRIDOR_BOTTOM, TileSet.FLOOR);
     }
 
     // The low wall along the open side of the corridor
     static void railing(MapBuilder b, int col0, int col1) {
-        b.fill(LAYER_FLOOR, col0, RAIL_ROW, col1, RAIL_ROW, FLOOR);
+        b.fill(TileMap.LAYER_FLOOR, col0, RAIL_ROW, col1, RAIL_ROW, TileSet.FLOOR);
         b.wallH(RAIL_ROW, col0, col1);
     }
 
@@ -329,7 +326,7 @@ public class Hallway {
     // Until then (or if there's nothing below yet) a plain wall and corridor stand in.
     static void floorBelow(MapBuilder b, int col0, int col1) {
         wallFace(b, BELOW_CAP_ROW, col0, col1);
-        b.fill(LAYER_FLOOR, col0, BELOW_FLOOR_ROW, col1, BELOW_FLOOR_ROW, FLOOR);
+        b.fill(TileMap.LAYER_FLOOR, col0, BELOW_FLOOR_ROW, col1, BELOW_FLOOR_ROW, TileSet.FLOOR);
         b.shade(col0, BELOW_CAP_ROW, col1, BELOW_FLOOR_ROW);
         b.view(col0, BELOW_CAP_ROW, col1, BELOW_FLOOR_ROW, CAP_ROW);
     }

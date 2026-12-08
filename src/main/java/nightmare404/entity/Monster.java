@@ -89,12 +89,12 @@ public class Monster {
     protected final int phase;              // So the monsters don't all bob in step
 
     // routeTiles: {col, row} pairs, the first being where it starts. One pair = it stands still.
-    public Monster(EnemyDef enemy, Room room, boolean boss, int ts, int[]... routeTiles) {
+    public Monster(EnemyDef enemy, Room room, boolean boss, int ts, int[][] routeTiles) {
         this(enemy, room, boss, ts, boss ? BOSS_HEIGHT : HEIGHT, routeTiles);
     }
 
     // The same, drawn `height` pixels tall in the world (for monsters of another size, like the trees)
-    protected Monster(EnemyDef enemy, Room room, boolean boss, int ts, int height, int[]... routeTiles) {
+    protected Monster(EnemyDef enemy, Room room, boolean boss, int ts, int height, int[][] routeTiles) {
         this.enemy = Settings.tougher(enemy);   // Tougher on Hard (see Settings)
         this.room = room;
         this.boss = boss;

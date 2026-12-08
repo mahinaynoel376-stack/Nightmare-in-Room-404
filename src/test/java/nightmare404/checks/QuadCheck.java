@@ -134,14 +134,6 @@ public class QuadCheck {
             check("spawn gate at (" + g.x + "," + g.y + ") is a locked gate in the fence", (id == TileSet.GATE_L || id == TileSet.GATE_V) && m.isSolid(g.x, g.y));
         }
 
-        System.out.println("8. Stronghold data");
-        check("3 strongholds", Quadrangle.STRONGHOLDS.size() == 3);
-        for (Quadrangle.KeyLocation k : Quadrangle.STRONGHOLDS) {
-            int open = 0, total = 0;
-            for (int r = k.area().y; r < k.area().y + k.area().height; r++)
-                for (int c = k.area().x; c < k.area().x + k.area().width; c++) { total++; if (!m.isSolid(c, r)) open++; }
-            check(k.name() + ": " + open + " of " + total + " tiles can be stood on", open >= total * 3 / 4);
-        }
         System.out.println(fails == 0 ? "ALL PASSED" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

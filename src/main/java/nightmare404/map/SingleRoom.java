@@ -1,9 +1,6 @@
 package nightmare404.map;
 
-import static nightmare404.tile.TileMap.*;
-import static nightmare404.tile.TileSet.*;
-
-import java.util.Map;
+import java.util.HashMap;
 
 import nightmare404.tile.MapBuilder;
 import nightmare404.tile.TileMap;
@@ -18,10 +15,10 @@ public class SingleRoom {
     private static final int BOTTOM_WALL_ROW = 16;
 
     public static TileMap build(TileSet tiles, int ts, String[] map,
-                                Map<Character, Integer> legend, MapBuilder.Underlay underlay) {
+                                HashMap<Character, Integer> legend, int[][] floor) {
         MapBuilder b = new MapBuilder();
-        b.fill(LAYER_FLOOR, 0, 0, 24, 17, VOID);
-        b.paint(map, legend, underlay);
+        b.fill(TileMap.LAYER_FLOOR, 0, 0, 24, 17, TileSet.VOID);
+        b.paint(map, legend, floor);
         frame(b, map);
         return b.build(tiles, ts);
     }
@@ -33,14 +30,14 @@ public class SingleRoom {
         b.wallH(BOTTOM_WALL_ROW, 3, 21);
         for (int col = 3; col <= 21; col++) {
             if (map[BOTTOM_WALL_ROW].charAt(col) != '.') {
-                b.set(LAYER_WALLS_H, col, BOTTOM_WALL_ROW, EMPTY);   // A door goes here instead
+                b.set(TileMap.LAYER_WALLS_H, col, BOTTOM_WALL_ROW, TileMap.EMPTY);   // A door goes here instead
             }
         }
-        b.set(LAYER_WALLS_H, 2, TOP_WALL_ROW, WALL_CORNER_LEFT);
-        b.set(LAYER_WALLS_H, 2, BOTTOM_WALL_ROW, WALL_CORNER_LEFT);
-        b.set(LAYER_WALLS_H, 22, TOP_WALL_ROW, WALL_CORNER_RIGHT);
-        b.set(LAYER_WALLS_H, 22, BOTTOM_WALL_ROW, WALL_CORNER_RIGHT);
-        b.wallVRight(LAYER_WALLS_V, 2, TOP_WALL_ROW + 1, BOTTOM_WALL_ROW);
-        b.wallVLeft(LAYER_WALLS_V, 22, TOP_WALL_ROW + 1, BOTTOM_WALL_ROW);
+        b.set(TileMap.LAYER_WALLS_H, 2, TOP_WALL_ROW, TileSet.WALL_CORNER_LEFT);
+        b.set(TileMap.LAYER_WALLS_H, 2, BOTTOM_WALL_ROW, TileSet.WALL_CORNER_LEFT);
+        b.set(TileMap.LAYER_WALLS_H, 22, TOP_WALL_ROW, TileSet.WALL_CORNER_RIGHT);
+        b.set(TileMap.LAYER_WALLS_H, 22, BOTTOM_WALL_ROW, TileSet.WALL_CORNER_RIGHT);
+        b.wallVRight(TileMap.LAYER_WALLS_V, 2, TOP_WALL_ROW + 1, BOTTOM_WALL_ROW);
+        b.wallVLeft(TileMap.LAYER_WALLS_V, 22, TOP_WALL_ROW + 1, BOTTOM_WALL_ROW);
     }
 }

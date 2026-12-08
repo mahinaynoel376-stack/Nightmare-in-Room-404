@@ -44,7 +44,7 @@ public class SleepingBoss extends Monster {
     // The boss standing at (col, row). look: which pictures it sleeps in ("_boulder" or "_pod": its
     // sprite's name + look, + look + "_cracked", + look + "_split").
     public SleepingBoss(EnemyDef enemy, Room room, int ts, int col, int row, String look, boolean needsClues) {
-        super(enemy, room, true, ts, new int[] {col, row});
+        super(enemy, room, true, ts, new int[][] {{col, row}});
         this.needsClues = needsClues;
         asleepPicture = picture(enemy, look);
         crackedPicture = picture(enemy, look + "_cracked");

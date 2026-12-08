@@ -45,7 +45,7 @@ public class SubjectZero extends Hunter {
 
     // Asleep at (col, row) on the room's map, shifted half a tile right (between two tiles)
     public SubjectZero(EnemyDef enemy, Room room, int ts, int col, int row) {
-        super(enemy, room, true, ts, SIZE, new int[] {col, row});
+        super(enemy, room, true, ts, SIZE, new int[][] {{col, row}});
         nudge(ts / 2);
         sleeping = Sprites.get(enemy.sprite + "_sleeping", false);
         attackImage = scaled(Sprites.get(enemy.sprite + "_attack", false), SIZE);

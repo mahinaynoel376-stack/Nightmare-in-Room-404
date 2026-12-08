@@ -23,7 +23,7 @@ public class FirstBlob extends Monster {
     private boolean landed;                     // It has landed beside the player (until its battle's over)
 
     public FirstBlob(EnemyDef enemy, Room room, int ts) {
-        super(enemy, room, false, ts, new int[] {8, 8});
+        super(enemy, room, false, ts, new int[][] {{8, 8}});
     }
 
     // Drops beside the player (on their right, or their left if the right side is in the way)
