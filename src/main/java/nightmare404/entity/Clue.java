@@ -20,7 +20,8 @@ public class Clue {
     public final String id;             // Unique, e.g. "4F-1"
     public final String title;          // What it is: "Torn logbook page"
     public final Room room;
-    public final int x, y;              // The top-left of the tile it lies on, in pixels
+    public final int x;              // The top-left of the tile it lies on, in pixels
+    public final int y;
     public final Line[] pages;      // What the player reads when they pick it up
     public final Loot supplies;         // What else they find with it (its key is always null)
     private final BufferedImage picture; // Its own picture (the ground floor's books), or null: a scrap of paper
@@ -48,7 +49,8 @@ public class Clue {
 
     // A scrap of paper (or its own picture), lifting and settling, with a pale glow (the bosses' keys glow gold)
     public void draw(Graphics2D g, long ticks) {
-        int cx = x + 16, cy = y + 20;
+        int cx = x + 16;
+        int cy = y + 20;
         float pulse = (float) (0.5 + 0.5 * Math.sin(ticks / 14.0 + x));
         g.setColor(new Color(220, 226, 255, (int) (50 + 70 * pulse)));
         g.fillOval(cx - 15, cy - 9, 30, 18);

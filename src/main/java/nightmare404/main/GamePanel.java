@@ -54,7 +54,10 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     private static final Font NOTICE_FONT = new Font("Arial", Font.BOLD, 16);
 
     // Movement tracking booleans
-    public boolean upPressed, downPressed, leftPressed, rightPressed;
+    public boolean upPressed;
+    public boolean downPressed;
+    public boolean leftPressed;
+    public boolean rightPressed;
     public boolean sprintPressed; // Shift held down
 
     // The other keys. Each one is just noted here (see keyPressed), and the game acts on it in its next
@@ -67,12 +70,20 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     //   A, D             in the journal: turn the page (this game, the creatures, the clues and endings).
     //   Esc              otherwise: the pause menu (Resume, Save, Main Menu: see updatePause).
     //   1-4              outside: use a First Aid Kit, an Old Textbook, a Red Pen, a Hall Pass.
-    private boolean advanceHeld, spaceHeld, backHeld;
-    private boolean advanceQueued, spaceQueued, journalQueued, backQueued, unlockQueued;
+    private boolean advanceHeld;
+    private boolean spaceHeld;
+    private boolean backHeld;
+    private boolean advanceQueued;
+    private boolean spaceQueued;
+    private boolean journalQueued;
+    private boolean backQueued;
+    private boolean unlockQueued;
     private int itemQueued;
     private ArrayList<Character> typed = new ArrayList<Character>();
-    private boolean wasUp, wasDown;   // W and S a frame ago, so the journal and pause menu move once per press
-    private boolean wasLeft, wasRight;   // A and D a frame ago, so the journal turns one page per press
+    private boolean wasUp;   // W and S a frame ago, so the journal and pause menu move once per press
+    private boolean wasDown;
+    private boolean wasLeft;   // A and D a frame ago, so the journal turns one page per press
+    private boolean wasRight;
 
     // Entities (public: the UI in other packages reads the player)
     public Player kai;
@@ -119,7 +130,8 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     // The camera can be sent somewhere else for a moment (Subject Zero rising, see Director.treeFelled):
     // it slides over to look at (watchX, watchY) and stays there until stopWatching(), then slides back
     // to the player. The world waits while it's away.
-    private int watchX, watchY;
+    private int watchX;
+    private int watchY;
     private boolean watching;
     private float look;                     // How far over it is: 0 = on the player, 1 = on the watched point
     private static final float LOOK_STEP = 1 / 45f;   // (It takes 45 frames to get there, 3/4 of a second)
@@ -807,7 +819,8 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         for (String l : lines) w = Math.max(w, fm.stringWidth(l));
         w += 32;
         int h = 14 + 20 * lines.size();
-        int x = (screenWidth - w) / 2, y = bottomUI.top() - h - 12;
+        int x = (screenWidth - w) / 2;
+        int y = bottomUI.top() - h - 12;
         g.setColor(new Color(8, 6, 6, 220));
         g.fillRect(x, y, w, h);
         g.setColor(new Color(130, 18, 18));

@@ -33,7 +33,8 @@ public class TileMap {
 
     // ============================================================================ (end of the array)
 
-    public static final int COLS = 25, ROWS = 18;   // The size of one screen (and of most maps)
+    public static final int COLS = 25;   // The size of one screen (and of most maps)
+    public static final int ROWS = 18;
     public static final int EMPTY = -1;
 
     // Layers, in the order they're drawn (later layers are drawn on top)
@@ -47,7 +48,8 @@ public class TileMap {
 
     private final TileSet tiles;
     private final int ts;                // Tile size in pixels
-    public final int cols, rows;         // This map's size in tiles (one screen is 25 x 18)
+    public final int cols;         // This map's size in tiles (one screen is 25 x 18)
+    public final int rows;
     private final ArrayList<Rectangle> doors = new ArrayList<>();   // In pixels
     private final ArrayList<Rectangle> shade;                       // Darkened areas, in pixels
     private final ArrayList<Rectangle> edgeWalls;                   // Thin invisible walls between cells, in pixels

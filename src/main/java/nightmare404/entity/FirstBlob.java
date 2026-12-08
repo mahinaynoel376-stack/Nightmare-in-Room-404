@@ -71,7 +71,8 @@ public class FirstBlob extends Monster {
     @Override
     public void draw(Graphics2D g, long ticks) {
         if (defeated || (falling == 0 && !landed)) return;   // Still up on the ceiling (or beaten)
-        int cx = x + 16, feet = y + 32;
+        int cx = x + 16;
+        int feet = y + 32;
         double k = falling == 0 ? 1 : Math.min(1, falling / (double) FALLING);
 
         // Its shadow on the floor, growing as it comes down

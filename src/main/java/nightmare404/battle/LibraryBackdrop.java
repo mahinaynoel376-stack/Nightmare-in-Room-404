@@ -100,9 +100,11 @@ public class LibraryBackdrop extends Backdrop {
         // wooden floor in perspective
         g.setColor(new Color(26, 18, 12));
         g.fillRect(0, FLOOR_TOP, W, STAGE_BOTTOM - FLOOR_TOP);
-        double vpx = 400, vpy = 120;
+        double vpx = 400;
+        double vpy = 120;
         for (int ci = -16; ci < 30; ci++) {
-            double xb0 = ci * 36 - 120, xb1 = xb0 + 36;
+            double xb0 = ci * 36 - 120;
+            double xb1 = xb0 + 36;
             Path2D plank = new Path2D.Double();
             plank.moveTo(px(vpx, vpy, xb0, FLOOR_TOP), FLOOR_TOP);
             plank.lineTo(px(vpx, vpy, xb1, FLOOR_TOP), FLOOR_TOP);
@@ -150,7 +152,8 @@ public class LibraryBackdrop extends Backdrop {
         g.setColor(new Color(14, 9, 6));
         g.fillRect(0, FLOOR_TOP - 2, W, 4);
         for (int i = 0; i < 6; i++) { // fallen books
-            double sx = 30 + r.nextInt(W - 60), sy = FLOOR_TOP + 14 + r.nextInt(30);
+            double sx = 30 + r.nextInt(W - 60);
+            double sy = FLOOR_TOP + 14 + r.nextInt(30);
             Shape book = AffineTransform.getRotateInstance(r.nextDouble() * 2 - 1, sx, sy)
                     .createTransformedShape(new Rectangle2D.Double(sx - 12, sy - 7, 24, 14));
             g.setColor(spines[r.nextInt(spines.length)]);
@@ -159,7 +162,8 @@ public class LibraryBackdrop extends Backdrop {
             g.draw(book);
         }
         for (int i = 0; i < 7; i++) { // loose pages
-            double sx = 20 + r.nextInt(W - 40), sy = FLOOR_TOP + 10 + r.nextInt(36);
+            double sx = 20 + r.nextInt(W - 40);
+            double sy = FLOOR_TOP + 10 + r.nextInt(36);
             Shape paper = AffineTransform.getRotateInstance(r.nextDouble() * 2 - 1, sx, sy)
                     .createTransformedShape(new Rectangle2D.Double(sx - 8, sy - 5, 16, 10));
             g.setColor(new Color(170, 160, 136, 170));
@@ -182,10 +186,12 @@ public class LibraryBackdrop extends Backdrop {
         g.setColor(new Color(36, 24, 16));
         g.fillRect(x0, TOP_H, x1 - x0, FLOOR_TOP - TOP_H);
         for (int row = 0; row < 4; row++) {
-            int top = TOP_H + 12 + row * 46, bottom = top + 40;
+            int top = TOP_H + 12 + row * 46;
+            int bottom = top + 40;
             int x = x0 + 8;
             while (x < x1 - 14) {
-                int w = 6 + r.nextInt(9), h = 24 + r.nextInt(14);
+                int w = 6 + r.nextInt(9);
+                int h = 24 + r.nextInt(14);
                 if (r.nextInt(9) == 0) {   // gap where books are missing
                     x += 10 + r.nextInt(16);
                     continue;
@@ -227,7 +233,8 @@ public class LibraryBackdrop extends Backdrop {
             Path2D p = new Path2D.Double();
             for (int k = 0; k <= 4; k++) {
                 double a = Math.toRadians(k * 22.5);
-                double x = cx + dx * Math.cos(a) * rr, y = cy + dy * Math.sin(a) * rr;
+                double x = cx + dx * Math.cos(a) * rr;
+                double y = cy + dy * Math.sin(a) * rr;
                 if (k == 0) p.moveTo(x, y);
                 else p.quadTo(cx + dx * Math.cos(a - 0.2) * rr * 0.88, cy + dy * Math.sin(a - 0.2) * rr * 0.88, x, y);
             }

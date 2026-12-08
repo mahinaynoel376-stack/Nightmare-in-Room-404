@@ -95,7 +95,9 @@ public class DialogueBox {
 
     private static final double CHARS_PER_TICK = 1.5;   // Typing speed: 90 letters a second
     private static final int PRESS_DELAY = 10;          // Ticks before a new conversation takes a key press
-    private static final int X = 16, W = 768, H = 132;  // The box (its y is just above the bottom bar)
+    private static final int X = 16;  // The box (its y is just above the bottom bar)
+    private static final int W = 768;
+    private static final int H = 132;
     private static final int PORTRAIT = 100;            // The face beside the text
 
     private static final Color RED_PEN = new Color(150, 28, 24);   // Tips are written in red pen

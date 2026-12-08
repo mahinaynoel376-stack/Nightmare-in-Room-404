@@ -17,14 +17,17 @@ public class StaffRoomBackdrop extends Backdrop {
         g.setPaint(new GradientPaint(0, TOP_H, new Color(92, 84, 56), 0, 190, new Color(50, 46, 30)));
         g.fillRect(0, TOP_H, W, 190 - TOP_H);
         for (int i = 0; i < 7; i++) { // stains
-            double sx = r.nextInt(W), sy = TOP_H + 20 + r.nextInt(100), sr = 30 + r.nextInt(50);
+            double sx = r.nextInt(W);
+            double sy = TOP_H + 20 + r.nextInt(100);
+            double sr = 30 + r.nextInt(50);
             g.setPaint(new RadialGradientPaint(new Point2D.Double(sx, sy), (float) sr, new float[] { 0f, 1f },
                     new Color[] { new Color(60, 44, 20, 70), new Color(60, 44, 20, 0) }));
             g.fill(el(sx - sr, sy - sr, sr * 2, sr * 2));
         }
         g.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         for (int i = 0; i < 8; i++) { // drips
-            double dx = 10 + r.nextInt(W - 20), len = 14 + r.nextInt(70);
+            double dx = 10 + r.nextInt(W - 20);
+            double len = 14 + r.nextInt(70);
             g.setColor(new Color(40, 30, 14, 120));
             g.draw(new Line2D.Double(dx, TOP_H, dx + r.nextInt(5) - 2, TOP_H + len));
         }
@@ -48,12 +51,14 @@ public class StaffRoomBackdrop extends Backdrop {
         g.draw(new QuadCurve2D.Double(504, 104, 520, 88, 540, 84));
         g.setStroke(new BasicStroke(1));
         for (int k = 0; k < 40; k++) {                                               // rain, falling
-            double rx = 240 + (k * 53) % 320, ry = 76 + ((battle.ticks * (3 + k % 3) + k * 37) % 130) - 12;
+            double rx = 240 + (k * 53) % 320;
+            double ry = 76 + ((battle.ticks * (3 + k % 3) + k * 37) % 130) - 12;
             g.setColor(new Color(150, 170, 200, 60 + (k % 3) * 20));
             g.draw(new Line2D.Double(rx, ry, rx - 2, ry + 8));
         }
         for (int k = 0; k < 7; k++) {                                                // drops sliding down the glass
-            double rx = 250 + k * 44 + (k % 2) * 9, ry = 80 + ((battle.ticks * 0.3 + k * 19) % 100);
+            double rx = 250 + k * 44 + (k % 2) * 9;
+            double ry = 80 + ((battle.ticks * 0.3 + k * 19) % 100);
             g.setColor(new Color(170, 190, 220, 90));
             g.fill(el(rx, ry, 3, 4));
             g.draw(new Line2D.Double(rx + 1.5, ry, rx + 1.5, ry - 10));
@@ -143,7 +148,8 @@ public class StaffRoomBackdrop extends Backdrop {
         g.fillRect(584, 88, 104, 82);
         for (int row = 0; row < 4; row++)
             for (int col = 0; col < 5; col++) {
-                int x = 588 + col * 20, y = 92 + row * 19;
+                int x = 588 + col * 20;
+                int y = 92 + row * 19;
                 g.setColor(new Color(24, 16, 10));
                 g.fillRect(x, y, 17, 16);
                 if (r.nextInt(3) > 0) {
@@ -165,7 +171,8 @@ public class StaffRoomBackdrop extends Backdrop {
         g.setColor(new Color(180, 20, 20));
         g.setStroke(new BasicStroke(1));
         for (int d = 0; d < 20; d++) {
-            int x = 707 + (d % 5) * 9, y = 93 + (d / 5) * 9;
+            int x = 707 + (d % 5) * 9;
+            int y = 93 + (d / 5) * 9;
             g.drawLine(x, y, x + 6, y + 6);
             g.drawLine(x + 6, y, x, y + 6);
         }
@@ -184,11 +191,15 @@ public class StaffRoomBackdrop extends Backdrop {
         // ---- worn linoleum floor
         g.setColor(new Color(40, 44, 38));
         g.fillRect(0, FLOOR_TOP, W, STAGE_BOTTOM - FLOOR_TOP);
-        double vpx = 400, vpy = 120;
+        double vpx = 400;
+        double vpy = 120;
         double[] rows = { FLOOR_TOP, 250, 257, 266, 277, STAGE_BOTTOM };
         for (int ri = 0; ri < rows.length - 1; ri++) {
             for (int ci = -14; ci < 26; ci++) {
-                double y0 = rows[ri], y1 = rows[ri + 1], xb0 = ci * 44 - 120, xb1 = xb0 + 44;
+                double y0 = rows[ri];
+                double y1 = rows[ri + 1];
+                double xb0 = ci * 44 - 120;
+                double xb1 = xb0 + 44;
                 Path2D q = new Path2D.Double();
                 q.moveTo(px(vpx, vpy, xb0, y0), y0);
                 q.lineTo(px(vpx, vpy, xb1, y0), y0);
@@ -206,7 +217,8 @@ public class StaffRoomBackdrop extends Backdrop {
         g.setColor(new Color(14, 14, 12));
         g.fillRect(0, FLOOR_TOP - 2, W, 4);
         for (int i = 0; i < 7; i++) {                                                // scattered papers
-            double sx = 20 + r.nextInt(W - 40), sy = FLOOR_TOP + 10 + r.nextInt(36);
+            double sx = 20 + r.nextInt(W - 40);
+            double sy = FLOOR_TOP + 10 + r.nextInt(36);
             Shape paper = AffineTransform.getRotateInstance(r.nextDouble() * 2 - 1, sx, sy)
                     .createTransformedShape(new Rectangle2D.Double(sx - 9, sy - 6, 18, 12));
             g.setColor(new Color(160, 156, 136, 170));

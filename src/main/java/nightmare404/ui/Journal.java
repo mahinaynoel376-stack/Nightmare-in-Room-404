@@ -100,7 +100,10 @@ public class Journal {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setColor(new Color(0, 0, 0, 170));
         g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
-        int x = 90, y = 30, w = gp.screenWidth - 180, h = gp.screenHeight - 60;
+        int x = 90;
+        int y = 30;
+        int w = gp.screenWidth - 180;
+        int h = gp.screenHeight - 60;
         drawPaper(g, x, y, w, h, page, 0);
         if (page > 0) {                                     // The records
             drawRecords(g, page, x, y, w, h);
@@ -194,7 +197,8 @@ public class Journal {
     // the photo cards of each place's monsters (see Bestiary); the last, the clues and endings.
     // x, y, w, h: the paper.
     public static void drawRecords(Graphics2D g, int page, int x, int y, int w, int h) {
-        int top = y + 114, column = (w - 90) / 2;
+        int top = y + 114;
+        int column = (w - 90) / 2;
         if (page < CLUES_AND_ENDINGS) {
             Bestiary.drawPage(g, page - 1, x, y, w, h);
         } else {

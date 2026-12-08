@@ -26,7 +26,8 @@ public class Dawn {
     public static final int THOUGHT = 420;          // Kai has a thought on the way, 7 s in
     public static final int FADE = 120;             // Frames to fade out, once through the gate
     // The south gate: 2 tiles wide, in the fence along the bottom of the quadrangle
-    public static final int GATE_COL = 24, GATE_ROW = Quadrangle.HEIGHT - 1;
+    public static final int GATE_COL = 24;
+    public static final int GATE_ROW = Quadrangle.HEIGHT - 1;
 
     private final GamePanel gp;
     private boolean on;
@@ -121,7 +122,9 @@ public class Dawn {
         if (remembered) {
             // Grey at first, then gold
             float gold = Math.max(0f, (sun - 0.25f) / 0.75f);
-            int r = Math.round(190 + 65 * gold), gr = Math.round(198 + 16 * gold), b = Math.round(214 - 64 * gold);
+            int r = Math.round(190 + 65 * gold);
+            int gr = Math.round(198 + 16 * gold);
+            int b = Math.round(214 - 64 * gold);
             g.setColor(new Color(r, gr, b, Math.round(64 * sun)));          // Everything brightens
             g.fillRect(0, 0, width, height);
             g.setPaint(new GradientPaint(0, height, new Color(r, gr, b, Math.round(120 * sun)),

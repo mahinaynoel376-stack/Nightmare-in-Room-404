@@ -63,7 +63,8 @@ public class Monster {
     private static final int SEARCH_TICKS = 180;        // Out of sight: how long it follows the player's breadcrumbs (3 s)
     private static final int SIDESTEP_AFTER = 8;        // Stuck chasing this many ticks: it steps sideways...
     private static final int SIDESTEP = 16;             // ...for this many, to get round what's in its way
-    protected static final int HEIGHT = 52, BOSS_HEIGHT = 72;   // Drawn size in the world, in pixels
+    protected static final int HEIGHT = 52;   // Drawn size in the world, in pixels
+    protected static final int BOSS_HEIGHT = 72;
 
     public final EnemyDef enemy;
     public final Room room;
@@ -75,15 +76,19 @@ public class Monster {
 
     // Like the player: (x, y) is the top-left of the tile its feet are on, and the hitbox is a
     // 16 x 16 box at its feet
-    public int x, y;
+    public int x;
+    public int y;
     public final Rectangle solidArea = new Rectangle(0, 0, 16, 16);
 
     private final Point[] route;            // Patrol waypoints, in pixels; the first is where it starts
     private int target;                     // The waypoint it's walking to
     private int stuck;
-    private int lastSeenX, lastSeenY;       // Where it's heading: where it last saw the player, or a breadcrumb of theirs
+    private int lastSeenX;       // Where it's heading: where it last saw the player, or a breadcrumb of theirs
+    private int lastSeenY;
     private int searching;                  // Ticks since it last saw the player (while chasing)
-    private int sidestep, sideX, sideY;     // Stepping round something: ticks left, and which way
+    private int sidestep;     // Stepping round something: ticks left, and which way
+    private int sideX;
+    private int sideY;
     protected final BufferedImage image;    // The battle sprite, scaled once to its size in the world
     protected final int phase;              // So the monsters don't all bob in step
 
@@ -167,7 +172,8 @@ public class Monster {
         if (!chasing) sidestep = 0;
 
         if (chasing) {
-            int oldX = x, oldY = y;
+            int oldX = x;
+            int oldY = y;
             if (sidestep > 0) {                     // Stepping round something in its way
                 sidestep--;
                 for (int i = 0; i < CHASE_SPEED; i++) {
@@ -196,7 +202,8 @@ public class Monster {
                 target = (target + 1) % route.length;
                 return;
             }
-            int oldX = x, oldY = y;
+            int oldX = x;
+            int oldY = y;
             stepTowards(goal.x, goal.y, PATROL_SPEED);
             if (x == oldX && y == oldY) target = (target + 1) % route.length;   // Something's in the way: turn round
         }
@@ -222,7 +229,8 @@ public class Monster {
     // Stuck: steps sideways for a moment, across the way it's trying to go (towards the side the
     // player is on), to get round a desk or a shelf instead of pushing into it
     private void startSidestep() {
-        int dx = lastSeenX - x, dy = lastSeenY - y;
+        int dx = lastSeenX - x;
+        int dy = lastSeenY - y;
         if (Math.abs(dx) >= Math.abs(dy)) {         // Trying to go across: step up or down
             sideX = 0;
             sideY = dy >= 0 ? 1 : -1;
@@ -269,11 +277,13 @@ public class Monster {
 
     // The same, for a point (x1, y1) in the room: nothing solid between it and this monster
     public boolean canSee(double x1, double y1) {
-        double x0 = solidArea.getCenterX(), y0 = solidArea.getCenterY();
+        double x0 = solidArea.getCenterX();
+        double y0 = solidArea.getCenterY();
         int steps = (int) (Math.hypot(x1 - x0, y1 - y0) / 8);
         for (int i = 1; i < steps; i++) {
             double t = i / (double) steps;
-            int col = (int) ((x0 + (x1 - x0) * t) / 32), row = (int) ((y0 + (y1 - y0) * t) / 32);
+            int col = (int) ((x0 + (x1 - x0) * t) / 32);
+            int row = (int) ((y0 + (y1 - y0) * t) / 32);
             if (col < 0 || row < 0 || col >= room.map.cols || row >= room.map.rows) return false;
             if (room.map.isSolid(col, row)) return false;
         }
@@ -285,7 +295,8 @@ public class Monster {
     // its way instead of stopping dead against it.
     private void chaseStep(int tx, int ty, int speed) {
         for (int i = 0; i < speed; i++) {
-            int dx = Integer.signum(tx - x), dy = Integer.signum(ty - y);
+            int dx = Integer.signum(tx - x);
+            int dy = Integer.signum(ty - y);
             if (dx == 0 && dy == 0) return;
             boolean acrossFirst = Math.abs(tx - x) >= Math.abs(ty - y);
             boolean moved;                      // The longer way first; if that's blocked, the other
@@ -360,7 +371,8 @@ public class Monster {
             if (loot != null && !lootTaken) drawLoot(g, ticks);
             return;
         }
-        int cx = x + 16, feet = y + 32;
+        int cx = x + 16;
+        int feet = y + 32;
         int lift = (int) Math.round(Math.abs(Math.sin((ticks + phase) / 10.0)) * (boss ? 2 : 3));
         g.setColor(new Color(0, 0, 0, 90));
         g.fillOval(cx - image.getWidth() * 2 / 5, feet - 5, image.getWidth() * 4 / 5, 8);
@@ -375,7 +387,8 @@ public class Monster {
     // The dropped loot, glowing where the monster fell: usually a key, but the Whisperer drops three
     // checkout cards and Test Subject X one of its tentacles (see Loot.Look)
     private void drawLoot(Graphics2D g, long ticks) {
-        int cx = x + 16, cy = y + 22;
+        int cx = x + 16;
+        int cy = y + 22;
         float pulse = (float) (0.5 + 0.5 * Math.sin(ticks / 12.0));
         g.setColor(new Color(255, 214, 120, (int) (60 + 70 * pulse)));
         g.fillOval(cx - 16, cy - 10, 32, 20);
@@ -465,7 +478,8 @@ public class Monster {
             src = half;
         }
         double fit = Math.min((double) height / src.getHeight(), height * 1.3 / src.getWidth());
-        int w = Math.max(1, (int) Math.round(src.getWidth() * fit)), h = Math.max(1, (int) Math.round(src.getHeight() * fit));
+        int w = Math.max(1, (int) Math.round(src.getWidth() * fit));
+        int h = Math.max(1, (int) Math.round(src.getHeight() * fit));
         BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = out.createGraphics();
         g.setComposite(AlphaComposite.Src);

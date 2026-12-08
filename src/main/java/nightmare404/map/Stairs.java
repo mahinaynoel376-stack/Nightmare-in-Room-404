@@ -44,7 +44,8 @@ public class Stairs {
     private static final int BOTTOM_WALL_ROW = 16;
     private static final int LANDING_TOP = 7;
     private static final int TOWER_CAP = 1;              // Top edge of the stairwell's back wall (the hallway's is row 3)
-    private static final int FLIGHT_TOP = 9, FLIGHT_BOTTOM = 13;
+    private static final int FLIGHT_TOP = 9;
+    private static final int FLIGHT_BOTTOM = 13;
 
     // A stairwell on an upper floor (the floor below is seen over the hallway's railing).
     // wallSign: tile IDs of a sign to hang on the back wall above the stairs, left to right (NO_SIGN for none).
@@ -92,7 +93,8 @@ public class Stairs {
         boolean west = side == WEST_SIDE;
         int outerWall = mirror(side, 1);     // The end of the building
         int innerWall = mirror(side, 13);    // Where the hallway meets the stairwell
-        int leftWall = Math.min(outerWall, innerWall), rightWall = Math.max(outerWall, innerWall);
+        int leftWall = Math.min(outerWall, innerWall);
+        int rightWall = Math.max(outerWall, innerWall);
         // The columns of the hallway part, of the inside of the building, and of the wall's face:
         // all to the right of the stairwell on the west side, to its left on the east side
         int hall0 = 0;
@@ -115,7 +117,8 @@ public class Stairs {
 
         // The hallway part keeps the hallway's wall (rows 3-6); the stairwell's back wall is higher
         // (rows 1-4), with floor in front of it (rows 5-6). The corridor runs through both.
-        int well0 = leftWall + 1, well1 = rightWall - 1;     // The stairwell's own columns
+        int well0 = leftWall + 1;     // The stairwell's own columns
+        int well1 = rightWall - 1;
         Hallway.wallFace(b, Hallway.CAP_ROW, face0, face1);
         Hallway.wallFace(b, TOWER_CAP, well0, well1);
         b.fill(TileMap.LAYER_FLOOR, well0, TOWER_CAP + 4, well1, Hallway.CORRIDOR_TOP - 1, TileSet.FLOOR);

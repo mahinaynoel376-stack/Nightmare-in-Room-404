@@ -41,7 +41,8 @@ public class WakeUp {
 
     // His chair in Room 404 (the desk is the next tile to the right). The frames are 2 x 2 tiles:
     // the chair and desk, and the row above them.
-    private static final int CHAIR_COL = 12, CHAIR_ROW = 11;
+    private static final int CHAIR_COL = 12;
+    private static final int CHAIR_ROW = 11;
 
     private static final Font TICK = new Font(Font.SERIF, Font.ITALIC, 18);
     private static final Font ZZZ = new Font(Font.SERIF, Font.BOLD | Font.ITALIC, 12);
@@ -94,7 +95,8 @@ public class WakeUp {
     // Kai, at his desk or getting up from it (drawn in the world, in place of the player)
     public void drawKai(Graphics2D g) {
         int ts = gp.tileSize;
-        int x = CHAIR_COL * ts, y = (CHAIR_ROW - 1) * ts;
+        int x = CHAIR_COL * ts;
+        int y = (CHAIR_ROW - 1) * ts;
         if (ticks >= STAND) {                       // Up, and out into the aisle (where the player starts)
             BufferedImage image = facingDown;
             int top = y - ts;

@@ -85,7 +85,9 @@ public class LoadScreen extends JPanel implements KeyListener {
         Graphics2D g = (Graphics2D) g0.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        int w = 560, x = (getWidth() - w) / 2, y = 150;
+        int w = 560;
+        int x = (getWidth() - w) / 2;
+        int y = 150;
         g.setFont(new Font(Font.SERIF, Font.BOLD, 40));
         g.setColor(PALE);
         centred(g, "Load Game", y - 40);

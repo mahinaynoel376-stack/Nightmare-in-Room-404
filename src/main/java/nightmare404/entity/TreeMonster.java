@@ -40,7 +40,8 @@ public class TreeMonster extends Hunter {
 
     private static BufferedImage plainTree;         // The 2 x 2 tree tiles as one picture, for the shiver
 
-    private final int treeCol, treeRow;             // Top-left of its tree tiles on the map
+    private final int treeCol;             // Top-left of its tree tiles on the map
+    private final int treeRow;
     private int[] treeTiles;                        // The map's tiles there (objects layer), put back when it sleeps
     private boolean asleep = true;
     private boolean uprooted;                       // True while its tiles are off the map
@@ -141,7 +142,8 @@ public class TreeMonster extends Hunter {
 
     @Override
     public void draw(Graphics2D g, long ticks) {
-        int cx = x + 16, feet = y + 32;
+        int cx = x + 16;
+        int feet = y + 32;
         if (defeated) {
             if (uprooted) drawStump(g, cx, feet);
             return;
@@ -172,7 +174,8 @@ public class TreeMonster extends Hunter {
         if (tree != null) g.drawImage(tree, cx - 32 + jitter, feet - 64, null);
         g.setColor(new Color(0, 143, 68));
         for (int i = 0; i < 5; i++) {               // Leaves shaken loose, drifting down
-            int lx = cx - 26 + (i * 13 + phase * 7) % 52, ly = feet - 60 + ((t + i * 9) * 2) % 50;
+            int lx = cx - 26 + (i * 13 + phase * 7) % 52;
+            int ly = feet - 60 + ((t + i * 9) * 2) % 50;
             g.fillRect(lx, ly, 3, 2);
         }
         if (t >= 10) {                              // Eyes open on the trunk
@@ -200,8 +203,10 @@ public class TreeMonster extends Hunter {
         for (int i = 0; i < 14; i++) {                  // Clods of dirt, flying out and falling back
             double angle = Math.PI * (0.15 + 0.7 * ((i * 37 + phase) % 100) / 100.0);
             double speed = 2.2 + ((i * 53) % 10) / 4.0;
-            double vx = Math.cos(angle) * speed * (i % 2 == 0 ? 1 : -1), vy = -Math.sin(angle) * speed;
-            double px = cx + vx * t, py = feet - 4 + vy * t + 0.18 * t * t;
+            double vx = Math.cos(angle) * speed * (i % 2 == 0 ? 1 : -1);
+            double vy = -Math.sin(angle) * speed;
+            double px = cx + vx * t;
+            double py = feet - 4 + vy * t + 0.18 * t * t;
             if (py > feet + 2) continue;
             g.setColor(i % 3 == 0 ? new Color(60, 14, 0) : new Color(96, 62, 30));
             g.fillRect((int) px, (int) py, 3, 3);

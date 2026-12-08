@@ -41,8 +41,11 @@ public class BottomUI {
     private static final Color STRIP_EDGE = new Color(60, 22, 22);
 
     // The ID card
-    private static final int CARD_X = 12, CARD_W = 232, CARD_H = 76;
-    private static final int PHOTO_W = 52, PHOTO_H = 56;
+    private static final int CARD_X = 12;
+    private static final int CARD_W = 232;
+    private static final int CARD_H = 76;
+    private static final int PHOTO_W = 52;
+    private static final int PHOTO_H = 56;
     private static final Color PAPER = new Color(226, 218, 196);
     private static final Color PAPER_EDGE = new Color(120, 106, 84);
     private static final Color INK = new Color(40, 30, 26);
@@ -56,11 +59,15 @@ public class BottomUI {
     private static final Font ID_HP = new Font(Font.SANS_SERIF, Font.BOLD, 11);
 
     // The health bar sprite: 64x32, but the drawing is only the 56x10 strip at (2, 4). Drawn twice the size.
-    private static final int HP_FRAMES = 7, HP_SEGMENTS = 6;
-    private static final int BAR_W = 56 * 2, BAR_H = 10 * 2;
+    private static final int HP_FRAMES = 7;
+    private static final int HP_SEGMENTS = 6;
+    private static final int BAR_W = 56 * 2;
+    private static final int BAR_H = 10 * 2;
 
     // The backpack
-    private static final int PACK_H = 44, SLOT_W = 54, PACK_MARGIN = 12;
+    private static final int PACK_H = 44;
+    private static final int SLOT_W = 54;
+    private static final int PACK_MARGIN = 12;
     private static final Color CANVAS = new Color(56, 42, 32);
     private static final Color CANVAS_DARK = new Color(24, 16, 12);
     private static final Color STITCH = new Color(122, 94, 66);
@@ -140,7 +147,8 @@ public class BottomUI {
     // ------------------------------------------------------------------------------- the ID card
 
     private void drawCard(Graphics2D g2d, Player player) {
-        int x = CARD_X, y = top();
+        int x = CARD_X;
+        int y = top();
         int lost = segmentsLost(player.health, player.maxHealth);
         boolean critical = lost >= 4;
         Graphics2D g = fadeIfBehind(g2d, x, y, CARD_W, CARD_H);
@@ -161,11 +169,13 @@ public class BottomUI {
         g.fill(new RoundRectangle2D.Double(x + CARD_W / 2.0 + 10, y + 4, 26, 5, 5, 5));
 
         // The photo
-        int px = x + 9, py = y + (CARD_H - 4 - PHOTO_H) / 2;
+        int px = x + 9;
+        int py = y + (CARD_H - 4 - PHOTO_H) / 2;
         drawPhoto(g, px, py, lost);
 
         // The writing, to the right of the photo
-        int tx = px + PHOTO_W + 10, right = x + CARD_W - 9;
+        int tx = px + PHOTO_W + 10;
+        int right = x + CARD_W - 9;
         g.setFont(ID_TITLE);
         g.setColor(SCHOOL_RED);
         g.drawString("STUDENT ID", tx, y + 20);
@@ -275,7 +285,9 @@ public class BottomUI {
         g.setFont(PACK_TITLE);
         FontMetrics fm = g.getFontMetrics();
         String title = "BACKPACK";
-        int tabW = fm.stringWidth(title) + 16, tabX = x + 12, tabY = y - 9;
+        int tabW = fm.stringWidth(title) + 16;
+        int tabX = x + 12;
+        int tabY = y - 9;
         g.setColor(FLAP);
         g.fillRect(tabX, tabY, tabW, 16);
         g.setColor(CANVAS_DARK);
@@ -285,7 +297,8 @@ public class BottomUI {
 
         // The slots, in the order of the 1-4 keys outside
         int[] counts = {player.kits, player.items.textbooks, player.items.redPens, player.items.hallPasses};
-        int sx = x + 10, iconY = y + PACK_H / 2 + 3;
+        int sx = x + 10;
+        int iconY = y + PACK_H / 2 + 3;
         for (int i = 0; i < counts.length; i++) {
             drawSlot(g, i, counts[i], sx + i * SLOT_W, iconY);
         }

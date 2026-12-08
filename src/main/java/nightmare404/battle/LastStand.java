@@ -116,7 +116,11 @@ public class LastStand {
     private int typed;                      // How many letters of its word are typed
     public int streak;
     public boolean redPenReady;
-    private int hurt, freeze, mistakeFlash, rootTimer = ROOT_EVERY, saplingWaves;
+    private int hurt;
+    private int freeze;
+    private int mistakeFlash;
+    private int rootTimer = ROOT_EVERY;
+    private int saplingWaves;
     private double clock;                   // Slow motion: the world moves one step each time this reaches 1
     private long now;                       // Frames since the player came out (for the floating text)
     private HashMap<Hunter, String> words = new HashMap<Hunter, String>();     // Each hunting monster's word
@@ -373,7 +377,8 @@ public class LastStand {
         streak = 0;
         setFocus(false);
         say(p.x + 16, p.y - 40, "-" + damage, new Color(235, 50, 40));
-        double dx = p.solidArea.getCenterX() - fromX, dy = p.solidArea.getCenterY() - fromY;
+        double dx = p.solidArea.getCenterX() - fromX;
+        double dy = p.solidArea.getCenterY() - fromY;
         double d = Math.max(1, Math.hypot(dx, dy));
         p.push((int) Math.round(dx / d * KNOCKBACK), (int) Math.round(dy / d * KNOCKBACK));
     }
@@ -385,7 +390,9 @@ public class LastStand {
                 strikes.remove(i);
                 continue;
             }
-            double dx = s.target.centreX() - s.x, dy = s.target.centreY() - s.y, d = Math.hypot(dx, dy);
+            double dx = s.target.centreX() - s.x;
+            double dy = s.target.centreY() - s.y;
+            double d = Math.hypot(dx, dy);
             if (d <= STRIKE_SPEED) {
                 strikes.remove(i);
                 impact(s);
@@ -424,7 +431,8 @@ public class LastStand {
     // An exploding word fells its monster: every other monster close by takes some damage, is thrown back
     // from the blast, and reels for a moment
     private void blast(Hunter centre) {
-        int cx = centre.centreX(), cy = centre.centreY();
+        int cx = centre.centreX();
+        int cy = centre.centreY();
         blasts.add(new Blast(cx, cy, now));
         say(cx, cy - 40, "BOOM!", BLAST);
         Sound.play("impact_big");
@@ -434,7 +442,8 @@ public class LastStand {
             if (h != centre && !h.defeated && d <= BLAST_RADIUS) near.add(h);
         }
         for (Hunter h : near) {
-            double dx = h.centreX() - cx, dy = h.centreY() - cy;
+            double dx = h.centreX() - cx;
+            double dy = h.centreY() - cy;
             double d = Math.max(1, Math.hypot(dx, dy));
             h.shove((int) Math.round(dx / d * BLAST_PUSH), (int) Math.round(dy / d * BLAST_PUSH));
             h.stunned = Math.max(h.stunned, BLAST_STUN);
@@ -497,11 +506,13 @@ public class LastStand {
         if (freeze == 0 && rootTimer <= 0) {
             double weakness = 1 - (double) healthOf(zero) / zero.enemy.maxHp;
             rootTimer = (int) Math.round(rootEvery() * (1 - 0.4 * weakness));
-            int px = (int) p.solidArea.getCenterX(), py = (int) p.solidArea.getCenterY();
+            int px = (int) p.solidArea.getCenterX();
+            int py = (int) p.solidArea.getCenterY();
             eruptions.add(new Eruption(px, py));                 // Right where the player stands...
             int more = ROOTS_AROUND + (int) Math.round(weakness * 2);   // ...and round about
             for (int i = 0; i < more; i++) {
-                double angle = random.nextDouble() * Math.PI * 2, r = 44 + random.nextInt(44);
+                double angle = random.nextDouble() * Math.PI * 2;
+                double r = 44 + random.nextInt(44);
                 eruptions.add(new Eruption(px + (int) (Math.cos(angle) * r), py + (int) (Math.sin(angle) * r)));
             }
             zero.attackPose = 30;
@@ -565,7 +576,8 @@ public class LastStand {
     // typed always picks one.
     private String newWord(Hunter h) {
         double weakness = 1 - (double) healthOf(h) / h.enemy.maxHp;
-        int shortest, longest;
+        int shortest;
+        int longest;
         if (h instanceof SubjectZero) {
             shortest = 5 + (int) Math.round(weakness * 2);
             longest = 7 + (int) Math.round(weakness * 4);
@@ -642,7 +654,8 @@ public class LastStand {
     // The monsters that can be struck right now: hunting, and on screen
     public ArrayList<Hunter> foesInView() {
         ArrayList<Hunter> foes = new ArrayList<Hunter>();
-        int camX = gp.cameraX(), camY = gp.cameraY();
+        int camX = gp.cameraX();
+        int camY = gp.cameraY();
         Rectangle view = new Rectangle(camX - 16, camY - 16, gp.screenWidth + 32, gp.screenHeight - gp.tileSize + 32);
         for (Hunter h : words.keySet()) {
             if (h.hunting() && !h.defeated && view.contains(h.centreX(), h.centreY())) foes.add(h);
@@ -720,7 +733,8 @@ public class LastStand {
         for (Hunter h : foesInView()) {
             String word = words.get(h);
             boolean locked = h == target;
-            int w = fm.stringWidth(word) + 12, cx = h.centreX();
+            int w = fm.stringWidth(word) + 12;
+            int cx = h.centreX();
             int top = h.y + 32 - h.drawnHeight() - 34;   // The word, with room for its health bar under it
             int bx = cx - w / 2;
             int alpha = focused ? 225 : 150;
@@ -806,8 +820,11 @@ public class LastStand {
         }
         int labelW = g.getFontMetrics().stringWidth(label);
         int middle = 440;                               // A little right of centre, clear of the room's name
-        int w = 220, x = middle - w / 2, y = 16;
-        int boxW = Math.max(w, labelW) + 16, boxX = middle - boxW / 2;
+        int w = 220;
+        int x = middle - w / 2;
+        int y = 16;
+        int boxW = Math.max(w, labelW) + 16;
+        int boxX = middle - boxW / 2;
         g.setColor(new Color(8, 6, 6, 190));
         g.fillRect(boxX, y - 6, boxW, 40);
         g.setColor(focused ? FOCUS_BLUE : new Color(70, 74, 90));

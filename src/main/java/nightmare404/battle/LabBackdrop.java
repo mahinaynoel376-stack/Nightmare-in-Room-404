@@ -17,7 +17,8 @@ public class LabBackdrop extends Backdrop {
         g.setPaint(new GradientPaint(0, TOP_H, new Color(64, 74, 74), 0, FLOOR_TOP, new Color(32, 38, 40)));
         g.fillRect(0, TOP_H, W, FLOOR_TOP - TOP_H);
         for (int i = 0; i < 46; i++) { // stained, cracked and missing tiles
-            int tx = r.nextInt(40) * 20, ty = TOP_H + 12 + r.nextInt(7) * 20;
+            int tx = r.nextInt(40) * 20;
+            int ty = TOP_H + 12 + r.nextInt(7) * 20;
             g.setColor(r.nextInt(3) == 0 ? new Color(12, 16, 16, 210) : new Color(96, 100, 70, 45));
             g.fillRect(tx + 1, ty + 1, 19, 19);
         }
@@ -26,7 +27,9 @@ public class LabBackdrop extends Backdrop {
         for (int y = TOP_H + 12; y < FLOOR_TOP; y += 20) g.drawLine(0, y, W, y);
         for (int x = 0; x < W; x += 20) g.drawLine(x, TOP_H, x, FLOOR_TOP);
         for (int i = 0; i < 7; i++) { // mould and chemical stains
-            double sx = r.nextInt(W), sy = TOP_H + 20 + r.nextInt(120), sr = 30 + r.nextInt(50);
+            double sx = r.nextInt(W);
+            double sy = TOP_H + 20 + r.nextInt(120);
+            double sr = 30 + r.nextInt(50);
             g.setPaint(new RadialGradientPaint(new Point2D.Double(sx, sy), (float) sr, new float[] { 0f, 1f },
                     new Color[] { new Color(70, 80, 30, 70), new Color(70, 80, 30, 0) }));
             g.fill(el(sx - sr, sy - sr, sr * 2, sr * 2));
@@ -39,7 +42,8 @@ public class LabBackdrop extends Backdrop {
         for (int x = 40; x < W; x += 130) g.fillRect(x, 58, 9, 13);
         g.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         for (int i = 0; i < 7; i++) {
-            double dx = 10 + r.nextInt(W - 20), len = 14 + r.nextInt(60);
+            double dx = 10 + r.nextInt(W - 20);
+            double len = 14 + r.nextInt(60);
             g.setColor(new Color(60, 70, 24, 120));
             g.draw(new Line2D.Double(dx, 69, dx + r.nextInt(3) - 1, 69 + len));
         }
@@ -61,7 +65,8 @@ public class LabBackdrop extends Backdrop {
         g.fill(new RoundRectangle2D.Double(498, 92, 50, 94, 20, 20));
         g.fill(new Rectangle2D.Double(330, 150, 140, 30));
         for (int i = 0; i < 9; i++) { // slow bubbles
-            double bx = 270 + (i * 37) % 280, by = 178 - ((battle.ticks * 0.35 + i * 29) % 98);
+            double bx = 270 + (i * 37) % 280;
+            double by = 178 - ((battle.ticks * 0.35 + i * 29) % 98);
             g.setColor(new Color(120, 220, 170, 50));
             g.draw(el(bx, by, 5, 5));
         }
@@ -75,9 +80,11 @@ public class LabBackdrop extends Backdrop {
         g.fill(shine);
         g.setColor(new Color(210, 230, 220, 90)); // spiderweb crack
         g.setStroke(new BasicStroke(1));
-        double ccx = 540, ccy = 104;
+        double ccx = 540;
+        double ccy = 104;
         for (int k = 0; k < 8; k++) {
-            double a = k * Math.PI / 4 + 0.3, len = 18 + r.nextInt(22);
+            double a = k * Math.PI / 4 + 0.3;
+            double len = 18 + r.nextInt(22);
             g.draw(new Line2D.Double(ccx, ccy, ccx + Math.cos(a) * len, ccy + Math.sin(a) * len));
         }
         g.draw(el(ccx - 7, ccy - 6, 14, 12));
@@ -109,7 +116,9 @@ public class LabBackdrop extends Backdrop {
         g.fillRect(8, 166, 124, 5);
         int[][] jars = { { 16, 34 }, { 50, 26 }, { 82, 40 } };
         for (int j = 0; j < jars.length; j++) {
-            int jx = jars[j][0], jh = jars[j][1], jy = 166 - jh;
+            int jx = jars[j][0];
+            int jh = jars[j][1];
+            int jy = 166 - jh;
             g.setColor(new Color(80, 140, 70, 170));
             g.fillRect(jx + 2, jy + jh / 3, 24, jh - jh / 3);
             g.setColor(new Color(20, 30, 18, 200));
@@ -150,7 +159,8 @@ public class LabBackdrop extends Backdrop {
         g.setStroke(new BasicStroke(3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(new QuadCurve2D.Double(712, 150 + bob, 698, 170 + bob, 712, 190 + bob));
         for (int i = 0; i < 7; i++) {
-            double bx = 694 + (i * 23) % 76, by = 218 - ((battle.ticks * 0.6 + i * 31) % 120);
+            double bx = 694 + (i * 23) % 76;
+            double by = 218 - ((battle.ticks * 0.6 + i * 31) % 120);
             g.setColor(new Color(190, 255, 210, 110));
             g.fill(el(bx, by, 4, 4));
         }
@@ -204,11 +214,15 @@ public class LabBackdrop extends Backdrop {
         // cold tiled floor in perspective
         g.setColor(new Color(30, 34, 34));
         g.fillRect(0, FLOOR_TOP, W, STAGE_BOTTOM - FLOOR_TOP);
-        double vpx = 400, vpy = 120;
+        double vpx = 400;
+        double vpy = 120;
         double[] rows = { FLOOR_TOP, 251, 260, 272, STAGE_BOTTOM };
         for (int ri = 0; ri < rows.length - 1; ri++) {
             for (int ci = -10; ci < 20; ci++) {
-                double y0 = rows[ri], y1 = rows[ri + 1], xb0 = ci * 64 - 120, xb1 = xb0 + 64;
+                double y0 = rows[ri];
+                double y1 = rows[ri + 1];
+                double xb0 = ci * 64 - 120;
+                double xb1 = xb0 + 64;
                 Path2D q = new Path2D.Double();
                 q.moveTo(px(vpx, vpy, xb0, y0), y0);
                 q.lineTo(px(vpx, vpy, xb1, y0), y0);
@@ -237,7 +251,8 @@ public class LabBackdrop extends Backdrop {
         g.setColor(new Color(14, 16, 16));
         g.fillRect(0, FLOOR_TOP - 2, W, 4);
         for (int i = 0; i < 6; i++) { // scattered papers
-            double sx = 20 + r.nextInt(W - 40), sy = FLOOR_TOP + 10 + r.nextInt(36);
+            double sx = 20 + r.nextInt(W - 40);
+            double sy = FLOOR_TOP + 10 + r.nextInt(36);
             Shape paper = AffineTransform.getRotateInstance(r.nextDouble() * 2 - 1, sx, sy)
                     .createTransformedShape(new Rectangle2D.Double(sx - 9, sy - 6, 18, 12));
             g.setColor(new Color(160, 160, 146, 160));

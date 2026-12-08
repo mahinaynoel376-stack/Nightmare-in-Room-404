@@ -9,7 +9,8 @@ import java.util.HashMap;
 // All positions are in tiles, and ranges include both ends. A map is one screen (25 x 18 tiles)
 // unless you ask for another size, like the quadrangle (50 x 36: four screens' worth).
 public class MapBuilder {
-    private final int cols, rows;
+    private final int cols;
+    private final int rows;
     private final int[][][] layers;
     private final ArrayList<Rectangle> shadeTiles = new ArrayList<>();
     private final ArrayList<int[]> edgeWalls = new ArrayList<>();    // {col, row0, row1}: along a column's left edge

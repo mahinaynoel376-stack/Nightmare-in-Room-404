@@ -53,7 +53,10 @@ public class RecordsViewer extends JPanel implements KeyListener {
         super.paintComponent(g0);
         Graphics2D g = (Graphics2D) g0.create();
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        int x = 90, y = 30, w = getWidth() - 180, h = getHeight() - 60;
+        int x = 90;
+        int y = 30;
+        int w = getWidth() - 180;
+        int h = getHeight() - 60;
         Journal.drawPaper(g, x, y, w, h, page, 1);
         Journal.drawRecords(g, page, x, y, w, h);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));

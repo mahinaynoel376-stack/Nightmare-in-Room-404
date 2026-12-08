@@ -50,7 +50,8 @@ public class Sound {
     }
 
     private static final Random random = new Random();
-    private static int lastStep, lastType;     // The footstep and the typewriter key played last (1-4)
+    private static int lastStep;     // The footstep and the typewriter key played last (1-4)
+    private static int lastType;
     private static long lastTypeAt;            // When the last typewriter key played (System.nanoTime)
 
     // Plays the sound (audio/sfx/<name>.wav)

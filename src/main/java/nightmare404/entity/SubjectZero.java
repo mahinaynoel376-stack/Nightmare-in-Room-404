@@ -40,7 +40,8 @@ public class SubjectZero extends Hunter {
     private final BufferedImage[] riseImages = new BufferedImage[3];
     private boolean awake;
     private int rising = -1;                         // Frames into its rising (-1: it hasn't started)
-    public int attackPose, hurtPose;                 // Ticks left showing it striking, or hit
+    public int attackPose;                 // Ticks left showing it striking, or hit
+    public int hurtPose;
 
     // Asleep at (col, row) on the room's map, shifted half a tile right (between two tiles)
     public SubjectZero(EnemyDef enemy, Room room, int ts, int col, int row) {
@@ -133,7 +134,8 @@ public class SubjectZero extends Hunter {
     @Override
     public void draw(Graphics2D g, long ticks) {
         if (defeated) return;
-        int cx = x + 16, feet = y + 32;
+        int cx = x + 16;
+        int feet = y + 32;
         if (!awake && rising >= 50) {                // Rising: up out of the leaves, frame by frame
             BufferedImage pose = image;
             if (rising < 75) {

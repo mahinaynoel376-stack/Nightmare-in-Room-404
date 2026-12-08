@@ -18,7 +18,7 @@ public class Office {
     // LEGEND
     //   ' ' void   '.' stone floor   'w' wall   '_' wall base
     //   doors (bottom wall):  'D' 'd' door (left, right half)   'Z' 'z' broken door
-    //   on the wall:  'W' window  'L' lamp  'X' locked bloody door  'A' fire alarm bell
+    //   on the wall:  'W' window  'L' lamp  'A' fire alarm bell
     //                 '<' '>' cobwebs  '!' handprint  'm' claw marks
     //   furniture:    'K' cabinet  'k' reception counter (repeats sideways)  'b' bench  't' table  'x' boxes
     //                 'c' chair (facing right)  'C' chair (facing left)  'n' broken chair
@@ -105,7 +105,6 @@ public class Office {
         legend.put('z', TileSet.DOOR_BROKEN_RIGHT);
         legend.put('W', TileSet.WINDOW);
         legend.put('L', TileSet.G_LAMP);
-        legend.put('X', TileSet.G_DOOR_BLOODY);
         legend.put('A', TileSet.FIRE_ALARM);
         legend.put('<', TileSet.COBWEB_LEFT);
         legend.put('>', TileSet.COBWEB_RIGHT);

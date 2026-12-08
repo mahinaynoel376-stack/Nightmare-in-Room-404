@@ -47,7 +47,8 @@ public class Haze {
         if (!active()) return;
         int clouds = 10;
         for (int i = 0; i < clouds; i++) {
-            int w = 70 + (i * 13) % 30, h = 40 + (i * 7) % 20;
+            int w = 70 + (i * 13) % 30;
+            int h = 40 + (i * 7) % 20;
             int cx = area.x + area.width / 2 + ((i * 23) % 40) - 20 + (int) (Math.sin((ticks + i * 37) / 40.0) * 10);
             int cy = area.y + i * area.height / clouds + (int) (Math.cos((ticks + i * 19) / 50.0) * 6);
             int alpha = 46 + (int) (20 * Math.sin((ticks + i * 11) / 30.0));

@@ -158,7 +158,9 @@ public class SaveGame {
         for (String id : list(p, "clues")) kai.addClue(id);
         for (String scene : list(p, "scenes")) gp.director.remember(scene);
 
-        String beaten = p.getProperty("beaten", ""), looted = p.getProperty("looted", ""), awake = p.getProperty("awake", "");
+        String beaten = p.getProperty("beaten", "");
+        String looted = p.getProperty("looted", "");
+        String awake = p.getProperty("awake", "");
         for (int i = 0; i < gp.world.monsters.size(); i++) {
             Monster m = gp.world.monsters.get(i);
             if (i < looted.length() && looted.charAt(i) == '1') m.lootTaken = true;

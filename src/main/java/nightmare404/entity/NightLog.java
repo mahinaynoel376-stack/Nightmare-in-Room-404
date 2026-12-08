@@ -16,7 +16,8 @@ import nightmare404.world.Room;
 // kept in the saved game with the other scenes.
 public class NightLog {
     public final Room room;
-    public final int x, y;              // The top-left of the desk tile it lies on, in pixels
+    public final int x;              // The top-left of the desk tile it lies on, in pixels
+    public final int y;
     private final int ts;
     private BufferedImage picture;
 

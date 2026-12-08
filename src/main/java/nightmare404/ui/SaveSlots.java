@@ -12,7 +12,8 @@ import nightmare404.main.SaveGame;
 // health and clues, and when), or "Empty". The pause menu's Save and the main menu's Load Game both
 // draw them (see PauseMenu and LoadScreen).
 public class SaveSlots {
-    public static final int BOX_H = 72, GAP = 12;
+    public static final int BOX_H = 72;
+    public static final int GAP = 12;
     public static final int HEIGHT = SaveGame.SLOTS * BOX_H + (SaveGame.SLOTS - 1) * GAP;   // All of them
 
     private static final Font LABEL = new Font(Font.MONOSPACED, Font.BOLD, 13);

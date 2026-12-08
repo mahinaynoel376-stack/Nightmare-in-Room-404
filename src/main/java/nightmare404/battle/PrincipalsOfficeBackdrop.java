@@ -23,7 +23,9 @@ public class PrincipalsOfficeBackdrop extends Backdrop {
                 g.fill(el(x - 6, y - 1, 12, 2));
             }
         for (int i = 0; i < 6; i++) { // water stains
-            double sx = r.nextInt(W), sy = TOP_H + 20 + r.nextInt(100), sr = 30 + r.nextInt(45);
+            double sx = r.nextInt(W);
+            double sy = TOP_H + 20 + r.nextInt(100);
+            double sr = 30 + r.nextInt(45);
             g.setPaint(new RadialGradientPaint(new Point2D.Double(sx, sy), (float) sr, new float[] { 0f, 1f },
                     new Color[] { new Color(70, 58, 30, 60), new Color(70, 58, 30, 0) }));
             g.fill(el(sx - sr, sy - sr, sr * 2, sr * 2));
@@ -172,7 +174,8 @@ public class PrincipalsOfficeBackdrop extends Backdrop {
         // ---- carpet floor with a patterned border
         g.setPaint(new GradientPaint(0, FLOOR_TOP, new Color(70, 22, 22), 0, STAGE_BOTTOM, new Color(46, 14, 16)));
         g.fillRect(0, FLOOR_TOP, W, STAGE_BOTTOM - FLOOR_TOP);
-        double vpx = 400, vpy = 120;
+        double vpx = 400;
+        double vpy = 120;
         g.setColor(new Color(110, 80, 40, 120));
         g.setStroke(new BasicStroke(2));
         Path2D border = new Path2D.Double();
@@ -190,7 +193,8 @@ public class PrincipalsOfficeBackdrop extends Backdrop {
         g.setColor(new Color(14, 8, 6));
         g.fillRect(0, FLOOR_TOP - 2, W, 4);
         for (int i = 0; i < 6; i++) {                                                // scattered papers
-            double sx = 20 + r.nextInt(W - 40), sy = FLOOR_TOP + 10 + r.nextInt(36);
+            double sx = 20 + r.nextInt(W - 40);
+            double sy = FLOOR_TOP + 10 + r.nextInt(36);
             Shape paper = AffineTransform.getRotateInstance(r.nextDouble() * 2 - 1, sx, sy)
                     .createTransformedShape(new Rectangle2D.Double(sx - 9, sy - 6, 18, 12));
             g.setColor(new Color(170, 160, 136, 170));

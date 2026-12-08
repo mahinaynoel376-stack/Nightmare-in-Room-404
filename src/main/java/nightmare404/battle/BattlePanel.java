@@ -50,9 +50,18 @@ import nightmare404.ui.HealthBar;
 // The rules' numbers (damage, items, the turn timer) are in BattleScreen.
 public class BattlePanel extends JPanel implements ActionListener, KeyListener, MouseListener, MouseMotionListener {
     // ---- Sizes and places on the screen ----
-    static final int W = 800, H = 600, TOP_H = 58, STAGE_BOTTOM = 290, FLOOR_TOP = 244;
-    static final int TILE = 50, GAP = 4, GRID_X = 296, GRID_Y = 306;
-    static final int HERO_X = 150, ENEMY_X = 650, FLOOR_Y = 276;
+    static final int W = 800;
+    static final int H = 600;
+    static final int TOP_H = 58;
+    static final int STAGE_BOTTOM = 290;
+    static final int FLOOR_TOP = 244;
+    static final int TILE = 50;
+    static final int GAP = 4;
+    static final int GRID_X = 296;
+    static final int GRID_Y = 306;
+    static final int HERO_X = 150;
+    static final int ENEMY_X = 650;
+    static final int FLOOR_Y = 276;
     static final Rectangle SCRAMBLE_BTN = new Rectangle(40, 540, 190, 46);
     static final Rectangle SHUFFLE_BTN = new Rectangle(235, 540, 56, 46);   // The small button between SCRAMBLE and ATTACK
     static final Rectangle ATTACK_BTN = new Rectangle(300, 534, 200, 56);

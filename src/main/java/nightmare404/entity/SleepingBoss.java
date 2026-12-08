@@ -35,7 +35,8 @@ public class SleepingBoss extends Monster {
     private final BufferedImage[] risePictures; // The Brute only: rubble -> crouching (null for the pod)
     private final int splitEnds;                // The tick it stops splitting open / rising and comes out
     private final int wakeTicks;                // How long waking up takes, in ticks
-    private final Color bits, darkBits;         // What flies out as it splits: stone, or glass
+    private final Color bits;         // What flies out as it splits: stone, or glass
+    private final Color darkBits;
     private boolean asleep = true;
     private int waking;                         // Ticks into waking up (0 = not waking)
     private boolean touchedBefore;              // The player was up against it last time we looked
@@ -79,7 +80,8 @@ public class SleepingBoss extends Monster {
         BufferedImage own = Sprites.get(enemy.sprite, true);
         if (src == null || own == null) return scaled(src, BOSS_HEIGHT);
         double zoom = BOSS_HEIGHT / (double) own.getHeight();
-        int w = (int) Math.round(src.getWidth() * zoom), h = (int) Math.round(src.getHeight() * zoom);
+        int w = (int) Math.round(src.getWidth() * zoom);
+        int h = (int) Math.round(src.getHeight() * zoom);
         BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = out.createGraphics();
         g.drawImage(src, 0, 0, w, h, null);   // Default drawing keeps the pixels sharp
@@ -143,12 +145,14 @@ public class SleepingBoss extends Monster {
             super.draw(g, ticks);                     // The boss (or, once beaten, what it dropped)
             return;
         }
-        int cx = x + 16, feet = y + 32;
+        int cx = x + 16;
+        int feet = y + 32;
         g.setColor(new Color(0, 0, 0, 90));
         g.fillOval(cx - 30, feet - 6, 60, 9);
 
         BufferedImage picture = asleepPicture;
-        int dx = 0, dy = 0;
+        int dx = 0;
+        int dy = 0;
         if (asleep) {
             if ((ticks + phase) % 240 < 20) dy = -1;  // Every few seconds it seems to breathe
         } else if (waking < CRACKING) {

@@ -25,12 +25,15 @@ public class StorageRoomBackdrop extends Backdrop {
             for (int x = (row % 2) * 18; x < W; x += 36) g.drawLine(x, y, x, y + 15);
         }
         for (int i = 0; i < 26; i++) { // chipped and darker blocks
-            int row = r.nextInt(12), x = r.nextInt(23) * 36 + (row % 2) * 18;
+            int row = r.nextInt(12);
+            int x = r.nextInt(23) * 36 + (row % 2) * 18;
             g.setColor(r.nextBoolean() ? new Color(20, 20, 18, 90) : new Color(110, 106, 96, 40));
             g.fillRect(x + 1, TOP_H + 5 + row * 15, 35, 14);
         }
         for (int i = 0; i < 6; i++) { // damp stains
-            double sx = r.nextInt(W), sy = TOP_H + 30 + r.nextInt(120), sr = 30 + r.nextInt(50);
+            double sx = r.nextInt(W);
+            double sy = TOP_H + 30 + r.nextInt(120);
+            double sr = 30 + r.nextInt(50);
             g.setPaint(new RadialGradientPaint(new Point2D.Double(sx, sy), (float) sr, new float[] { 0f, 1f },
                     new Color[] { new Color(40, 46, 30, 80), new Color(40, 46, 30, 0) }));
             g.fill(el(sx - sr, sy - sr, sr * 2, sr * 2));
@@ -66,7 +69,8 @@ public class StorageRoomBackdrop extends Backdrop {
             if (shelf == 3) break;
             int x = 17;
             while (x < 118) {
-                int w = 26 + r.nextInt(16), h = 22 + r.nextInt(10);
+                int w = 26 + r.nextInt(16);
+                int h = 22 + r.nextInt(10);
                 if (x + w > 126) w = 126 - x;
                 if (w < 14) break;
                 g.setPaint(new GradientPaint(x, 0, new Color(160, 124, 78), x + w, 0, new Color(112, 84, 50)));
@@ -183,7 +187,8 @@ public class StorageRoomBackdrop extends Backdrop {
         // ---- cracked concrete floor
         g.setColor(new Color(46, 46, 44));
         g.fillRect(0, FLOOR_TOP, W, STAGE_BOTTOM - FLOOR_TOP);
-        double vpx = 400, vpy = 120;
+        double vpx = 400;
+        double vpy = 120;
         g.setColor(new Color(30, 30, 28));
         g.setStroke(new BasicStroke(1));
         for (int ci = -10; ci < 20; ci++) { double xb = ci * 90 - 150; g.draw(new Line2D.Double(px(vpx, vpy, xb, FLOOR_TOP), FLOOR_TOP, xb, STAGE_BOTTOM)); }
@@ -216,7 +221,8 @@ public class StorageRoomBackdrop extends Backdrop {
         g.setStroke(new BasicStroke(1.5f));
         g.drawPolygon(new int[] { 214, 252, 258, 220 }, new int[] { 262, 256, 278, 286 }, 4);
         for (int i = 0; i < 9; i++) {                                                // its contents and loose papers
-            double sx = i < 4 ? 262 + i * 12 : 20 + r.nextInt(W - 40), sy = FLOOR_TOP + 12 + r.nextInt(34);
+            double sx = i < 4 ? 262 + i * 12 : 20 + r.nextInt(W - 40);
+            double sy = FLOOR_TOP + 12 + r.nextInt(34);
             Shape paper = AffineTransform.getRotateInstance(r.nextDouble() * 2 - 1, sx, sy)
                     .createTransformedShape(new Rectangle2D.Double(sx - 8, sy - 5, 16, 10));
             g.setColor(i < 4 ? new Color(196, 186, 156, 200) : new Color(150, 146, 128, 170));

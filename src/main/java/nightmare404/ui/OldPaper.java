@@ -59,7 +59,8 @@ public class OldPaper {
         Random rng = new Random(seed);
         inside.setColor(STAIN);                                      // Stains
         for (int i = 0; i < 3; i++) {
-            int sw = 40 + rng.nextInt(60), sh = 14 + rng.nextInt(20);
+            int sw = 40 + rng.nextInt(60);
+            int sh = 14 + rng.nextInt(20);
             inside.fillOval(x + rng.nextInt(Math.max(1, w - sw)), y + rng.nextInt(Math.max(1, h - sh)), sw, sh);
         }
         if (gap > 0) {                                               // Ruled lines
@@ -67,7 +68,8 @@ public class OldPaper {
             for (int ly = y + firstRule; ly < y + h - 4; ly += gap) inside.drawLine(x + 4, ly, x + w - 4, ly);
         }
         int ring = Math.min(34, h / 3);                              // A coffee ring, low on the right
-        int rx = x + w - ring - 30 - rng.nextInt(Math.max(1, w / 3)), ry = y + h - ring - 12;
+        int rx = x + w - ring - 30 - rng.nextInt(Math.max(1, w / 3));
+        int ry = y + h - ring - 12;
         inside.setColor(RING);
         inside.setStroke(new BasicStroke(2f));
         inside.drawOval(rx, ry, ring, ring);
@@ -82,7 +84,8 @@ public class OldPaper {
         g.setStroke(new BasicStroke(1.2f));
         g.drawPolygon(sheet);
 
-        int fx = x + w, fy = y + h;                                  // The folded corner
+        int fx = x + w;                                  // The folded corner
+        int fy = y + h;
         g.setColor(new Color(186, 160, 112));
         g.fillPolygon(new int[] {fx - FOLD, fx - FOLD, fx}, new int[] {fy, fy - FOLD, fy - FOLD}, 3);
         g.setColor(EDGE);

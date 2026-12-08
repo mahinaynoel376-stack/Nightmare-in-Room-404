@@ -31,8 +31,13 @@ public class Bestiary {
     public static final String[] PLACES = {"Floor 4: the classrooms", "Floor 3: the library",
             "Floor 2: the labs", "Floor 1: the offices", "Outside: the quadrangle"};
 
-    private static final int CARD_W = 160, CARD_H = 196, PHOTO_W = 140, PHOTO_H = 122;
-    private static final int GAP_X = 30, GAP_Y = 18, COLUMNS = 3;
+    private static final int CARD_W = 160;
+    private static final int CARD_H = 196;
+    private static final int PHOTO_W = 140;
+    private static final int PHOTO_H = 122;
+    private static final int GAP_X = 30;
+    private static final int GAP_Y = 18;
+    private static final int COLUMNS = 3;
     private static final Font HEADING = new Font(Font.SERIF, Font.BOLD, 17);
     private static final Font NAME = new Font(Font.SERIF, Font.BOLD, 14);
     private static final Font STATUS = new Font(Font.SERIF, Font.ITALIC, 12);
@@ -100,9 +105,11 @@ public class Bestiary {
         String count = met + " of " + monsters.size() + " met";
         g.drawString(count, x + w - 20 - g.getFontMetrics().stringWidth(count), y + 94);
 
-        int left = x + 60 + (w - 80 - (COLUMNS * CARD_W + (COLUMNS - 1) * GAP_X)) / 2, top = y + 106;
+        int left = x + 60 + (w - 80 - (COLUMNS * CARD_W + (COLUMNS - 1) * GAP_X)) / 2;
+        int top = y + 106;
         for (int i = 0; i < monsters.size(); i++) {
-            int cx = left + (i % COLUMNS) * (CARD_W + GAP_X), cy = top + (i / COLUMNS) * (CARD_H + GAP_Y);
+            int cx = left + (i % COLUMNS) * (CARD_W + GAP_X);
+            int cy = top + (i / COLUMNS) * (CARD_H + GAP_Y);
             drawCard(g, monsters.get(i), cx, cy, i % 2 == 0 ? -1.5 : 1.2);
         }
         g.dispose();
@@ -120,7 +127,8 @@ public class Bestiary {
         g.setColor(new Color(200, 192, 176));
         g.drawRect(x, y, CARD_W, CARD_H);
 
-        int px = x + (CARD_W - PHOTO_W) / 2, py = y + 10;   // The photo
+        int px = x + (CARD_W - PHOTO_W) / 2;   // The photo
+        int py = y + 10;
         g.setColor(met ? PHOTO_MET : PHOTO_UNMET);
         g.fillRect(px, py, PHOTO_W, PHOTO_H);
         BufferedImage picture = Sprites.get(enemy.sprite, false);
@@ -176,7 +184,8 @@ public class Bestiary {
     // if it's small (most of the battle sprites), smoothly if it's big (the Hall Monitor's)
     private static void drawFitted(Graphics2D g, BufferedImage img, int x, int y, int w, int h) {
         double fit = Math.min((double) w / img.getWidth(), (double) h / img.getHeight());
-        int dw = (int) Math.round(img.getWidth() * fit), dh = (int) Math.round(img.getHeight() * fit);
+        int dw = (int) Math.round(img.getWidth() * fit);
+        int dh = (int) Math.round(img.getHeight() * fit);
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setComposite(AlphaComposite.SrcOver);
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, img.getHeight() <= 128

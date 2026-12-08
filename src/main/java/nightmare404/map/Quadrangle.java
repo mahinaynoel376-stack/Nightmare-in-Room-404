@@ -27,13 +27,20 @@ import nightmare404.tile.TileSet;
 // on it). The bus, the court's fence and the doorways are placed in code, because they're more than
 // one tile or need invisible walls.
 public class Quadrangle {
-    public static final int WIDTH = 50, HEIGHT = 36;
+    public static final int WIDTH = 50;
+    public static final int HEIGHT = 36;
 
-    public static final int DOOR_COL = 23, DOOR_ROW = 3;       // The main entrance (4 wide), in the middle
-    public static final int ZERO_COL = 24, ZERO_ROW = 28;      // Where Subject Zero sleeps: on the path up from the south gate
+    public static final int DOOR_COL = 23;       // The main entrance (4 wide), in the middle
+    public static final int DOOR_ROW = 3;
+    public static final int ZERO_COL = 24;      // Where Subject Zero sleeps: on the path up from the south gate
+    public static final int ZERO_ROW = 28;
     public static final int WALKWAY_ROW = 4;                    // The walkway along the building, just outside
-    private static final int BUS_COL = 8, BUS_ROW = 27;         // Top-left of the bus
-    private static final int CAGE_LEFT = 31, CAGE_TOP = 21, CAGE_RIGHT = 46, CAGE_BOTTOM = 33;
+    private static final int BUS_COL = 8;         // Top-left of the bus
+    private static final int BUS_ROW = 27;
+    private static final int CAGE_LEFT = 31;
+    private static final int CAGE_TOP = 21;
+    private static final int CAGE_RIGHT = 46;
+    private static final int CAGE_BOTTOM = 33;
     private static final int CAGE_GATE_COL = 38;                // The 2-tile gap in the court's fence (the middle of its top)
 
     // The locked gates in the perimeter fence (top tile of each 2-tile gate): where attackers break in
@@ -120,7 +127,7 @@ public class Quadrangle {
     };
 
     // LEGEND for THINGS
-    //   on the building:  'W' window  'L' lamp  'X' locked bloody door
+    //   on the building:  'W' window  'L' lamp
     //   cover:            'x' crates  't' picnic table  'B' park bench
     //   bigger things:    'T' tree (2 x 2)  'h' bush (2 x 1)  'o' rocks (2 x 1)  'n' trash can (1 x 2):
     //                     the letter is their top-left tile, '+' marks the rest (see props)
@@ -136,7 +143,6 @@ public class Quadrangle {
         legend.put('.', TileMap.EMPTY);
         legend.put('W', TileSet.WINDOW);
         legend.put('L', TileSet.Q_LAMP);
-        legend.put('X', TileSet.Q_DOOR_BLOODY);
         legend.put('x', TileSet.Q_BOXES);
         legend.put('t', TileSet.Q_TABLE);
         legend.put('B', TileSet.PARK_BENCH);
@@ -303,7 +309,8 @@ public class Quadrangle {
         }
         // The hoops: each one's pole just inside the fence, its ring out over the court, half way down
         int ring = CAGE_TOP + 1 + TileSet.COURT_HEIGHT / 2 - 1;     // The row the rings are in (up in the air)
-        int west = CAGE_LEFT + 1, east = CAGE_RIGHT - 1;
+        int west = CAGE_LEFT + 1;
+        int east = CAGE_RIGHT - 1;
         b.set(TileMap.LAYER_OBJECTS, west, ring, TileSet.HOOP_W_POLE);
         b.set(TileMap.LAYER_OBJECTS, west + 1, ring, TileSet.HOOP_W_RING);
         b.set(TileMap.LAYER_OBJECTS, west, ring + 1, TileSet.HOOP_W_BASE);

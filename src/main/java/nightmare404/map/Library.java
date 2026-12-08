@@ -22,11 +22,12 @@ public class Library {
 
     private static final int TOP_WALL_ROW = 2;
     private static final int BOTTOM_WALL_ROW = 16;
-    private static final int DOOR_COL = 10, DOOR_ROW = 15;   // The big door (4 x 2) in the bottom wall
+    private static final int DOOR_COL = 10;   // The big door (4 x 2) in the bottom wall
+    private static final int DOOR_ROW = 15;
 
     // LEGEND
     //   ' ' void (outside the room)    '.' wooden floor    'w' brick wall    '_' wall base
-    //   'B' bookshelf   'W' window   'L' wall lamp   'X' locked bloody door
+    //   'B' bookshelf   'W' window   'L' wall lamp
     //   'S' 'H' 'h'  blood writing: together they spell "SHHHHH"
     //   'q' 'Q'  QUIET sign (left and right half)
     //   '<' '>'  cobweb (top-left / top-right corner)   'm' claw marks   '!' bloody handprint
@@ -147,7 +148,6 @@ public class Library {
         legend.put('B', TileSet.BOOKSHELF);
         legend.put('W', TileSet.WINDOW);
         legend.put('L', TileSet.WALL_LAMP);
-        legend.put('X', TileSet.LIB_DOOR_BLOODY);
         legend.put('S', TileSet.BLOOD_WRITING_1);
         legend.put('H', TileSet.BLOOD_WRITING_2);
         legend.put('h', TileSet.BLOOD_WRITING_3);

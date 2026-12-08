@@ -13,7 +13,10 @@ public class Hunter extends Monster {
     private static final int SIDESTEP = 36;         // ...for this many ticks
 
     public int stunned;                             // Ticks left standing still (reeling or flinching)
-    private int stuck, sidestep, sideX, sideY;
+    private int stuck;
+    private int sidestep;
+    private int sideX;
+    private int sideY;
 
     protected Hunter(EnemyDef enemy, Room room, boolean boss, int ts, int height, int[][] routeTiles) {
         super(enemy, room, boss, ts, height, routeTiles);
@@ -40,7 +43,8 @@ public class Hunter extends Monster {
             stunned--;
             return;
         }
-        int oldX = x, oldY = y;
+        int oldX = x;
+        int oldY = y;
         for (int moves = 0; moves < speed; moves++) {
             if (sidestep > 0) {
                 if (!tryStep(sideX, sideY)) {       // Blocked that way too: turn
@@ -49,7 +53,8 @@ public class Hunter extends Monster {
                 }
                 continue;
             }
-            int dx = Integer.signum(player.x - x), dy = Integer.signum(player.y - y);
+            int dx = Integer.signum(player.x - x);
+            int dy = Integer.signum(player.y - y);
             boolean acrossFirst = Math.abs(player.x - x) >= Math.abs(player.y - y);
             boolean moved;                      // The longer way first; if that's blocked, the other
             if (acrossFirst) {

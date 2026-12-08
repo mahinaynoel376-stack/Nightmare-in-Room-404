@@ -19,18 +19,22 @@ public class ClassroomBackdrop extends Backdrop {
         g.setColor(new Color(0, 0, 0, 24));
         for (int x = 0; x < W; x += 22) g.fillRect(x, TOP_H, 9, FLOOR_TOP - TOP_H);
         for (int i = 0; i < 6; i++) { // water stains
-            double sx = r.nextInt(W), sy = TOP_H + 20 + r.nextInt(120), sr = 30 + r.nextInt(50);
+            double sx = r.nextInt(W);
+            double sy = TOP_H + 20 + r.nextInt(120);
+            double sr = 30 + r.nextInt(50);
             g.setPaint(new RadialGradientPaint(new Point2D.Double(sx, sy), (float) sr, new float[] { 0f, 0.75f, 1f },
                     new Color[] { new Color(78, 64, 36, 55), new Color(66, 52, 30, 35), new Color(66, 52, 30, 0) }));
             g.fill(el(sx - sr, sy - sr, sr * 2, sr * 2));
         }
         g.setStroke(new BasicStroke(1.5f));
         for (int i = 0; i < 5; i++) { // peeling paint
-            double px = 20 + r.nextInt(W - 80), py = TOP_H + 14 + r.nextInt(110);
+            double px = 20 + r.nextInt(W - 80);
+            double py = TOP_H + 14 + r.nextInt(110);
             Path2D p = new Path2D.Double();
             int n = 8;
             for (int k = 0; k < n; k++) {
-                double a = k * 2 * Math.PI / n, rr = 8 + r.nextInt(16);
+                double a = k * 2 * Math.PI / n;
+                double rr = 8 + r.nextInt(16);
                 if (k == 0) p.moveTo(px + Math.cos(a) * rr * 1.5, py + Math.sin(a) * rr);
                 else p.lineTo(px + Math.cos(a) * rr * 1.5, py + Math.sin(a) * rr);
             }
@@ -42,7 +46,8 @@ public class ClassroomBackdrop extends Backdrop {
         }
         g.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         for (int i = 0; i < 10; i++) { // drips from the ceiling
-            double dx = 10 + r.nextInt(W - 20), len = 16 + r.nextInt(80);
+            double dx = 10 + r.nextInt(W - 20);
+            double len = 16 + r.nextInt(80);
             g.setColor(new Color(26, 18, 12, 120));
             g.draw(new Line2D.Double(dx, TOP_H, dx + r.nextInt(5) - 2, TOP_H + len));
             g.fill(el(dx - 2.5, TOP_H + len - 3, 5, 7));
@@ -79,7 +84,8 @@ public class ClassroomBackdrop extends Backdrop {
         g.fillRect(470, 173, 14, 4);
 
         // clock stopped at 3:33 - the second hand twitches back and forth
-        double cx = 66, cy = 106;
+        double cx = 66;
+        double cy = 106;
         g.setColor(new Color(22, 22, 20));
         g.fill(el(cx - 25, cy - 25, 50, 50));
         g.setPaint(new GradientPaint(0, (float) (cy - 21), new Color(186, 178, 150), 0, (float) (cy + 21), new Color(132, 124, 100)));
@@ -95,7 +101,8 @@ public class ClassroomBackdrop extends Backdrop {
         g.draw(new Line2D.Double(cx - 2, cy + 4, cx + 6, cy + 18));
         g.setColor(new Color(24, 20, 18));
         g.setStroke(new BasicStroke(3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        double hour = (3 + 33 / 60.0) / 12 * 2 * Math.PI - Math.PI / 2, min = 33 / 60.0 * 2 * Math.PI - Math.PI / 2;
+        double hour = (3 + 33 / 60.0) / 12 * 2 * Math.PI - Math.PI / 2;
+        double min = 33 / 60.0 * 2 * Math.PI - Math.PI / 2;
         g.draw(new Line2D.Double(cx, cy, cx + Math.cos(hour) * 10, cy + Math.sin(hour) * 10));
         g.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(new Line2D.Double(cx, cy, cx + Math.cos(min) * 16, cy + Math.sin(min) * 16));
@@ -135,11 +142,15 @@ public class ClassroomBackdrop extends Backdrop {
         // checkered linoleum floor in perspective
         g.setColor(new Color(30, 32, 30));
         g.fillRect(0, FLOOR_TOP, W, STAGE_BOTTOM - FLOOR_TOP);
-        double vpx = 400, vpy = 120;
+        double vpx = 400;
+        double vpy = 120;
         double[] rows = { FLOOR_TOP, 251, 260, 272, STAGE_BOTTOM };
         for (int ri = 0; ri < rows.length - 1; ri++) {
             for (int ci = -10; ci < 20; ci++) {
-                double y0 = rows[ri], y1 = rows[ri + 1], xb0 = ci * 64 - 120, xb1 = xb0 + 64;
+                double y0 = rows[ri];
+                double y1 = rows[ri + 1];
+                double xb0 = ci * 64 - 120;
+                double xb1 = xb0 + 64;
                 Path2D q = new Path2D.Double();
                 q.moveTo(px(vpx, vpy, xb0, y0), y0);
                 q.lineTo(px(vpx, vpy, xb1, y0), y0);
@@ -157,7 +168,8 @@ public class ClassroomBackdrop extends Backdrop {
         g.setColor(new Color(14, 12, 10));
         g.fillRect(0, FLOOR_TOP - 2, W, 4);
         for (int i = 0; i < 7; i++) { // scattered papers
-            double sx = 20 + r.nextInt(W - 40), sy = FLOOR_TOP + 10 + r.nextInt(36);
+            double sx = 20 + r.nextInt(W - 40);
+            double sy = FLOOR_TOP + 10 + r.nextInt(36);
             Shape paper = AffineTransform.getRotateInstance(r.nextDouble() * 2 - 1, sx, sy)
                     .createTransformedShape(new Rectangle2D.Double(sx - 9, sy - 6, 18, 12));
             g.setColor(new Color(150, 146, 128, 170));

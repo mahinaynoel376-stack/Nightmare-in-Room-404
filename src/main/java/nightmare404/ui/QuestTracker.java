@@ -35,7 +35,9 @@ public class QuestTracker {
     private static final Color FADED = new Color(110, 92, 70);
     private static final Color MARKER = new Color(250, 226, 80);    // The highlighter, over a new step
 
-    private static final int WIDTH = 240, LINE = 17, TOP = 44;      // Line spacing, and where the first line is
+    private static final int WIDTH = 240;      // Line spacing, and where the first line is
+    private static final int LINE = 17;
+    private static final int TOP = 44;
     private static final int TEXT_X = 28;                           // Where the writing starts (right of the margin)
     private static final int HIGHLIGHT = 120;                       // Frames a new step stays highlighted (2 s)
 

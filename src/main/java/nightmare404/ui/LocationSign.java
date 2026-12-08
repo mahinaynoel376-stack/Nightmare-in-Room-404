@@ -21,7 +21,9 @@ public class LocationSign {
     private static final Color ENGRAVED = new Color(44, 30, 14);         // The letters, cut into the brass
     private static final Color TARNISH = new Color(70, 96, 70, 70);      // Green tarnish creeping in
 
-    private static final int X = 14, Y = 10, H = 44;
+    private static final int X = 14;
+    private static final int Y = 10;
+    private static final int H = 44;
     private static final int SLIDE = 18;            // Frames the plaque takes to slide into place
 
     private final GamePanel gp;

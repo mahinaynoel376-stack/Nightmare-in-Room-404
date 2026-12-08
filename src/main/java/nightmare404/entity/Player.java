@@ -22,7 +22,8 @@ import nightmare404.battle.Items;
 public class Player {
     GamePanel gp;
 
-    public int x, y;
+    public int x;
+    public int y;
     public int speed;
     public int health;
     public int maxHealth;
@@ -44,7 +45,8 @@ public class Player {
     // A monster that loses sight of him follows them round corners (see Monster.update). They're
     // forgotten when he leaves the room.
     public final ArrayList<Point> crumbs = new ArrayList<>();
-    public static final int CRUMB_GAP = 16, MAX_CRUMBS = 40;
+    public static final int CRUMB_GAP = 16;
+    public static final int MAX_CRUMBS = 40;
     private Room crumbRoom;                 // The room the breadcrumbs are in
 
     // Giving up after losing a battle takes the player back to how they came onto the current floor:
@@ -53,8 +55,10 @@ public class Player {
     // on this floor since are back. Out in the quadrangle, every monster beaten saves progress
     // (saveProgress) without moving that spot, so going down out there doesn't undo the whole fight.
     public Room checkpointRoom;
-    public int checkpointX, checkpointY;
-    private int savedHealth, savedKits;
+    public int checkpointX;
+    public int checkpointY;
+    private int savedHealth;
+    private int savedKits;
     private int[] savedItems;
     private ArrayList<String> savedKeys;
     private ArrayList<String> savedClues;
@@ -232,7 +236,8 @@ public class Player {
             speed = DIZZY_SPEED;
             animTicks = WALK_ANIM_TICKS + 4;
         }
-        int dx = 0, dy = 0;
+        int dx = 0;
+        int dy = 0;
         if (gp.upPressed) {
             dy -= speed;
             direction = 0;
@@ -257,7 +262,8 @@ public class Player {
 
         // 2. Move, stopping at walls and furniture. Then, if we stepped onto a door or off the
         //    side of the screen, follow the current room's link to the next room.
-        int fromX = x, fromY = y;
+        int fromX = x;
+        int fromY = y;
         boolean wasOnDoor = gp.currentRoom.map.doorTouching(solidArea) != null;
         moveWithCollision(dx, dy);
         Rectangle doorHere = gp.currentRoom.map.doorTouching(solidArea);
@@ -331,7 +337,9 @@ public class Player {
     // A thin bar over his head showing his stamina, only while it isn't full (red while he's out of breath)
     public void drawStamina(Graphics2D g) {
         if (stamina >= STAMINA_MAX) return;
-        int w = 24, bx = x + (size - w) / 2, by = y - size - 6;
+        int w = 24;
+        int bx = x + (size - w) / 2;
+        int by = y - size - 6;
         g.setColor(new Color(0, 0, 0, 160));
         g.fillRect(bx - 1, by - 1, w + 2, 5);
         g.setColor(outOfBreath ? new Color(200, 40, 36) : new Color(120, 200, 230));

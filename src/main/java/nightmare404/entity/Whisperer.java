@@ -89,9 +89,11 @@ public class Whisperer extends Monster {
             super.draw(g, ticks);                     // Solid (or, once beaten, what she dropped)
             return;
         }
-        int cx = x + 16, feet = y + 32;
+        int cx = x + 16;
+        int feet = y + 32;
         int bob = (int) Math.round(Math.sin((ticks + phase) / 20.0) * 3) - 4;   // She floats
-        int left = cx - faded.getWidth() / 2, top = feet - faded.getHeight() + bob;
+        int left = cx - faded.getWidth() / 2;
+        int top = feet - faded.getHeight() + bob;
         if (intangible) {
             g.drawImage(faded, left, top, null);
             drawMumbling(g, cx, top, ticks);

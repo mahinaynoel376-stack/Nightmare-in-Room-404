@@ -16,22 +16,34 @@ import nightmare404.main.Settings;
  *  stage is wider than the window is tall, so the hallway carries on above and below it.
  *  Continue is greyed out until there's a game to go back to (see Main). */
 public class MainMenu extends JPanel implements ActionListener, KeyListener, MouseListener, MouseMotionListener {
-    private static final int STAGE_W = 1280, STAGE_H = 720;
-    private static final Color BLOOD = new Color(156, 15, 23), TAPE = new Color(242, 194, 0);
-    private static final Color INK = new Color(207, 216, 210), DIM = new Color(111, 127, 120),
-            GREYED = new Color(61, 74, 69);
+    private static final int STAGE_W = 1280;
+    private static final int STAGE_H = 720;
+    private static final Color BLOOD = new Color(156, 15, 23);
+    private static final Color TAPE = new Color(242, 194, 0);
+    private static final Color INK = new Color(207, 216, 210);
+    private static final Color DIM = new Color(111, 127, 120);
+    private static final Color GREYED = new Color(61, 74, 69);
     private static final String[] ITEMS = {"Start Game", "Continue", "Load Game", "Journal", "Options", "Quit"};
     private static final String[] HINTS = {"Wake up in Room 404", "Return to where you left off", "Pick one of your saves",
             "Your clues, and every creature and ending", "Turn timer, lights, music and sounds", "Close the game"};
-    private static final int START = 0, CONTINUE = 1, LOAD = 2, JOURNAL = 3, OPTIONS = 4, QUIT = 5;
+    private static final int START = 0;
+    private static final int CONTINUE = 1;
+    private static final int LOAD = 2;
+    private static final int JOURNAL = 3;
+    private static final int OPTIONS = 4;
+    private static final int QUIT = 5;
 
     private boolean inProgress;            // There's a game to continue
     private boolean options;               // The Options list is showing instead of the main one
     private boolean picking;               // The difficulty list is showing (after Start Game)
-    private int hover = -1, sel = 0, flicker = 0;
+    private int hover = -1;
+    private int sel = 0;
+    private int flicker = 0;
     private float drip = 0f;               // 0..1, blood runs down once
     private final Rectangle[] hit = new Rectangle[ITEMS.length];   // Each line's box, on the stage
-    private double scale = 1, offX, offY;  // How the stage was fitted into the window when last drawn
+    private double scale = 1;  // How the stage was fitted into the window when last drawn
+    private double offX;
+    private double offY;
     private final Timer timer;
 
     public MainMenu() {
@@ -220,7 +232,8 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
     // Which line is under the mouse (-1 for none). The lines' boxes are on the stage, so the mouse's
     // place in the window is turned into a place on the stage first.
     private int lineAt(Point p) {
-        double sx = (p.x - offX) / scale, sy = (p.y - offY) / scale;
+        double sx = (p.x - offX) / scale;
+        double sy = (p.y - offY) / scale;
         for (int i = 0; i < lines().length; i++) if (hit[i] != null && hit[i].contains(sx, sy)) return i;
         return -1;
     }
@@ -258,7 +271,10 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
     }
 
     private void drawHallway(Graphics2D g, Rectangle view) {
-        int top = view.y, bottom = view.y + view.height, left = view.x, right = view.x + view.width;
+        int top = view.y;
+        int bottom = view.y + view.height;
+        int left = view.x;
+        int right = view.x + view.width;
         g.setPaint(new GradientPaint(0, 0, new Color(10, 18, 16), 1280, 0, new Color(15, 26, 23)));
         g.fill(view);
         g.setColor(new Color(26, 40, 36));
@@ -334,7 +350,8 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
     private void drawFooter(Graphics2D g, Rectangle view) {
         int bottom = view.y + view.height;
         g.setFont(new Font("Monospaced", Font.PLAIN, 20));
-        int x = 80, y = bottom - 74;
+        int x = 80;
+        int y = bottom - 74;
         String[][] keys = {{"W", "A", "S", "D", "walk"}, {"Shift", "run"}, {"J", "journal"}, {"Esc", "menu"}};
         FontMetrics fm = g.getFontMetrics();
         for (String[] group : keys) {
@@ -355,7 +372,10 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
     }
 
     private void drawDoor(Graphics2D g) {
-        int x = 800, y = 60, w = 300, h = 600;
+        int x = 800;
+        int y = 60;
+        int w = 300;
+        int h = 600;
         AffineTransform old = g.getTransform();                                              // red glow beneath:
         g.translate(x + w / 2.0, y + h + 4);   // a circle, squashed
         g.scale(1, 0.17);
@@ -381,7 +401,8 @@ public class MainMenu extends JPanel implements ActionListener, KeyListener, Mou
         // blood 404
         g.setFont(new Font("Serif", Font.BOLD, 150));
         FontMetrics fm = g.getFontMetrics();
-        int tx = x + (w - fm.stringWidth("404")) / 2, ty = y + 215;
+        int tx = x + (w - fm.stringWidth("404")) / 2;
+        int ty = y + 215;
         g.setColor(new Color(92, 7, 12));
         g.drawString("404", tx + 3, ty + 3);
         g.setColor(BLOOD);

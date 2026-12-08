@@ -235,7 +235,8 @@ public class World {
     // the quadrangle's doorway, as it does when you walk through it. Columns are counted along the
     // whole floor, screen after screen, then shifted to the quadrangle's.
     private void showOutside() {
-        int col = 0, entranceCol = 0;
+        int col = 0;
+        int entranceCol = 0;
         for (Room r = floor1.head; r != null; r = r.right) {
             if (r == groundExit) entranceCol = col + Hallway.ENTRANCE_COL;
             col += r.map.cols;

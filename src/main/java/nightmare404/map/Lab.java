@@ -22,7 +22,7 @@ public class Lab {
     //   doors (bottom wall):  'D' 'd' steel lab door (left, right half)   'Z' 'z' sealed with caution tape
     //   on the wall:  'W' window  'L' lamp  'F' broken fluorescent light  'A' hazard triangle  'Y' hazard sign
     //                 'P' periodic table  'V' vent (something's eyes behind it)  'M' cracked monitor
-    //                 '/' cracked wall  'X' locked bloody door  '!' handprint  'c' claw marks  '<' '>' cobwebs
+    //                 '/' cracked wall  '!' handprint  'c' claw marks  '<' '>' cobwebs
     //   shelves:      '1' '2' '3' specimen shelves   '4' smashed specimen shelf   'R' reagent shelf
     //   furniture:    'm' 'u' 'n' lab bench (microscope, burner, sink - together one 3-tile bench)
     //                 'S' skeleton  'h' stool  'H' knocked-over stool  't' table  'x' boxes
@@ -117,7 +117,6 @@ public class Lab {
         legend.put('V', TileSet.VENT_EYES);
         legend.put('M', TileSet.CRACKED_MONITOR);
         legend.put('/', TileSet.CRACKED_WALL);
-        legend.put('X', TileSet.LAB_DOOR_BLOODY);
         legend.put('!', TileSet.HANDPRINT);
         legend.put('c', TileSet.SCRATCHES);
         legend.put('<', TileSet.COBWEB_LEFT);
