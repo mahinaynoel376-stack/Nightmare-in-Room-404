@@ -1,8 +1,9 @@
 package nightmare404.tile;
 
+import java.util.Arrays;
+import java.net.URL;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.InputStream;
 import javax.imageio.ImageIO;
 
 // Every tile image in the game, loaded once and shared by all rooms.
@@ -71,10 +72,8 @@ public class TileSet {
     public static final int DESK_BROKEN_1_L = 49;
     public static final int DESK_BROKEN_2_L = 50;
 
-    // --- Stairs (51-56) ---
-    public static final int STAIR_LANDING = 51;
-    public static final int STAIR_STEP = 52;
-    public static final int STAIR_RAIL = 53;
+    // --- Stairs (51-56). 51-53 have no picture (they were never used); the numbers are kept so that
+    //     the IDs after them don't move ---
     public static final int STAIR_STEP_BROKEN = 54;
     public static final int STAIR_HOLE = 55;
     public static final int RUBBLE = 56;
@@ -86,8 +85,7 @@ public class TileSet {
     public static final int LIB_FLOOR_2 = 58;
     public static final int LIB_WALL = 59;
     public static final int LIB_WALL_BASE = 60;
-    public static final int LIB_WINDOW = 61;   // (not used since 2026-11-12: every room uses WINDOW)
-    public static final int LIB_DOOR_BLOODY = 62;
+    // (61 and 62 have no picture: they were never used)
     public static final int LIB_TABLE = 63;
     public static final int LIB_BOXES = 64;
     public static final int BLOOD_SPLAT = 65;
@@ -129,8 +127,7 @@ public class TileSet {
     public static final int LAB_FLOOR_2 = 101;
     public static final int LAB_WALL = 102;
     public static final int LAB_WALL_BASE = 103;
-    public static final int LAB_WINDOW = 104;   // (not used since 2026-11-12: every room uses WINDOW)
-    public static final int LAB_DOOR_BLOODY = 105;
+    // (104 and 105 have no picture: they were never used)
     public static final int LAB_TABLE = 106;
     public static final int LAB_BOXES = 107;
     public static final int LAB_LAMP = 108;
@@ -176,8 +173,7 @@ public class TileSet {
     public static final int G_FLOOR_2 = 152;
     public static final int G_WALL = 153;
     public static final int G_WALL_BASE = 154;
-    public static final int G_WINDOW = 155;   // (not used since 2026-11-12: every room uses WINDOW)
-    public static final int G_DOOR_BLOODY = 156;
+    // (155 and 156 have no picture: they were never used)
     public static final int G_TABLE = 157;
     public static final int G_BOXES = 158;
     public static final int G_LAMP = 159;
@@ -190,8 +186,7 @@ public class TileSet {
     public static final int GRASS_1 = 166;
     public static final int GRASS_2 = 167;
     public static final int GRASS_EDGE = 168;      // Grass with the shadow of the ledge above it
-    public static final int EXIT_L = 169;          // A way out of the building (2 tiles): a door like any other
-    public static final int EXIT_R = 170;
+    // (169 and 170 have no picture: they were never used)
     public static final int EXIT_BLOCKED_L = 171;  // A doorway boarded up (solid), 3 tiles wide: L, M, R
     public static final int EXIT_BLOCKED_R = 172;  // (its middle, EXIT_BLOCKED_M, came later: 313)
     public static final int SIGN_FACULTY = 173;
@@ -203,24 +198,20 @@ public class TileSet {
     public static final int Q_ASPHALT_2 = 183;
     public static final int Q_WALL = 184;          // The building's outside wall
     public static final int Q_WALL_BASE = 185;
-    public static final int Q_WINDOW = 186;        // (not used since 2026-11-12: every room uses WINDOW)
-    public static final int Q_DOOR_BLOODY = 187;
+    // (186 and 187 have no picture: they were never used)
     public static final int Q_TABLE = 188;         // Picnic table (on asphalt)
     public static final int Q_BOXES = 189;         // Crates (on asphalt)
     public static final int Q_LAMP = 190;          // Wall lamp
     public static final int PAVING = 191;
-    public static final int TREE = 192;            // (not used since 2026-11-12: see TREE_FIRST, the 2 x 2 tree)
-    public static final int GATE_H = 193;          // (not used since 2026-11-28: see GATE_L, GATE_R, the main gate)
+    // (192 and 193 have no picture: they were never used)
     public static final int PARK_BENCH = 194;      // (on paving)
     public static final int FENCE_H = 195;
     public static final int FENCE_V = 196;         // The fence running up and down (an upright line, seen from above)
     public static final int GATE_V = 197;          // A padlocked side gate, 2 tiles tall: this top, then GATE_V_2
-    public static final int OLD_BUS_FIRST = 198;   // The first wrecked bus, 7 x 3 tiles (198-218). Not used since
-                                                   // 2026-11-12 (see BUS_FIRST); kept so the IDs after it don't move.
+    // (198-218 have no picture: they were an older bus, never used. See BUS_FIRST.)
     public static final int BOOK_BARRICADE_1 = 219;
     public static final int BOOK_BARRICADE_2 = 220;
-    public static final int HOOP_N = 221;          // (not used since 2026-11-28: see HOOP_W_POLE...)
-    public static final int HOOP_S = 222;
+    // (221 and 222 have no picture: they were never used. See HOOP_W_POLE.)
     public static final int FLAGPOLE_TOP = 223;
     public static final int FLAGPOLE_BOTTOM = 224;
     public static final int LAMPPOST_TOP = 225;
@@ -240,7 +231,7 @@ public class TileSet {
     public static final int MAIN_ENTRANCE_FIRST = 284;
     public static final int MAIN_ENTRANCE_WIDTH = 4;
 
-    // --- Hand-drawn props (288-312), cut by tools/art/make_prop_tiles.py into tiles/props ---
+    // --- Hand-drawn props (288-312) (in tiles/props) ---
     // (The new windows replace the pictures of WINDOW and WINDOW_CURTAIN, and every room uses them.)
     public static final int TREE_FIRST = 288;      // 2 x 2: the leafy top (walk past behind it), then the trunk
     public static final int BUSH_FIRST = 292;      // 2 x 1 (you can shoot through it)
@@ -255,8 +246,7 @@ public class TileSet {
     // --- The middle of the boarded-up exit (313), between EXIT_BLOCKED_L and EXIT_BLOCKED_R (in tiles/ground) ---
     public static final int EXIT_BLOCKED_M = 313;
 
-    // --- The quadrangle's fences, main gate and basketball court (314-483), drawn by
-    //     tools/art/make_fences_court.py into tiles/quad (it also redraws FENCE_H, FENCE_V and GATE_V) ---
+    // --- The quadrangle's fences, main gate and basketball court (314-483), in tiles/quad ---
     public static final int FENCE_CORNER_TL = 314; // Corner posts (TL = the top-left corner of a fenced area)
     public static final int FENCE_CORNER_TR = 315;
     public static final int FENCE_CORNER_BL = 316;
@@ -278,7 +268,7 @@ public class TileSet {
     public static final int COURT_HEIGHT = 11;
 
     // --- The smashed pod Subject Zero broke out of (484-492): 3 x 3 tiles in reading order, as big as
-    //     Test Subject X's pod; only its bottom row is solid (tools/art/make_smashed_pod.py) ---
+    //     Test Subject X's pod; only its bottom row is solid ---
     public static final int POD_SMASHED_FIRST = 484;
     public static final int POD_SMASHED_SIZE = 3;
 
@@ -313,8 +303,8 @@ public class TileSet {
         "24_side_board_2.png",
         "25_side_board_3.png",
         "26_side_board_4.png",
-        "27_window.png",
-        "28_window_curtain.png",
+        null,   // 27 and 28: the windows are loaded from tiles/props instead (see the constructor)
+        null,
         "29_chair_fallen.png",
         "30_chair_broken_1.png",
         "31_chair_broken_2.png",
@@ -334,7 +324,6 @@ public class TileSet {
     private static final String STAIRS_DIR = "/tiles/stairs/";
     private static final String PROPS_DIR = "/tiles/props/";
     private static final String[] STAIR_FILES = {
-        "stair_landing.png", "stair_step.png", "stair_rail.png",
         "stair_step_broken.png", "stair_hole.png", "rubble.png"
     };
 
@@ -342,7 +331,7 @@ public class TileSet {
     private static final String LIBRARY_DIR = "/tiles/library/";
     private static final String[] LIBRARY_FILES = {
         "lib_floor_1.png", "lib_floor_2.png", "lib_wall.png", "lib_wall_base.png",
-        "lib_window.png", "lib_door_bloody.png", "lib_table.png", "lib_boxes.png",
+        null, null, "lib_table.png", "lib_boxes.png",
         "blood_splat.png", "crack.png", "cobweb_left.png", "cobweb_right.png",
         "handprint.png", "glowing_eyes.png", "wall_lamp.png", "scratches.png",
         "bookshelf.png", "computer_desk.png", "papers.png", "front_desk.png",
@@ -357,8 +346,8 @@ public class TileSet {
     // In the same order as the IDs 100-150 above
     private static final String LAB_DIR = "/tiles/lab/";
     private static final String[] LAB_FILES = {
-        "lab_floor_1.png", "lab_floor_2.png", "lab_wall.png", "lab_wall_base.png", "lab_window.png",
-        "lab_door_bloody.png", "lab_table.png", "lab_boxes.png", "lab_lamp.png",
+        "lab_floor_1.png", "lab_floor_2.png", "lab_wall.png", "lab_wall_base.png", null,
+        null, "lab_table.png", "lab_boxes.png", "lab_lamp.png",
         "reagent_shelf.png", "containment_pod.png", "slime.png", "broken_glass.png", "hazard_triangle.png",
         "specimen_shelf_1.png", "specimen_shelf_2.png", "specimen_shelf_3.png", "specimen_shelf_broken.png",
         "bench_microscope.png", "bench_burner.png", "bench_sink.png", "skeleton.png",
@@ -376,33 +365,33 @@ public class TileSet {
     // In the same order as the IDs 151-181 above
     private static final String GROUND_DIR = "/tiles/ground/";
     private static final String[] GROUND_FILES = {
-        "g_floor_1.png", "g_floor_2.png", "g_wall.png", "g_wall_base.png", "g_window.png",
-        "g_door_bloody.png", "g_table.png", "g_boxes.png", "g_lamp.png",
+        "g_floor_1.png", "g_floor_2.png", "g_wall.png", "g_wall_base.png", null,
+        null, "g_table.png", "g_boxes.png", "g_lamp.png",
         "counter_desk.png", "cabinet.png", "bench.png", "fire_alarm.png",
         "pillar_top.png", "pillar_bottom.png", "grass_1.png", "grass_2.png", "grass_edge.png",
-        "exit_l.png", "exit_r.png", "exit_blocked_l.png", "exit_blocked_r.png",
+        null, null, "exit_blocked_l.png", "exit_blocked_r.png",
         "sign_faculty_1.png", "sign_faculty_2.png", "sign_faculty_3.png",
         "sign_principal_1.png", "sign_principal_2.png", "sign_principal_3.png",
         "sign_records_1.png", "sign_records_2.png", "sign_records_3.png"
     };
 
-    // In the same order as the IDs 182-227 above
+    // In the same order as the IDs 182-197 above...
     private static final String QUAD_DIR = "/tiles/quad/";
     private static final String[] QUAD_FILES = {
-        "q_asphalt_1.png", "q_asphalt_2.png", "q_wall.png", "q_wall_base.png", "q_window.png",
-        "q_door_bloody.png", "q_table.png", "q_boxes.png", "q_lamp.png",
-        "paving.png", "tree.png", "gate_h.png", "park_bench.png", "fence_h.png", "fence_v.png", "gate_v.png",
-        "bus_0.png", "bus_1.png", "bus_2.png", "bus_3.png", "bus_4.png", "bus_5.png", "bus_6.png",
-        "bus_7.png", "bus_8.png", "bus_9.png", "bus_10.png", "bus_11.png", "bus_12.png", "bus_13.png",
-        "bus_14.png", "bus_15.png", "bus_16.png", "bus_17.png", "bus_18.png", "bus_19.png", "bus_20.png",
-        "book_barricade_1.png", "book_barricade_2.png", "hoop_n.png", "hoop_s.png",
+        "q_asphalt_1.png", "q_asphalt_2.png", "q_wall.png", "q_wall_base.png", null,
+        null, "q_table.png", "q_boxes.png", "q_lamp.png",
+        "paving.png", null, null, "park_bench.png", "fence_h.png", "fence_v.png", "gate_v.png"
+    };
+    // ...and the IDs 219-227
+    private static final String[] QUAD_FILES_2 = {
+        "book_barricade_1.png", "book_barricade_2.png", null, null,
         "flagpole_top.png", "flagpole_bottom.png", "lamppost_top.png", "lamppost_bottom.png", "paint_line.png"
     };
 
     // Solid tiles that a bullet could still pass through: you can't walk through a fence or over a
-    // bench, but you can shoot through or over them. Nothing uses this yet; it's ready for the shooting.
+    // bench, but the strikes outside fly over them (see TileMap.stopsShots and LastStand).
     private static final int[] SHOOT_THROUGH = {
-        FENCE_H, FENCE_V, GATE_H, GATE_V, PARK_BENCH, Q_TABLE, BENCH,
+        FENCE_H, FENCE_V, GATE_V, PARK_BENCH, Q_TABLE, BENCH,
         FENCE_CORNER_TL, FENCE_CORNER_TR, FENCE_CORNER_BL, FENCE_CORNER_BR, GATE_V_2, GATE_L, GATE_R
     };
 
@@ -410,13 +399,13 @@ public class TileSet {
     // Decorations painted on the floor (blood, papers, cracks...) are walkable; the same decorations
     // on a wall still block, because the wall tile underneath is solid.
     private static final int[] WALKABLE = {
-        FLOOR, DOOR_LEFT, DOOR_RIGHT, WINDOW, WINDOW_CURTAIN, STAIR_LANDING, STAIR_STEP,
+        FLOOR, DOOR_LEFT, DOOR_RIGHT, WINDOW, WINDOW_CURTAIN,
         LIB_FLOOR_1, LIB_FLOOR_2, BLOOD_SPLAT, CRACK, COBWEB_LEFT, COBWEB_RIGHT, HANDPRINT, SCRATCHES,
         PAPERS, SCATTERED_BOOKS, OPEN_BOOK, BLOOD_DRIPS,
         QUIET_SIGN_L, QUIET_SIGN_R, LIBRARY_PLAQUE_L, LIBRARY_PLAQUE_R,
         LAB_FLOOR_1, LAB_FLOOR_2, SLIME, BROKEN_GLASS, TOXIC_PUDDLE, FOOTPRINTS, DANGLING_WIRES, HAZARD_DECAL,
         LAB_DOOR_L, LAB_DOOR_R,
-        G_FLOOR_1, G_FLOOR_2, FIRE_ALARM, GRASS_1, GRASS_2, GRASS_EDGE, EXIT_L, EXIT_R,
+        G_FLOOR_1, G_FLOOR_2, FIRE_ALARM, GRASS_1, GRASS_2, GRASS_EDGE,
         Q_ASPHALT_1, Q_ASPHALT_2, PAVING, PAINT_LINE, GATE_OPEN_L, GATE_OPEN_R,
         FLAGPOLE_TOP, LAMPPOST_TOP,    // The tops are up in the air: you walk past underneath them
         HOOP_W_POLE, HOOP_W_RING, HOOP_E_RING, HOOP_E_POLE
@@ -427,27 +416,16 @@ public class TileSet {
     private final boolean[] shootThrough = new boolean[COUNT];
 
     public TileSet() {
-        for (int i = 0; i < CLASSROOM_FILES.length; i++) {
-            images[i] = load(CLASSROOM_DIR + CLASSROOM_FILES[i]);
-        }
+        loadAll(CLASSROOM_DIR, CLASSROOM_FILES, 0);
         for (int i = 0; i < MIRROR_SOURCES.length; i++) {
             images[CHAIR_L + i] = mirror(images[MIRROR_SOURCES[i]]);
         }
-        for (int i = 0; i < STAIR_FILES.length; i++) {
-            images[STAIR_LANDING + i] = load(STAIRS_DIR + STAIR_FILES[i]);
-        }
-        for (int i = 0; i < LIBRARY_FILES.length; i++) {
-            images[LIB_FLOOR_1 + i] = load(LIBRARY_DIR + LIBRARY_FILES[i]);
-        }
-        for (int i = 0; i < LAB_FILES.length; i++) {
-            images[LAB_FLOOR_1 + i] = load(LAB_DIR + LAB_FILES[i]);
-        }
-        for (int i = 0; i < GROUND_FILES.length; i++) {
-            images[G_FLOOR_1 + i] = load(GROUND_DIR + GROUND_FILES[i]);
-        }
-        for (int i = 0; i < QUAD_FILES.length; i++) {
-            images[Q_ASPHALT_1 + i] = load(QUAD_DIR + QUAD_FILES[i]);
-        }
+        loadAll(STAIRS_DIR, STAIR_FILES, STAIR_STEP_BROKEN);
+        loadAll(LIBRARY_DIR, LIBRARY_FILES, LIB_FLOOR_1);
+        loadAll(LAB_DIR, LAB_FILES, LAB_FLOOR_1);
+        loadAll(GROUND_DIR, GROUND_FILES, G_FLOOR_1);
+        loadAll(QUAD_DIR, QUAD_FILES, Q_ASPHALT_1);
+        loadAll(QUAD_DIR, QUAD_FILES_2, BOOK_BARRICADE_1);
         for (int i = 0; i < STAIRCASE_WIDTH * STAIRCASE_HEIGHT; i++) {
             images[STAIRCASE_FIRST + i] = load(STAIRS_DIR + "staircase_" + i + ".png");
         }
@@ -477,7 +455,7 @@ public class TileSet {
             images[POD_SMASHED_FIRST + i] = load(LAB_DIR + "pod_smashed_" + i + ".png");
         }
 
-        java.util.Arrays.fill(solid, true);
+        Arrays.fill(solid, true);
         for (int id : WALKABLE) {
             solid[id] = false;
         }
@@ -513,9 +491,19 @@ public class TileSet {
                 solid[STAIRCASE_FIRST + row * STAIRCASE_WIDTH + col] = false;   // The flights and landings
             }
         }
-        shootThrough[BUSH_FIRST] = shootThrough[BUSH_FIRST + 1] = true;   // Leaves don't stop a shot
+        shootThrough[BUSH_FIRST] = true;       // Leaves don't stop a shot
+        shootThrough[BUSH_FIRST + 1] = true;
         for (int id : SHOOT_THROUGH) {
             shootThrough[id] = true;
+        }
+    }
+
+    // Loads the files of a list into IDs first, first + 1... A null in the list is a number with no picture.
+    private void loadAll(String folder, String[] files, int first) {
+        for (int i = 0; i < files.length; i++) {
+            if (files[i] != null) {
+                images[first + i] = load(folder + files[i]);
+            }
         }
     }
 
@@ -534,7 +522,7 @@ public class TileSet {
     // Doors are recognised by their top-left piece. Returns {width, height} in tiles if this tile
     // starts a door, or null if it doesn't. To add a new kind of door, add one line here.
     public static int[] doorSize(int id) {
-        if (id == DOOR_LEFT || id == LAB_DOOR_L || id == EXIT_L) return new int[] {2, 1};
+        if (id == DOOR_LEFT || id == LAB_DOOR_L) return new int[] {2, 1};
         if (id == MAIN_ENTRANCE_FIRST) return new int[] {MAIN_ENTRANCE_WIDTH, 1};
         if (id == BIG_DOOR_TL) return new int[] {4, 2};
         return null;
@@ -549,11 +537,10 @@ public class TileSet {
     }
 
     private BufferedImage load(String path) {
-        try (InputStream is = getClass().getResourceAsStream(path)) {
-            if (is == null) {
-                throw new IllegalStateException("Missing tile: " + path);
-            }
-            return ImageIO.read(is);
+        URL url = TileSet.class.getResource(path);
+        if (url == null) throw new IllegalStateException("Missing tile: " + path);
+        try {
+            return ImageIO.read(url);
         } catch (IOException e) {
             throw new IllegalStateException("Can't read tile: " + path, e);
         }
@@ -561,7 +548,8 @@ public class TileSet {
 
     // Returns a left-right flipped copy: pixel x is copied to (width - 1 - x)
     private static BufferedImage mirror(BufferedImage src) {
-        int w = src.getWidth(), h = src.getHeight();
+        int w = src.getWidth();
+        int h = src.getHeight();
         BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {

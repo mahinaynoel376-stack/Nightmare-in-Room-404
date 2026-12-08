@@ -1,17 +1,13 @@
 package nightmare404.entity;
 
-import static nightmare404.tile.TileMap.LAYER_OBJECTS;
-
+import nightmare404.battle.Sprites;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
-import javax.imageio.ImageIO;
 
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.main.Settings;
 import nightmare404.tile.TileMap;
 import nightmare404.tile.TileSet;
@@ -44,7 +40,8 @@ public class TreeMonster extends Hunter {
 
     private static BufferedImage plainTree;         // The 2 x 2 tree tiles as one picture, for the shiver
 
-    private final int treeCol, treeRow;             // Top-left of its tree tiles on the map
+    private final int treeCol;             // Top-left of its tree tiles on the map
+    private final int treeRow;
     private int[] treeTiles;                        // The map's tiles there (objects layer), put back when it sleeps
     private boolean asleep = true;
     private boolean uprooted;                       // True while its tiles are off the map
@@ -54,22 +51,24 @@ public class TreeMonster extends Hunter {
     // A tree whose 2 x 2 tiles have their top-left at (col, row) on the room's map. It stands (its
     // feet, see Monster) on the trunk row, halfway across the two columns.
     public TreeMonster(EnemyDef enemy, Room room, int ts, int col, int row) {
-        super(enemy, room, false, ts, SIZE, new int[] {col, row + 1});
+        super(enemy, room, false, ts, SIZE, new int[][] {{col, row + 1}});
         treeCol = col;
         treeRow = row;
         treeTiles = new int[4];
         for (int i = 0; i < 4; i++) {
-            treeTiles[i] = room.map.tileAt(LAYER_OBJECTS, col + i % 2, row + i / 2);
+            treeTiles[i] = room.map.tileAt(TileMap.LAYER_OBJECTS, col + i % 2, row + i / 2);
         }
         nudge(ts / 2);
     }
 
-    public boolean asleep() { return asleep; }
-    public boolean popping() { return popping > 0; }
+    public boolean asleep() {
+        return asleep;
+    }
+
     @Override
-    public boolean hunting() { return !defeated && !asleep && popping == 0; }
-    public int treeCol() { return treeCol; }
-    public int treeRow() { return treeRow; }
+    public boolean hunting() {
+        return !defeated && !asleep && popping == 0;
+    }
 
     // Back in its place as a tree, asleep (unless it's been beaten: then it stays gone)
     @Override
@@ -83,7 +82,7 @@ public class TreeMonster extends Hunter {
         popping = 0;
         if (uprooted) {
             for (int i = 0; i < 4; i++) {
-                room.map.setTile(LAYER_OBJECTS, treeCol + i % 2, treeRow + i / 2, treeTiles[i]);
+                room.map.setTile(TileMap.LAYER_OBJECTS, treeCol + i % 2, treeRow + i / 2, treeTiles[i]);
             }
             uprooted = false;
         }
@@ -102,9 +101,13 @@ public class TreeMonster extends Hunter {
     public void update(Player player) {
         if (defeated) return;
         if (asleep) {
-            if (untilWake > 0 && --untilWake == 0) wake();
+            if (untilWake > 0) {
+                untilWake--;
+                if (untilWake == 0) wake();
+            }
         } else if (popping > 0) {
-            if (++popping >= POP_TICKS) {
+            popping++;
+            if (popping >= POP_TICKS) {
                 popping = 0;
                 chasing = true;
             }
@@ -119,27 +122,28 @@ public class TreeMonster extends Hunter {
         return hunting() && super.touches(player);
     }
 
-    // Starts popping out: its tiles leave the map (it's drawn by draw() from now on), and the
-    // ground where its trunk stood is torn up
     // Beaten in a game that was saved: it's out of the ground and a stump, as it was (see main.SaveGame)
     public void felledEarlier() {
         if (!uprooted) wake();
         popping = 0;
     }
 
+    // Starts popping out: its tiles leave the map (it's drawn by draw() from now on), and the
+    // ground where its trunk stood is torn up
     private void wake() {
         asleep = false;
         popping = 1;
         uprooted = true;
         for (int i = 0; i < 4; i++) {
-            room.map.setTile(LAYER_OBJECTS, treeCol + i % 2, treeRow + i / 2, TileMap.EMPTY);
+            room.map.setTile(TileMap.LAYER_OBJECTS, treeCol + i % 2, treeRow + i / 2, TileMap.EMPTY);
         }
-        room.map.setTile(LAYER_OBJECTS, treeCol, treeRow + 1, TileSet.CRACK);
+        room.map.setTile(TileMap.LAYER_OBJECTS, treeCol, treeRow + 1, TileSet.CRACK);
     }
 
     @Override
     public void draw(Graphics2D g, long ticks) {
-        int cx = x + 16, feet = y + 32;
+        int cx = x + 16;
+        int feet = y + 32;
         if (defeated) {
             if (uprooted) drawStump(g, cx, feet);
             return;
@@ -170,7 +174,8 @@ public class TreeMonster extends Hunter {
         if (tree != null) g.drawImage(tree, cx - 32 + jitter, feet - 64, null);
         g.setColor(new Color(0, 143, 68));
         for (int i = 0; i < 5; i++) {               // Leaves shaken loose, drifting down
-            int lx = cx - 26 + (i * 13 + phase * 7) % 52, ly = feet - 60 + ((t + i * 9) * 2) % 50;
+            int lx = cx - 26 + (i * 13 + phase * 7) % 52;
+            int ly = feet - 60 + ((t + i * 9) * 2) % 50;
             g.fillRect(lx, ly, 3, 2);
         }
         if (t >= 10) {                              // Eyes open on the trunk
@@ -198,8 +203,10 @@ public class TreeMonster extends Hunter {
         for (int i = 0; i < 14; i++) {                  // Clods of dirt, flying out and falling back
             double angle = Math.PI * (0.15 + 0.7 * ((i * 37 + phase) % 100) / 100.0);
             double speed = 2.2 + ((i * 53) % 10) / 4.0;
-            double vx = Math.cos(angle) * speed * (i % 2 == 0 ? 1 : -1), vy = -Math.sin(angle) * speed;
-            double px = cx + vx * t, py = feet - 4 + vy * t + 0.18 * t * t;
+            double vx = Math.cos(angle) * speed * (i % 2 == 0 ? 1 : -1);
+            double vy = -Math.sin(angle) * speed;
+            double px = cx + vx * t;
+            double py = feet - 4 + vy * t + 0.18 * t * t;
             if (py > feet + 2) continue;
             g.setColor(i % 3 == 0 ? new Color(60, 14, 0) : new Color(96, 62, 30));
             g.fillRect((int) px, (int) py, 3, 3);
@@ -235,11 +242,8 @@ public class TreeMonster extends Hunter {
         BufferedImage tree = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = tree.createGraphics();
         for (int i = 0; i < 4; i++) {
-            try (InputStream in = TreeMonster.class.getResourceAsStream("/tiles/props/tree_" + i + ".png")) {
-                if (in != null) g.drawImage(ImageIO.read(in), (i % 2) * 32, (i / 2) * 32, null);
-            } catch (IOException e) {
-                System.err.println("Could not load tree_" + i + ".png: " + e.getMessage());
-            }
+            BufferedImage quarter = Sprites.get("/tiles/props/tree_" + i, true);
+            if (quarter != null) g.drawImage(quarter, (i % 2) * 32, (i / 2) * 32, null);
         }
         g.dispose();
         plainTree = tree;

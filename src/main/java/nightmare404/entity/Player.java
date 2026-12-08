@@ -1,17 +1,14 @@
 package nightmare404.entity;
 
+import java.awt.RenderingHints;
+import nightmare404.battle.Sprites;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
-import java.util.Set;
-import javax.imageio.ImageIO;
 
 import nightmare404.audio.Sound;
 import nightmare404.battle.BattleScreen;
@@ -20,11 +17,13 @@ import nightmare404.map.Classroom;
 import nightmare404.tile.Staircase;
 import nightmare404.world.Floor;
 import nightmare404.world.Room;
+import nightmare404.battle.Items;
 
 public class Player {
     GamePanel gp;
 
-    public int x, y;
+    public int x;
+    public int y;
     public int speed;
     public int health;
     public int maxHealth;
@@ -32,20 +31,22 @@ public class Player {
     // What the player carries into battle (see BattleScreen): first aid kits, and the locker items
     // (Old Textbooks, Red Pens, Hall Passes). Both are used up in the battles and carry over between them.
     public int kits;
-    public BattleScreen.Items items;
+    public Items items;
 
     // The keys the bosses drop (see Encounters): each opens one floor's way down, or out
-    public final Set<String> keys = new LinkedHashSet<>();
+    public ArrayList<String> keys = new ArrayList<String>();
 
     // The ids of the clues found (see story.Quests). Like the keys, giving up puts back the ones found
     // on this floor since arriving, so the clue (and its supplies) can't be kept after a lost battle.
-    public final Set<String> clues = new LinkedHashSet<>();
+    // (Both lists are in the order they were found: the journal shows them that way.)
+    public ArrayList<String> clues = new ArrayList<String>();
 
     // Breadcrumbs: where Kai has just walked in this room, oldest first, one every CRUMB_GAP pixels.
     // A monster that loses sight of him follows them round corners (see Monster.update). They're
     // forgotten when he leaves the room.
     public final ArrayList<Point> crumbs = new ArrayList<>();
-    public static final int CRUMB_GAP = 16, MAX_CRUMBS = 40;
+    public static final int CRUMB_GAP = 16;
+    public static final int MAX_CRUMBS = 40;
     private Room crumbRoom;                 // The room the breadcrumbs are in
 
     // Giving up after losing a battle takes the player back to how they came onto the current floor:
@@ -54,12 +55,14 @@ public class Player {
     // on this floor since are back. Out in the quadrangle, every monster beaten saves progress
     // (saveProgress) without moving that spot, so going down out there doesn't undo the whole fight.
     public Room checkpointRoom;
-    public int checkpointX, checkpointY;
-    private int savedHealth, savedKits;
+    public int checkpointX;
+    public int checkpointY;
+    private int savedHealth;
+    private int savedKits;
     private int[] savedItems;
-    private Set<String> savedKeys;
-    private Set<String> savedClues;
-    private Set<Monster> beatenBefore;  // Monsters on this floor already beaten when the player arrived
+    private ArrayList<String> savedKeys;
+    private ArrayList<String> savedClues;
+    private HashSet<Monster> beatenBefore;  // Monsters on this floor already beaten when the player arrived
     public Rectangle solidArea;
 
     // The size of the player's feet tile; (x, y) is its top-left corner
@@ -129,7 +132,7 @@ public class Player {
         maxHealth = BattleScreen.HERO_MAX_HP;
         health = maxHealth;
         kits = BattleScreen.START_KITS;
-        items = new BattleScreen.Items(1, 1, 1);   // One of each to start with
+        items = new Items(1, 1, 1);   // One of each to start with
         setCheckpoint();
     }
 
@@ -147,8 +150,8 @@ public class Player {
         savedHealth = health;
         savedKits = kits;
         savedItems = new int[] {items.textbooks, items.redPens, items.hallPasses};
-        savedKeys = new LinkedHashSet<>(keys);
-        savedClues = new LinkedHashSet<>(clues);
+        savedKeys = new ArrayList<String>(keys);
+        savedClues = new ArrayList<String>(clues);
         beatenBefore = new HashSet<>();
         for (Monster m : gp.world.monsters) {
             if (m.room.floor == checkpointRoom.floor && m.defeated) beatenBefore.add(m);
@@ -187,38 +190,37 @@ public class Player {
         syncHitbox();
     }
 
+    // Adds a key to the pocket (unless it's there already)
+    public void addKey(String key) {
+        if (!keys.contains(key)) keys.add(key);
+    }
+
+    // Notes a clue as found (unless it's noted already)
+    public void addClue(String id) {
+        if (!clues.contains(id)) clues.add(id);
+    }
+
     // Picks up what a boss dropped: its key and its supplies
     public void collect(Loot loot) {
-        keys.add(loot.key());
+        addKey(loot.key);
         addSupplies(loot);
     }
 
     // Adds the first aid kits and locker items in this loot (a boss's, or what's found with a clue)
     public void addSupplies(Loot loot) {
-        kits += loot.kits();
-        items.textbooks += loot.textbooks();
-        items.redPens += loot.redPens();
-        items.hallPasses += loot.hallPasses();
+        kits += loot.kits;
+        items.textbooks += loot.textbooks;
+        items.redPens += loot.redPens;
+        items.hallPasses += loot.hallPasses;
     }
 
     public void getPlayerImage() {
-        try (InputStream is = getClass().getResourceAsStream("/characters/player/down_think_2.png")) {
-            if (is != null) thinking = ImageIO.read(is);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        // Loads e.g. /characters/player/down_walk1.png from src/main/resources
+        thinking = Sprites.get("/characters/player/down_think_2", false);
+        // Loads e.g. /characters/player/down_walk1.png from src/main/resources (see battle.Sprites)
         for (int d = 0; d < DIRECTIONS.length; d++) {
             for (int f = 0; f < FRAMES.length; f++) {
-                String path = "/characters/player/" + DIRECTIONS[d] + "_" + FRAMES[f] + ".png";
-                try (InputStream is = getClass().getResourceAsStream(path)) {
-                    if (is == null) {
-                        throw new IllegalStateException("Missing player sprite: " + path);
-                    }
-                    sprites[d][f] = ImageIO.read(is);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+                String path = "/characters/player/" + DIRECTIONS[d] + "_" + FRAMES[f];
+                sprites[d][f] = Sprites.get(path, true);
             }
         }
     }
@@ -234,11 +236,24 @@ public class Player {
             speed = DIZZY_SPEED;
             animTicks = WALK_ANIM_TICKS + 4;
         }
-        int dx = 0, dy = 0;
-        if (gp.upPressed) { dy -= speed; direction = 0; }
-        if (gp.downPressed) { dy += speed; direction = 1; }
-        if (gp.leftPressed) { dx -= speed; direction = 2; }
-        if (gp.rightPressed) { dx += speed; direction = 3; }
+        int dx = 0;
+        int dy = 0;
+        if (gp.upPressed) {
+            dy -= speed;
+            direction = 0;
+        }
+        if (gp.downPressed) {
+            dy += speed;
+            direction = 1;
+        }
+        if (gp.leftPressed) {
+            dx -= speed;
+            direction = 2;
+        }
+        if (gp.rightPressed) {
+            dx += speed;
+            direction = 3;
+        }
         if (dizzy && (dx != 0 || dy != 0)) {   // ...and every step sways a little to the side
             int sway = (int) Math.round(2 * Math.sin(gp.ticks / 18.0));
             if (dy != 0) dx += sway;
@@ -247,7 +262,8 @@ public class Player {
 
         // 2. Move, stopping at walls and furniture. Then, if we stepped onto a door or off the
         //    side of the screen, follow the current room's link to the next room.
-        int fromX = x, fromY = y;
+        int fromX = x;
+        int fromY = y;
         boolean wasOnDoor = gp.currentRoom.map.doorTouching(solidArea) != null;
         moveWithCollision(dx, dy);
         Rectangle doorHere = gp.currentRoom.map.doorTouching(solidArea);
@@ -321,7 +337,9 @@ public class Player {
     // A thin bar over his head showing his stamina, only while it isn't full (red while he's out of breath)
     public void drawStamina(Graphics2D g) {
         if (stamina >= STAMINA_MAX) return;
-        int w = 24, bx = x + (size - w) / 2, by = y - size - 6;
+        int w = 24;
+        int bx = x + (size - w) / 2;
+        int by = y - size - 6;
         g.setColor(new Color(0, 0, 0, 160));
         g.fillRect(bx - 1, by - 1, w + 2, 5);
         g.setColor(outOfBreath ? new Color(200, 40, 36) : new Color(120, 200, 230));
@@ -495,8 +513,7 @@ public class Player {
         int w = (int) Math.round(ts * DRAW_SCALE);
         int h = (int) Math.round(ts * 2 * DRAW_SCALE);
         Graphics2D g = (Graphics2D) g2d.create();
-        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
-                java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);   // (Smooth, so no pixel rows go missing)
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);   // (Smooth, so no pixel rows go missing)
         g.drawImage(image, left + (ts - w) / 2, top + ts * 2 - h, w, h, null);
         g.dispose();
     }

@@ -1,6 +1,6 @@
 package nightmare404.entity;
 
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.main.Settings;
 import nightmare404.world.Room;
 
@@ -14,7 +14,7 @@ public class Sapling extends Hunter {
 
     // Coming in at (col, row) on the room's map (just inside a gate)
     public Sapling(EnemyDef enemy, Room room, int ts, int col, int row) {
-        super(enemy, room, false, ts, SIZE, new int[] {col, row});
+        super(enemy, room, false, ts, SIZE, new int[][] {{col, row}});
         chasing = true;
     }
 

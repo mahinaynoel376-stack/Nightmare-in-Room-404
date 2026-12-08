@@ -1,7 +1,6 @@
 package nightmare404.story;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import nightmare404.entity.Clue;
 import nightmare404.entity.Loot;
@@ -60,7 +59,7 @@ public class Quests {
     }
 
     // A clue lying at (col, row) in the room called roomName, with the supplies found with it
-    private void clue(Quest quest, String id, String title, String roomName, int col, int row, List<Line> pages,
+    private void clue(Quest quest, String id, String title, String roomName, int col, int row, Line[] pages,
                       int kits, int textbooks, int redPens, int hallPasses) {
         Room room = quest.floor.find(roomName);
         if (room == null) throw new IllegalStateException("Quests: no room called " + roomName + " on Floor " + quest.floor.number);
@@ -70,8 +69,8 @@ public class Quests {
     }
 
     // Every clue in the game, floor by floor from the top
-    public static List<Clue> all(World world) {
-        List<Clue> all = new ArrayList<>();
+    public static ArrayList<Clue> all(World world) {
+        ArrayList<Clue> all = new ArrayList<Clue>();
         for (Floor f = world.top; f != null; f = f.below) {
             if (f.quest != null) all.addAll(f.quest.clues);
         }

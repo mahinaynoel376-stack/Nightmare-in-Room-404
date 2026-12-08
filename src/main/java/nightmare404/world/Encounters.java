@@ -1,6 +1,7 @@
 package nightmare404.world;
 
-import nightmare404.battle.BattleScreen.EnemyDef;
+import java.awt.Point;
+import nightmare404.battle.EnemyDef;
 import nightmare404.battle.FourthFloorEnemies;
 import nightmare404.battle.LaboratoryEnemies;
 import nightmare404.battle.LibraryEnemies;
@@ -78,7 +79,7 @@ public class Encounters {
         // The first fight: a blob that drops on Kai from the ceiling the first time he steps out of
         // Room 404 (the Director starts it; see FirstBlob). It's not one of the room's monsters: it never
         // walks a round, and once beaten it stays beaten, even if the player gives up later on this floor.
-        world.firstFight = new FirstBlob(FourthFloorEnemies.CEILING_BLOB, e.find(f4, "Hallway (Room 404)"), ts);
+        world.firstFight = new FirstBlob(FourthFloorEnemies.CEILING_BLOB, find(f4, "Hallway (Room 404)"), ts);
         e.patrol(f4, "Room 402", FourthFloorEnemies.DESK_MIMIC, 4, 9, 19, 9);        // The middle aisle
         e.patrol(f4, "Room 402", FourthFloorEnemies.CHALK_WRAITH, 20, 6, 4, 6);      // Along the chalkboard
         e.patrol(f4, "Room 403", FourthFloorEnemies.CRAWLER, 7, 10, 21, 10);         // The middle aisle
@@ -106,7 +107,7 @@ public class Encounters {
         e.bossInTheWay(f3, new Whisperer(LibraryEnemies.WHISPERER, find(f3, "Library (East)"), ts, 19, 11), 0,
                 new Loot("The three checkout cards", "The whispering stops for good. Three checkout cards drift down "
                         + "where she floated, and every blank is filled in: every name, written out in full.", 1, 1, 0, 1,
-                        Loot.Look.CARDS),
+                        Loot.LOOK_CARDS),
                 "The haze won't let you through.");
         Room eastStairs = find(f3, "East Stairs");
         eastStairs.haze = new Haze(eastStairs);
@@ -131,7 +132,7 @@ public class Encounters {
         e.optionalBoss(f2, new SleepingBoss(LaboratoryEnemies.TESTSUBJECTX, containment, ts, 12, 10, "_pod", false), 16,
                 new Loot(SubjectZero.CALMING_ITEM, "Test Subject X dissolves. Left in the slime: one of its tentacles, "
                         + "still twitching, with a tag tied round it: SUBJECT X. SIBLING: SUBJECT ZERO.", 2, 0, 1, 1,
-                        Loot.Look.TENTACLE));
+                        Loot.LOOK_TENTACLE));
 
         // ---------- Floor 1: the offices ----------
         Floor f1 = world.floor1;
@@ -155,7 +156,7 @@ public class Encounters {
         // ---------- Outside: the quadrangle's trees ----------
         // (On Normal only the first NORMAL_TREES of them are alive; the rest are just trees.)
         int trees = 0;
-        for (java.awt.Point tree : Quadrangle.trees()) {
+        for (Point tree : Quadrangle.trees()) {
             if (!Settings.hard && trees == NORMAL_TREES) break;
             e.add(new TreeMonster(QuadrangleEnemies.HOLLOW_OAK, world.quadrangle, ts, tree.x, tree.y));
             trees++;
@@ -168,7 +169,7 @@ public class Encounters {
 
     // A monster walking back and forth between (col0, row0), where it starts, and (col1, row1)
     private Monster patrol(Floor floor, String room, EnemyDef enemy, int col0, int row0, int col1, int row1) {
-        Monster m = new Monster(enemy, find(floor, room), false, ts, new int[] {col0, row0}, new int[] {col1, row1});
+        Monster m = new Monster(enemy, find(floor, room), false, ts, new int[][] {{col0, row0}, {col1, row1}});
         add(m);
         return m;
     }
@@ -176,8 +177,8 @@ public class Encounters {
     // A monster patrolling a hallway screen. It's the same monster as in the rooms, but the sign
     // over its battle says where the fight is: "4F HALLWAY".
     private void hallway(Floor floor, String screen, EnemyDef enemy, int col0, int row0, int col1, int row1) {
-        EnemyDef here = new EnemyDef(enemy.name(), enemy.sprite(), enemy.maxHp(), floor.number + "F HALLWAY",
-                enemy.notes(), enemy.attacks(), enemy.backdrop());
+        EnemyDef here = new EnemyDef(enemy.name, enemy.sprite, enemy.maxHp, floor.number + "F HALLWAY",
+                enemy.notes, enemy.attacks, enemy.backdrop);
         patrol(floor, screen, here, col0, row0, col1, row1);
     }
 
@@ -185,7 +186,7 @@ public class Encounters {
     // two tiles). Beaten, it drops loot, whose key opens the floor's way out; lockedNote is what the
     // player reads at the locked way out without it.
     private void boss(Floor floor, String room, EnemyDef enemy, int col, int row, int shiftX, Loot loot, String lockedNote) {
-        boss(floor, new Monster(enemy, find(floor, room), true, ts, new int[] {col, row}), shiftX, loot, lockedNote);
+        boss(floor, new Monster(enemy, find(floor, room), true, ts, new int[][] {{col, row}}), shiftX, loot, lockedNote);
     }
 
     // A boss with no key to drop: the floor's way down opens as soon as it's beaten (the Brute, which
@@ -213,7 +214,7 @@ public class Encounters {
         m.nudge(shiftX);
         m.loot = loot;
         floor.boss = m;
-        floor.exitKey = loot.key();
+        floor.exitKey = loot.key;
         floor.lockedNote = lockedNote;
         add(m);
     }

@@ -6,9 +6,9 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
-import nightmare404.battle.BattleScreen;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.world.Room;
+import nightmare404.battle.Sprites;
 
 // The Whisperer, Floor 3's boss: the head librarian, still reading out the names of the students the
 // school forgot so they won't be lost for good (see Encounters). But the names have been blacked out:
@@ -22,7 +22,6 @@ import nightmare404.world.Room;
 //   SOLID        The Whisperer as she looks in battle: walking into her starts it, like any boss.
 //
 // Giving up after losing to her makes her intangible again (Player.respawn calls reset()).
-// The see-through picture is made by tools/art/make_whisperer_intangible.py.
 public class Whisperer extends Monster {
     public static final int SOLID_TICKS = 60;   // 1 second
     private static final Font WHISPER_FONT = new Font(Font.SERIF, Font.ITALIC, 11);
@@ -36,16 +35,12 @@ public class Whisperer extends Monster {
 
     // The boss standing at (col, row)
     public Whisperer(EnemyDef enemy, Room room, int ts, int col, int row) {
-        super(enemy, room, true, ts, new int[] {col, row});
-        faded = scaled(BattleScreen.Sprites.get(enemy.sprite() + "_intangible", true), BOSS_HEIGHT);
+        super(enemy, room, true, ts, new int[][] {{col, row}});
+        faded = scaled(Sprites.get(enemy.sprite + "_intangible", true), BOSS_HEIGHT);
     }
 
     public boolean intangible() {
         return intangible;
-    }
-
-    public boolean solidifying() {
-        return solidifying > 0;
     }
 
     // Kai has read her the names: she starts to turn solid
@@ -94,9 +89,11 @@ public class Whisperer extends Monster {
             super.draw(g, ticks);                     // Solid (or, once beaten, what she dropped)
             return;
         }
-        int cx = x + 16, feet = y + 32;
+        int cx = x + 16;
+        int feet = y + 32;
         int bob = (int) Math.round(Math.sin((ticks + phase) / 20.0) * 3) - 4;   // She floats
-        int left = cx - faded.getWidth() / 2, top = feet - faded.getHeight() + bob;
+        int left = cx - faded.getWidth() / 2;
+        int top = feet - faded.getHeight() + bob;
         if (intangible) {
             g.drawImage(faded, left, top, null);
             drawMumbling(g, cx, top, ticks);

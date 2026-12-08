@@ -6,10 +6,10 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
-import nightmare404.battle.BattleScreen;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.main.Settings;
 import nightmare404.world.Room;
+import nightmare404.battle.Sprites;
 
 // The final boss: Subject Zero, the first subject of Project REMEMBER, the one that broke the glass of
 // pod 2 in the Containment Lab. Its trail leads out to the quadrangle's south gate.
@@ -19,7 +19,7 @@ import nightmare404.world.Room;
 //         past. It can't be touched or struck.
 // RISING  When the last tree falls, the camera goes over to it and it rises out of its heap (see
 //         story.Director and GamePanel.watch): the heap shakes, swells, an eye opens, it pushes up out
-//         of the leaves and stands (the rise_1..3 frames, made by tools/art/make_zero_rising.py).
+//         of the leaves and stands (the rise_1..3 frames).
 // AWAKE   Then it wakes and hunts the player, slower than the
 //         trees. It's fought on the map like them (see battle.LastStand), with longer words, and it
 //         makes the ground erupt with roots around the player.
@@ -40,17 +40,18 @@ public class SubjectZero extends Hunter {
     private final BufferedImage[] riseImages = new BufferedImage[3];
     private boolean awake;
     private int rising = -1;                         // Frames into its rising (-1: it hasn't started)
-    public int attackPose, hurtPose;                 // Ticks left showing it striking, or hit
+    public int attackPose;                 // Ticks left showing it striking, or hit
+    public int hurtPose;
 
     // Asleep at (col, row) on the room's map, shifted half a tile right (between two tiles)
     public SubjectZero(EnemyDef enemy, Room room, int ts, int col, int row) {
-        super(enemy, room, true, ts, SIZE, new int[] {col, row});
+        super(enemy, room, true, ts, SIZE, new int[][] {{col, row}});
         nudge(ts / 2);
-        sleeping = BattleScreen.Sprites.get(enemy.sprite() + "_sleeping", false);
-        attackImage = scaled(BattleScreen.Sprites.get(enemy.sprite() + "_attack", false), SIZE);
-        hurtImage = scaled(BattleScreen.Sprites.get(enemy.sprite() + "_hurt", false), SIZE);
+        sleeping = Sprites.get(enemy.sprite + "_sleeping", false);
+        attackImage = scaled(Sprites.get(enemy.sprite + "_attack", false), SIZE);
+        hurtImage = scaled(Sprites.get(enemy.sprite + "_hurt", false), SIZE);
         for (int i = 0; i < riseImages.length; i++) {
-            riseImages[i] = scaled(BattleScreen.Sprites.get(enemy.sprite() + "_rise_" + (i + 1), false), SIZE);
+            riseImages[i] = scaled(Sprites.get(enemy.sprite + "_rise_" + (i + 1), false), SIZE);
         }
     }
 
@@ -94,7 +95,8 @@ public class SubjectZero extends Hunter {
     public void reset() {
         super.reset();
         resetHunt();
-        attackPose = hurtPose = 0;
+        attackPose = 0;
+        hurtPose = 0;
     }
 
     // The player has come outside: it starts again from the gate
@@ -132,10 +134,17 @@ public class SubjectZero extends Hunter {
     @Override
     public void draw(Graphics2D g, long ticks) {
         if (defeated) return;
-        int cx = x + 16, feet = y + 32;
+        int cx = x + 16;
+        int feet = y + 32;
         if (!awake && rising >= 50) {                // Rising: up out of the leaves, frame by frame
-            BufferedImage pose = rising < 75 ? riseImages[0] : rising < 100 ? riseImages[1]
-                    : rising < 125 ? riseImages[2] : image;
+            BufferedImage pose = image;
+            if (rising < 75) {
+                pose = riseImages[0];
+            } else if (rising < 100) {
+                pose = riseImages[1];
+            } else if (rising < 125) {
+                pose = riseImages[2];
+            }
             int shake = rising % 4 < 2 ? 2 : -2;
             if (pose != null) g.drawImage(pose, cx - pose.getWidth() / 2 + shake, feet - pose.getHeight(), null);
             return;
@@ -143,12 +152,33 @@ public class SubjectZero extends Hunter {
         if (!awake) {                                // A heap of leaves, breathing very slowly
             if (sleeping == null) return;
             int h = sleeping.getHeight() + (int) Math.round(1.5 * Math.sin((ticks + phase) / 45.0));
-            int shake = rising < 0 ? 0 : rising % 6 < 3 ? 2 : -2;   // (Starting to rise: it shakes)
+            int shake = 0;                               // (Starting to rise: it shakes)
+            if (rising >= 0) {
+                if (rising % 6 < 3) {
+                    shake = 2;
+                } else {
+                    shake = -2;
+                }
+            }
             g.drawImage(sleeping, cx - sleeping.getWidth() / 2 + shake, feet - h, sleeping.getWidth(), h, null);
             return;
         }
-        BufferedImage pose = hurtPose > 0 ? hurtImage : attackPose > 0 ? attackImage : image;
-        int sway = stunned > 0 ? ((stunned / 2) % 2 == 0 ? 3 : -3) : (int) Math.round(Math.sin((ticks + phase) / 18.0) * 2);
+        BufferedImage pose = image;
+        if (hurtPose > 0) {
+            pose = hurtImage;
+        } else if (attackPose > 0) {
+            pose = attackImage;
+        }
+        int sway;                                    // Swaying gently, or shaking (stunned)
+        if (stunned > 0) {
+            if ((stunned / 2) % 2 == 0) {
+                sway = 3;
+            } else {
+                sway = -3;
+            }
+        } else {
+            sway = (int) Math.round(Math.sin((ticks + phase) / 18.0) * 2);
+        }
         Graphics2D s = (Graphics2D) g.create();
         s.setComposite(AlphaComposite.SrcOver.derive(0.4f));
         s.setColor(Color.BLACK);

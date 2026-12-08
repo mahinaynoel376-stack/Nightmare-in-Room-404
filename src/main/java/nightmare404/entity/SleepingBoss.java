@@ -5,9 +5,9 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
-import nightmare404.battle.BattleScreen;
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.world.Room;
+import nightmare404.battle.Sprites;
 
 // A boss that sleeps until something wakes it (see Encounters):
 //   the Brute, asleep as a boulder in the middle of Floor 4's West Stairs ("_boulder" pictures), and
@@ -24,7 +24,6 @@ import nightmare404.world.Room;
 //   AWAKE   The boss as it always looks: walking into it starts its battle, like any boss.
 //
 // Giving up after losing to it puts it back to sleep (Player.respawn calls reset()).
-// Its pictures are made by tools/art/make_golem_boulder.py and tools/art/make_specimen_pod.py.
 public class SleepingBoss extends Monster {
     private static final int CRACKING = 35;     // Ticks 1-34: it shakes, cracking
     private static final int SPLITTING = 60;    // The pod: ticks 35-59 split open; 60-90 it comes out
@@ -36,7 +35,8 @@ public class SleepingBoss extends Monster {
     private final BufferedImage[] risePictures; // The Brute only: rubble -> crouching (null for the pod)
     private final int splitEnds;                // The tick it stops splitting open / rising and comes out
     private final int wakeTicks;                // How long waking up takes, in ticks
-    private final Color bits, darkBits;         // What flies out as it splits: stone, or glass
+    private final Color bits;         // What flies out as it splits: stone, or glass
+    private final Color darkBits;
     private boolean asleep = true;
     private int waking;                         // Ticks into waking up (0 = not waking)
     private boolean touchedBefore;              // The player was up against it last time we looked
@@ -44,7 +44,7 @@ public class SleepingBoss extends Monster {
     // The boss standing at (col, row). look: which pictures it sleeps in ("_boulder" or "_pod": its
     // sprite's name + look, + look + "_cracked", + look + "_split").
     public SleepingBoss(EnemyDef enemy, Room room, int ts, int col, int row, String look, boolean needsClues) {
-        super(enemy, room, true, ts, new int[] {col, row});
+        super(enemy, room, true, ts, new int[][] {{col, row}});
         this.needsClues = needsClues;
         asleepPicture = picture(enemy, look);
         crackedPicture = picture(enemy, look + "_cracked");
@@ -70,17 +70,18 @@ public class SleepingBoss extends Monster {
     }
 
     private static BufferedImage picture(EnemyDef enemy, String pose) {
-        return scaled(BattleScreen.Sprites.get(enemy.sprite() + pose, true), BOSS_HEIGHT);
+        return scaled(Sprites.get(enemy.sprite + pose, true), BOSS_HEIGHT);
     }
 
     // A picture drawn on a bigger canvas than the boss's own picture (like the Brute's rise pictures):
     // blown up by the same amount as the boss's picture, so the boss stays the same size
     private BufferedImage sameSize(EnemyDef enemy, String pose) {
-        BufferedImage src = BattleScreen.Sprites.get(enemy.sprite() + pose, true);
-        BufferedImage own = BattleScreen.Sprites.get(enemy.sprite(), true);
+        BufferedImage src = Sprites.get(enemy.sprite + pose, true);
+        BufferedImage own = Sprites.get(enemy.sprite, true);
         if (src == null || own == null) return scaled(src, BOSS_HEIGHT);
         double zoom = BOSS_HEIGHT / (double) own.getHeight();
-        int w = (int) Math.round(src.getWidth() * zoom), h = (int) Math.round(src.getHeight() * zoom);
+        int w = (int) Math.round(src.getWidth() * zoom);
+        int h = (int) Math.round(src.getHeight() * zoom);
         BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = out.createGraphics();
         g.drawImage(src, 0, 0, w, h, null);   // Default drawing keeps the pixels sharp
@@ -90,10 +91,6 @@ public class SleepingBoss extends Monster {
 
     public boolean asleep() {
         return asleep;
-    }
-
-    public boolean waking() {
-        return waking > 0;
     }
 
     // Something has woken it: it starts to come out
@@ -148,12 +145,14 @@ public class SleepingBoss extends Monster {
             super.draw(g, ticks);                     // The boss (or, once beaten, what it dropped)
             return;
         }
-        int cx = x + 16, feet = y + 32;
+        int cx = x + 16;
+        int feet = y + 32;
         g.setColor(new Color(0, 0, 0, 90));
         g.fillOval(cx - 30, feet - 6, 60, 9);
 
         BufferedImage picture = asleepPicture;
-        int dx = 0, dy = 0;
+        int dx = 0;
+        int dy = 0;
         if (asleep) {
             if ((ticks + phase) % 240 < 20) dy = -1;  // Every few seconds it seems to breathe
         } else if (waking < CRACKING) {

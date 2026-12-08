@@ -1,12 +1,10 @@
 package nightmare404.entity;
 
+import nightmare404.battle.Sprites;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
-import java.io.InputStream;
-
-import javax.imageio.ImageIO;
 
 import nightmare404.world.Room;
 
@@ -16,10 +14,10 @@ import nightmare404.world.Room;
 // The desk is solid, so Kai can't walk over it like a clue: standing right next to the desk picks it
 // up (see GamePanel.update). Whether it's been picked up is the Director's "nightLog" scene, so it's
 // kept in the saved game with the other scenes.
-// The picture is made by tools/art/make_night_log.py.
 public class NightLog {
     public final Room room;
-    public final int x, y;              // The top-left of the desk tile it lies on, in pixels
+    public final int x;              // The top-left of the desk tile it lies on, in pixels
+    public final int y;
     private final int ts;
     private BufferedImage picture;
 
@@ -28,11 +26,7 @@ public class NightLog {
         this.x = col * ts;
         this.y = row * ts;
         this.ts = ts;
-        try (InputStream in = NightLog.class.getResourceAsStream("/tiles/classroom/night_log.png")) {
-            if (in != null) picture = ImageIO.read(in);
-        } catch (Exception e) {
-            picture = null;             // (No picture: it's drawn as a plain rectangle)
-        }
+        picture = Sprites.get("/tiles/classroom/night_log", false);   // (None: it's drawn as a plain rectangle)
     }
 
     // Where standing picks it up: the desk's tile, and a little way round it

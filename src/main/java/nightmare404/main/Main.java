@@ -3,7 +3,6 @@ package nightmare404.main;
 import java.awt.Dimension;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
-import javax.swing.SwingUtilities;
 
 import nightmare404.audio.Music;
 import nightmare404.ui.LoadScreen;
@@ -21,25 +20,16 @@ import nightmare404.ui.RecordsViewer;
 //   Quit        closes the game
 // After the ending, Enter comes back to the menu with nothing left to continue.
 public class Main {
-    // Developing? true = no enemies: every monster starts beaten and every floor's key is in your
-    // pocket, so you can walk the whole school freely. Set back to false for the real game.
-    // (Or leave it false and run with the VM argument -Dnightmare.noEnemies=true.)
-    public static final boolean NO_ENEMIES = false;
-
     private static JFrame window;
     private static MainMenu menu;
     private static GamePanel game;          // The game in progress (null before Start Game, and after the ending)
 
-	public static void main(String[] args) {
-        SwingUtilities.invokeLater(Main::openWindow);   // Swing's windows are made on its own thread
-    }
-
-    private static void openWindow() {
+    public static void main(String[] args) {
         window = new JFrame("Nightmare in Room 404");
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setResizable(false);
 
-        menu = new MainMenu(Main::startGame, Main::continueGame, Main::loadGame, Main::openJournal, Main::quit);
+        menu = new MainMenu();
         menu.setPreferredSize(new Dimension(32 * 25, 32 * 19));   // The game's screen: 25 x 19 tiles of 32 px (see GamePanel)
         menu.setGameInProgress(SaveGame.anyExists());   // (A saved game can be continued)
         window.setContentPane(menu);
@@ -49,19 +39,18 @@ public class Main {
         window.setLocationRelativeTo(null); // Center the window
         window.setVisible(true);
         menu.requestFocusInWindow();
+        menu.startAnimation();
         Music.menu();                       // Sanctuary in the Shadows (see audio.Music)
     }
 
-    private static void startGame() {
+    public static void startGame() {
         if (game != null) game.stop();
         game = new GamePanel();
-        if (NO_ENEMIES || Boolean.getBoolean("nightmare.noEnemies")) game.peaceful();
-        game.onMenu = Main::showMenu;
         show(game);
-        game.startGameThread();             // Start the game loop thread
+        game.startGameLoop();             // Start the game loop
     }
 
-    private static void continueGame() {
+    public static void continueGame() {
         if (game == null) {                 // No game in progress: the newest saved one
             if (SaveGame.anyExists()) loadSlot(SaveGame.newest());
             return;
@@ -70,24 +59,23 @@ public class Main {
         game.resume();
     }
 
-    private static void loadGame() {
-        show(new LoadScreen(Main::loadSlot, Main::showMenu));
+    public static void loadGame() {
+        show(new LoadScreen());
     }
 
     // Loads the game saved in this slot, in place of any game in progress
-    private static void loadSlot(int slot) {
+    public static void loadSlot(int slot) {
         GamePanel loaded = SaveGame.load(slot);
         if (loaded == null) return;
         if (game != null) game.stop();
         game = loaded;
-        game.onMenu = Main::showMenu;
         show(game);
-        game.startGameThread();
+        game.startGameLoop();
     }
 
-    private static void openJournal() {
+    public static void openJournal() {
         if (game == null) {                 // No game in progress: just the records
-            show(new RecordsViewer(Main::showMenu));
+            show(new RecordsViewer());
             return;
         }
         game.openJournalFromMenu();
@@ -95,7 +83,7 @@ public class Main {
     }
 
     // Esc in the game, or Enter after the ending (when the game is over and is dropped)
-    private static void showMenu() {
+    public static void showMenu() {
         if (game != null && game.ended) {
             game.stop();
             game = null;
@@ -106,13 +94,18 @@ public class Main {
     }
 
     private static void show(JComponent screen) {
+        if (screen == menu) {               // The menu's animation only runs while it's on screen
+            menu.startAnimation();
+        } else {
+            menu.stopAnimation();
+        }
         window.setContentPane(screen);
         window.revalidate();
         window.repaint();
         screen.requestFocusInWindow();
     }
 
-    private static void quit() {
+    public static void quit() {
         window.dispose();
         System.exit(0);
     }

@@ -1,18 +1,18 @@
 package nightmare404.ui;
 
+import java.net.URL;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
-import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.InputStream;
 import javax.imageio.ImageIO;
 
+import nightmare404.entity.Player;
 import nightmare404.main.GamePanel;
 
 // The opening scene, before anything is said: Kai wakes up at his desk in Room 404.
@@ -22,7 +22,6 @@ import nightmare404.main.GamePanel;
 //   He stirs, sits up with his eyes still shut, opens them, looks back over his shoulder at the
 //   empty room, then stands up and steps out into the aisle (where the game starts).
 // Then the story begins (Story.INTRO, see Director). It can't be skipped.
-// The frames of him at the desk are made by tools/art/make_desk_wakeup.py.
 public class WakeUp {
     // When each part starts, in frames (60 a second)
     private static final int CRACK = 150;           // Black until here, the clock ticking
@@ -42,7 +41,8 @@ public class WakeUp {
 
     // His chair in Room 404 (the desk is the next tile to the right). The frames are 2 x 2 tiles:
     // the chair and desk, and the row above them.
-    private static final int CHAIR_COL = 12, CHAIR_ROW = 11;
+    private static final int CHAIR_COL = 12;
+    private static final int CHAIR_ROW = 11;
 
     private static final Font TICK = new Font(Font.SERIF, Font.ITALIC, 18);
     private static final Font ZZZ = new Font(Font.SERIF, Font.BOLD | Font.ITALIC, 12);
@@ -64,23 +64,18 @@ public class WakeUp {
         stepping = load("up_walk1");
         facingUp = load("up_idle");
         facingDown = load("down_idle");
-        // With no screen (the checks and debug tools) nobody would see it, so it's already over
-        ticks = GraphicsEnvironment.isHeadless() ? LENGTH : 0;
+        ticks = 0;
     }
 
     private BufferedImage load(String name) {
         String path = "/characters/player/" + name + ".png";
-        try (InputStream is = getClass().getResourceAsStream(path)) {
-            if (is == null) throw new IllegalStateException("Missing sprite: " + path);
-            return ImageIO.read(is);
+        URL url = WakeUp.class.getResource(path);
+        if (url == null) throw new IllegalStateException("Missing sprite: " + path);
+        try {
+            return ImageIO.read(url);
         } catch (IOException e) {
             throw new IllegalStateException("Can't read " + path, e);
         }
-    }
-
-    // Plays it from the start (the screenshot tools use this, since it's skipped without a screen)
-    public void start() {
-        ticks = 0;
     }
 
     // Skips it (a saved game, loaded: Kai woke up long ago)
@@ -100,11 +95,21 @@ public class WakeUp {
     // Kai, at his desk or getting up from it (drawn in the world, in place of the player)
     public void drawKai(Graphics2D g) {
         int ts = gp.tileSize;
-        int x = CHAIR_COL * ts, y = (CHAIR_ROW - 1) * ts;
+        int x = CHAIR_COL * ts;
+        int y = (CHAIR_ROW - 1) * ts;
         if (ticks >= STAND) {                       // Up, and out into the aisle (where the player starts)
-            BufferedImage image = ticks < STEP ? standing : ticks < STEP + 10 ? stepping : ticks < TURN ? facingUp : facingDown;
-            int top = ticks < STEP ? y - 22 : ticks < STEP + 10 ? y - 28 : y - ts;
-            nightmare404.entity.Player.drawSprite(g, image, x, top, ts);   // (The same size as when he walks)
+            BufferedImage image = facingDown;
+            int top = y - ts;
+            if (ticks < STEP) {
+                image = standing;
+                top = y - 22;
+            } else if (ticks < STEP + 10) {
+                image = stepping;
+                top = y - 28;
+            } else if (ticks < TURN) {
+                image = facingUp;
+            }
+            Player.drawSprite(g, image, x, top, ts);   // (The same size as when he walks)
             return;
         }
         BufferedImage image;

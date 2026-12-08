@@ -1,5 +1,6 @@
 package nightmare404.ui;
 
+import java.util.Random;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -12,10 +13,11 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 
-import nightmare404.battle.BattleScreen;
 import nightmare404.entity.Player;
 import nightmare404.main.GamePanel;
 import nightmare404.story.Line;
+import nightmare404.battle.Sprites;
+import nightmare404.battle.Art;
 
 // The bottom UI: Kai's student ID card (bottom left) and his backpack (bottom right).
 //
@@ -39,8 +41,11 @@ public class BottomUI {
     private static final Color STRIP_EDGE = new Color(60, 22, 22);
 
     // The ID card
-    private static final int CARD_X = 12, CARD_W = 232, CARD_H = 76;
-    private static final int PHOTO_W = 52, PHOTO_H = 56;
+    private static final int CARD_X = 12;
+    private static final int CARD_W = 232;
+    private static final int CARD_H = 76;
+    private static final int PHOTO_W = 52;
+    private static final int PHOTO_H = 56;
     private static final Color PAPER = new Color(226, 218, 196);
     private static final Color PAPER_EDGE = new Color(120, 106, 84);
     private static final Color INK = new Color(40, 30, 26);
@@ -54,11 +59,15 @@ public class BottomUI {
     private static final Font ID_HP = new Font(Font.SANS_SERIF, Font.BOLD, 11);
 
     // The health bar sprite: 64x32, but the drawing is only the 56x10 strip at (2, 4). Drawn twice the size.
-    private static final int HP_FRAMES = 7, HP_SEGMENTS = 6;
-    private static final int BAR_W = 56 * 2, BAR_H = 10 * 2;
+    private static final int HP_FRAMES = 7;
+    private static final int HP_SEGMENTS = 6;
+    private static final int BAR_W = 56 * 2;
+    private static final int BAR_H = 10 * 2;
 
     // The backpack
-    private static final int PACK_H = 44, SLOT_W = 54, PACK_MARGIN = 12;
+    private static final int PACK_H = 44;
+    private static final int SLOT_W = 54;
+    private static final int PACK_MARGIN = 12;
     private static final Color CANVAS = new Color(56, 42, 32);
     private static final Color CANVAS_DARK = new Color(24, 16, 12);
     private static final Color STITCH = new Color(122, 94, 66);
@@ -77,11 +86,11 @@ public class BottomUI {
     public BottomUI(GamePanel gp) {
         this.gp = gp;
         for (int i = 0; i < HP_FRAMES; i++) {
-            BufferedImage sheet = BattleScreen.Sprites.get("/ui/hp_player_" + (i + 1), true);
+            BufferedImage sheet = Sprites.get("/ui/hp_player_" + (i + 1), true);
             if (sheet != null) hpFrames[i] = sheet.getSubimage(2, 4, 56, 10);
         }
         // The photo: Kai's head from his walking sprite (32x64), the 26x28 square around his face
-        BufferedImage body = BattleScreen.Sprites.get(Line.KAI_FACE, true);
+        BufferedImage body = Sprites.get(Line.KAI_FACE, true);
         face = body == null ? null : body.getSubimage(3, 0, 26, 28);
     }
 
@@ -138,7 +147,8 @@ public class BottomUI {
     // ------------------------------------------------------------------------------- the ID card
 
     private void drawCard(Graphics2D g2d, Player player) {
-        int x = CARD_X, y = top();
+        int x = CARD_X;
+        int y = top();
         int lost = segmentsLost(player.health, player.maxHealth);
         boolean critical = lost >= 4;
         Graphics2D g = fadeIfBehind(g2d, x, y, CARD_W, CARD_H);
@@ -159,11 +169,13 @@ public class BottomUI {
         g.fill(new RoundRectangle2D.Double(x + CARD_W / 2.0 + 10, y + 4, 26, 5, 5, 5));
 
         // The photo
-        int px = x + 9, py = y + (CARD_H - 4 - PHOTO_H) / 2;
+        int px = x + 9;
+        int py = y + (CARD_H - 4 - PHOTO_H) / 2;
         drawPhoto(g, px, py, lost);
 
         // The writing, to the right of the photo
-        int tx = px + PHOTO_W + 10, right = x + CARD_W - 9;
+        int tx = px + PHOTO_W + 10;
+        int right = x + CARD_W - 9;
         g.setFont(ID_TITLE);
         g.setColor(SCHOOL_RED);
         g.drawString("STUDENT ID", tx, y + 20);
@@ -241,11 +253,10 @@ public class BottomUI {
 
     // Grey static: 2x2 blocks of random greys, a new pattern every few frames
     private void drawStatic(Graphics2D g, int x, int y) {
-        long seed = gp.ticks / 3;
+        Random random = new Random(gp.ticks / 3);       // (The same pattern for 3 frames)
         for (int by = 0; by < PHOTO_H; by += 2) {
             for (int bx = 0; bx < PHOTO_W; bx += 2) {
-                seed = seed * 6364136223846793005L + 1442695040888963407L;
-                int v = 30 + (int) ((seed >>> 33) % 120);
+                int v = 30 + random.nextInt(120);
                 g.setColor(new Color(v, v, v));
                 g.fillRect(x + bx, y + by, 2, 2);
             }
@@ -274,7 +285,9 @@ public class BottomUI {
         g.setFont(PACK_TITLE);
         FontMetrics fm = g.getFontMetrics();
         String title = "BACKPACK";
-        int tabW = fm.stringWidth(title) + 16, tabX = x + 12, tabY = y - 9;
+        int tabW = fm.stringWidth(title) + 16;
+        int tabX = x + 12;
+        int tabY = y - 9;
         g.setColor(FLAP);
         g.fillRect(tabX, tabY, tabW, 16);
         g.setColor(CANVAS_DARK);
@@ -284,7 +297,8 @@ public class BottomUI {
 
         // The slots, in the order of the 1-4 keys outside
         int[] counts = {player.kits, player.items.textbooks, player.items.redPens, player.items.hallPasses};
-        int sx = x + 10, iconY = y + PACK_H / 2 + 3;
+        int sx = x + 10;
+        int iconY = y + PACK_H / 2 + 3;
         for (int i = 0; i < counts.length; i++) {
             drawSlot(g, i, counts[i], sx + i * SLOT_W, iconY);
         }
@@ -303,8 +317,8 @@ public class BottomUI {
         }
         icon.translate(x + 13, cy);
         icon.scale(0.45, 0.45);
-        if (which == 0) BattleScreen.Art.firstAid(icon, 0, 0, true);
-        else BattleScreen.Art.item(icon, which - 1, 0, 0);
+        if (which == 0) Art.firstAid(icon, 0, 0, true);
+        else Art.item(icon, which - 1, 0, 0);
         icon.dispose();
 
         g.setFont(COUNT);

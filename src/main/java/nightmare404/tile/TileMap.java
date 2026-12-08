@@ -2,13 +2,9 @@ package nightmare404.tile;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.GraphicsConfiguration;
-import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
-import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.List;
 
 // A map of tiles, drawn in 4 layers: usually one screen (25 x 18 cells), sometimes bigger (the quadrangle).
 // Collision and doors are worked out from the tiles themselves:
@@ -37,7 +33,8 @@ public class TileMap {
 
     // ============================================================================ (end of the array)
 
-    public static final int COLS = 25, ROWS = 18;   // The size of one screen (and of most maps)
+    public static final int COLS = 25;   // The size of one screen (and of most maps)
+    public static final int ROWS = 18;
     public static final int EMPTY = -1;
 
     // Layers, in the order they're drawn (later layers are drawn on top)
@@ -51,26 +48,19 @@ public class TileMap {
 
     private final TileSet tiles;
     private final int ts;                // Tile size in pixels
-    public final int cols, rows;         // This map's size in tiles (one screen is 25 x 18)
-    private final List<Rectangle> doors = new ArrayList<>();   // In pixels
-    private final List<Rectangle> shade;                       // Darkened areas, in pixels
-    private final List<Rectangle> edgeWalls;                   // Thin invisible walls between cells, in pixels
+    public final int cols;         // This map's size in tiles (one screen is 25 x 18)
+    public final int rows;
+    private final ArrayList<Rectangle> doors = new ArrayList<>();   // In pixels
+    private final ArrayList<Rectangle> shade;                       // Darkened areas, in pixels
+    private final ArrayList<Rectangle> edgeWalls;                   // Thin invisible walls between cells, in pixels
     private BufferedImage cache;         // The whole map drawn once; null until it's first needed
     public final Staircase stairs;       // Working stairs on this map, or null
-    private final List<View> views;      // Areas that show another map (the floor below)
+    private final ArrayList<View> views;      // Areas that show another map (the floor below)
 
-    // A VIEW is an area of this map that shows part of another map: the floor below, seen over
-    // the hallway's railing. Rows row0..row1 (columns col0..col1) show the other map's rows from
-    // sourceRow0 down, in the same columns. A view is only scenery: always solid, never a door.
-    // (A "record" is a short way to write a small class that just holds some values.)
-    public record View(int col0, int row0, int col1, int row1, int sourceRow0) {
-        boolean contains(int col, int row) {
-            return col >= col0 && col <= col1 && row >= row0 && row <= row1;
-        }
-    }
+    // (See View: an area of this map that shows the floor below)
 
-    TileMap(TileSet tiles, int ts, int[][][] layers, List<Rectangle> shade, List<Rectangle> edgeWalls,
-            Staircase stairs, List<View> views) {
+    TileMap(TileSet tiles, int ts, int[][][] layers, ArrayList<Rectangle> shade, ArrayList<Rectangle> edgeWalls,
+            Staircase stairs, ArrayList<View> views) {
         this.tiles = tiles;
         this.ts = ts;
         this.layers = layers;
@@ -108,7 +98,21 @@ public class TileMap {
                 }
             }
         }
-        doors.sort((a, b) -> Integer.compare(a.x, b.x));   // Number the doors from left to right
+        sortDoors();                                        // Number the doors from left to right
+    }
+
+    // Puts the doors in order from left to right (an insertion sort: each door is moved back past
+    // the ones further right than it)
+    private void sortDoors() {
+        for (int i = 1; i < doors.size(); i++) {
+            Rectangle door = doors.get(i);
+            int j = i - 1;
+            while (j >= 0 && doors.get(j).x > door.x) {
+                doors.set(j + 1, doors.get(j));
+                j--;
+            }
+            doors.set(j + 1, door);
+        }
     }
 
     // Fills this map's views with what the floor below really looks like: every layer of the
@@ -116,9 +120,9 @@ public class TileMap {
     // Views are solid and never doors, so copying a working door from below can't create a way through.
     public void showFloorBelow(TileMap below) {
         for (View view : views) {
-            for (int row = view.row0(); row <= view.row1(); row++) {
-                int sourceRow = view.sourceRow0() + (row - view.row0());
-                for (int col = view.col0(); col <= view.col1(); col++) {
+            for (int row = view.row0; row <= view.row1; row++) {
+                int sourceRow = view.sourceRow0 + (row - view.row0);
+                for (int col = view.col0; col <= view.col1; col++) {
                     for (int layer = 0; layer < LAYERS; layer++) {
                         layers[layer][row][col] = below.layers[layer][sourceRow][col];
                     }
@@ -133,9 +137,9 @@ public class TileMap {
     // c + colShift; columns that fall outside the other map keep their stand-in (plain grass).
     public void showOutside(TileMap outside, int colShift) {
         for (View view : views) {
-            for (int row = view.row0(); row <= view.row1(); row++) {
-                int sourceRow = view.sourceRow0() + (row - view.row0());
-                for (int col = view.col0(); col <= view.col1(); col++) {
+            for (int row = view.row0; row <= view.row1; row++) {
+                int sourceRow = view.sourceRow0 + (row - view.row0);
+                for (int col = view.col0; col <= view.col1; col++) {
                     int sourceCol = col + colShift;
                     if (sourceCol < 0 || sourceCol >= outside.cols) continue;
                     for (int layer = 0; layer < LAYERS; layer++) {
@@ -145,11 +149,6 @@ public class TileMap {
             }
         }
         clearCache();
-    }
-
-    // This map's views (a copy of the list, so nobody can change it from outside)
-    public List<View> views() {
-        return List.copyOf(views);
     }
 
     // A door only counts if the player can step onto every cell of it. Door pictures drawn on a
@@ -180,10 +179,10 @@ public class TileMap {
             if (box.intersects(wall)) return true;
         }
 
-        int leftCol = Math.floorDiv(box.x, ts);
-        int rightCol = Math.floorDiv(box.x + box.width - 1, ts);
-        int topRow = Math.floorDiv(box.y, ts);
-        int bottomRow = Math.floorDiv(box.y + box.height - 1, ts);
+        int leftCol = cellOf(box.x);
+        int rightCol = cellOf(box.x + box.width - 1);
+        int topRow = cellOf(box.y);
+        int bottomRow = cellOf(box.y + box.height - 1);
 
         for (int row = topRow; row <= bottomRow; row++) {
             for (int col = leftCol; col <= rightCol; col++) {
@@ -193,6 +192,14 @@ public class TileMap {
             }
         }
         return false;
+    }
+
+    // The column (or row) of the cell this pixel is in. Off the left (or top) of the map, pixels -1 to
+    // -32 are in cell -1, -33 to -64 in cell -2 and so on. (Plain px / ts would put -1 in cell 0,
+    // because Java's division rounds towards zero.)
+    private int cellOf(int px) {
+        if (px < 0) return (px + 1) / ts - 1;
+        return px / ts;
     }
 
     // The door the hitbox is touching, or null
@@ -223,31 +230,20 @@ public class TileMap {
     // The numbers of the doors in this map's TOP wall (the floor is below them: a hallway's doors
     // into the rooms behind it), or in its BOTTOM wall (the floor is above them: a room's way out,
     // or the school's main entrance in the front of the hallway), left to right
-    public List<Integer> doorsInTopWall() {
+    public ArrayList<Integer> doorsInTopWall() {
         return doorsWhereFloorIsAbove(false);
     }
 
-    public List<Integer> doorsInBottomWall() {
+    public ArrayList<Integer> doorsInBottomWall() {
         return doorsWhereFloorIsAbove(true);
     }
 
-    private List<Integer> doorsWhereFloorIsAbove(boolean above) {
-        List<Integer> numbers = new ArrayList<>();
+    private ArrayList<Integer> doorsWhereFloorIsAbove(boolean above) {
+        ArrayList<Integer> numbers = new ArrayList<>();
         for (int i = 0; i < doors.size(); i++) {
             if (isFloorAbove(doors.get(i)) == above) numbers.add(i);
         }
         return numbers;
-    }
-
-    // The door whose centre is closest to x, or null if this map has no doors
-    public Rectangle nearestDoor(int x) {
-        Rectangle best = null;
-        for (Rectangle door : doors) {
-            if (best == null || Math.abs(door.getCenterX() - x) < Math.abs(best.getCenterX() - x)) {
-                best = door;
-            }
-        }
-        return best;
     }
 
     // True if the walkable side of this door is above it (a classroom's bottom wall),
@@ -314,7 +310,7 @@ public class TileMap {
 
     // Draws every layer and the shading into one new image, tile by tile (the old per-frame work)
     private BufferedImage render() {
-        BufferedImage image = newScreenImage(cols * ts, rows * ts);
+        BufferedImage image = new BufferedImage(cols * ts, rows * ts, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         for (int[][] layer : layers) {
             for (int row = 0; row < rows; row++) {
@@ -331,19 +327,5 @@ public class TileMap {
         }
         g.dispose();                    // Free the drawing tool we made for this image
         return image;
-    }
-
-    // Makes an empty image in the screen's own pixel format ("compatible" image).
-    // Java can then copy it to the screen without converting every pixel, and can keep it
-    // on the graphics card. Every map cell is filled (void is a black tile), so the image
-    // doesn't need transparency: OPAQUE is the fastest kind.
-    // Without a screen (the headless debug tools) there's no screen format, so use a plain image.
-    private static BufferedImage newScreenImage(int width, int height) {
-        if (GraphicsEnvironment.isHeadless()) {
-            return new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-        }
-        GraphicsConfiguration screen = GraphicsEnvironment.getLocalGraphicsEnvironment()
-                .getDefaultScreenDevice().getDefaultConfiguration();
-        return screen.createCompatibleImage(width, height, Transparency.OPAQUE);
     }
 }

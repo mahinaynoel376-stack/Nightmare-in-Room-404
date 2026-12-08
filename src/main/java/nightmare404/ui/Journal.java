@@ -5,7 +5,6 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.ArrayList;
-import java.util.List;
 
 import nightmare404.entity.Clue;
 import nightmare404.entity.SubjectZero;
@@ -63,27 +62,29 @@ public class Journal {
 
     // A or D: the page before or after
     public void turn(int step) {
-        page = Math.floorMod(page + step, PAGES.length);
-    }
-
-    public int page() {
-        return page;
+        page = page + step;
+        if (page < 0) page = PAGES.length - 1;          // (Round from the first page to the last, and back)
+        if (page >= PAGES.length) page = 0;
     }
 
     public void move(int step) {
         int n = found().size();
-        if (n > 0) selected = Math.floorMod(selected + step, n);
+        if (n > 0) {
+            selected = selected + step;
+            if (selected < 0) selected = n - 1;
+            if (selected >= n) selected = 0;
+        }
     }
 
     // The clue chosen to read again, or null if none has been found
     public Clue chosen() {
-        List<Clue> found = found();
+        ArrayList<Clue> found = found();
         return found.isEmpty() ? null : found.get(Math.min(selected, found.size() - 1));
     }
 
     // The clues found so far, in the order the journal lists them
-    private List<Clue> found() {
-        List<Clue> found = new ArrayList<>();
+    private ArrayList<Clue> found() {
+        ArrayList<Clue> found = new ArrayList<>();
         for (Floor f = gp.world.top; f != null; f = f.below) {
             if (f.quest == null) continue;
             for (Clue c : f.quest.clues) {
@@ -99,7 +100,10 @@ public class Journal {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setColor(new Color(0, 0, 0, 170));
         g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
-        int x = 90, y = 30, w = gp.screenWidth - 180, h = gp.screenHeight - 60;
+        int x = 90;
+        int y = 30;
+        int w = gp.screenWidth - 180;
+        int h = gp.screenHeight - 60;
         drawPaper(g, x, y, w, h, page, 0);
         if (page > 0) {                                     // The records
             drawRecords(g, page, x, y, w, h);
@@ -147,9 +151,12 @@ public class Journal {
             ly += 22;
             g.setFont(ENTRY);
             SubjectZero zero = world.finalBoss;
-            String status = zero != null && zero.defeated ? "Subject Zero is gone."
-                    : zero != null && zero.awake() ? "Every tree is down. Subject Zero is awake."
-                    : "Trees still standing: " + world.treesLeft() + " of " + world.trees().size();
+            String status = "Trees still standing: " + world.treesLeft() + " of " + world.trees().size();
+            if (zero != null && zero.defeated) {
+                status = "Subject Zero is gone.";
+            } else if (zero != null && zero.awake()) {
+                status = "Every tree is down. Subject Zero is awake.";
+            }
             g.drawString(status, x + 80, ly);
         }
 
@@ -190,11 +197,12 @@ public class Journal {
     // the photo cards of each place's monsters (see Bestiary); the last, the clues and endings.
     // x, y, w, h: the paper.
     public static void drawRecords(Graphics2D g, int page, int x, int y, int w, int h) {
-        int top = y + 114, column = (w - 90) / 2;
+        int top = y + 114;
+        int column = (w - 90) / 2;
         if (page < CLUES_AND_ENDINGS) {
             Bestiary.drawPage(g, page - 1, x, y, w, h);
         } else {
-            List<String> clues = Records.clueTitles();
+            ArrayList<String> clues = Records.clueTitles();
             int inAll = Records.cluesInAll();
             g.setFont(HEADING);
             g.setColor(INK);
@@ -221,8 +229,12 @@ public class Journal {
                 String title = Story.endingTitle(remembered);
                 int times = Records.timesReached(title);
                 g.setColor(times > 0 ? INK : FADED);
-                String line = times == 0 ? "???"
-                        : title + "  (" + (times == 1 ? "once" : times + " times") + ", first on " + Records.firstReached(title) + ")";
+                String line = "???";                    // (Not reached yet)
+                if (times > 0) {
+                    String howOften = times + " times";
+                    if (times == 1) howOften = "once";
+                    line = title + "  (" + howOften + ", first on " + Records.firstReached(title) + ")";
+                }
                 g.drawString(line, x + 80, ly);
                 ly += 22;
             }

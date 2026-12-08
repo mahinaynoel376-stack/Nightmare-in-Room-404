@@ -18,7 +18,9 @@ import nightmare404.main.SaveGame;
 // W / S choose, E, Space or Enter picks. What happens is up to GamePanel (see updatePause and
 // pausePick); this keeps track of the choices and draws them.
 public class PauseMenu {
-    public static final int RESUME = 0, SAVE = 1, MAIN_MENU = 2;
+    public static final int RESUME = 0;
+    public static final int SAVE = 1;
+    public static final int MAIN_MENU = 2;
     private static final String[] ITEMS = {"Resume", "Save", "Main Menu"};
 
     private static final Font TITLE = new Font(Font.SERIF, Font.BOLD, 34);
@@ -56,10 +58,14 @@ public class PauseMenu {
     // W or S: the line, or the slot, above or below
     public void move(int step) {
         if (choosingSlot) {
-            slot = Math.floorMod(slot - 1 + step, SaveGame.SLOTS) + 1;
+            slot = slot + step;
+            if (slot < 1) slot = SaveGame.SLOTS;
+            if (slot > SaveGame.SLOTS) slot = 1;
             askingToOverwrite = false;
         } else {
-            selected = Math.floorMod(selected + step, ITEMS.length);
+            selected = selected + step;
+            if (selected < 0) selected = ITEMS.length - 1;
+            if (selected >= ITEMS.length) selected = 0;
         }
         message = "";
     }
@@ -110,10 +116,6 @@ public class PauseMenu {
         message = text;
     }
 
-    public String message() {
-        return message;
-    }
-
     public void draw(Graphics2D g2d, int width, int height) {
         if (!open) return;
         Graphics2D g = (Graphics2D) g2d.create();
@@ -123,7 +125,8 @@ public class PauseMenu {
 
         int w = choosingSlot ? 520 : 320;
         int h = choosingSlot ? 110 + SaveSlots.HEIGHT : 250;
-        int x = (width - w) / 2, y = (height - h) / 2 - 20;
+        int x = (width - w) / 2;
+        int y = (height - h) / 2 - 20;
         g.setColor(BOX);
         g.fillRect(x, y, w, h);
         g.setColor(BLOOD);
@@ -171,8 +174,10 @@ public class PauseMenu {
     private void drawOverwriteBox(Graphics2D g, int x, int y, int w, int h) {
         g.setColor(new Color(0, 0, 0, 150));                // The slots, darkened behind it
         g.fillRect(x + 2, y + 2, w - 3, h - 3);
-        int bw = w - 80, bh = 150;
-        int bx = x + 40, by = y + (h - bh) / 2;
+        int bw = w - 80;
+        int bh = 150;
+        int bx = x + 40;
+        int by = y + (h - bh) / 2;
         g.setColor(BOX);
         g.fillRect(bx, by, bw, bh);
         g.setColor(BLOOD);

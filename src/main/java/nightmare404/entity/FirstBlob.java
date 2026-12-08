@@ -3,7 +3,7 @@ package nightmare404.entity;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.world.Room;
 
 // The first monster Kai meets: a blob of goo that drops on him from the ceiling the first time he
@@ -13,7 +13,6 @@ import nightmare404.world.Room;
 // drop(player) starts it falling beside the player. While it falls (DROP_TICKS long) the world waits
 // (see GamePanel.update): a strand of goo comes down from the ceiling, its shadow grows on the floor,
 // it lands with a splat and squashes flat for a moment. Then it has him: its battle starts.
-// The pictures are made by tools/art/make_ceiling_blob.py.
 public class FirstBlob extends Monster {
     public static final int DROP_TICKS = 36;    // 0.6 seconds...
     private static final int FALLING = 24;      // ...falling for the first 24, squashing flat for the rest
@@ -24,7 +23,7 @@ public class FirstBlob extends Monster {
     private boolean landed;                     // It has landed beside the player (until its battle's over)
 
     public FirstBlob(EnemyDef enemy, Room room, int ts) {
-        super(enemy, room, false, ts, new int[] {8, 8});
+        super(enemy, room, false, ts, new int[][] {{8, 8}});
     }
 
     // Drops beside the player (on their right, or their left if the right side is in the way)
@@ -72,7 +71,8 @@ public class FirstBlob extends Monster {
     @Override
     public void draw(Graphics2D g, long ticks) {
         if (defeated || (falling == 0 && !landed)) return;   // Still up on the ceiling (or beaten)
-        int cx = x + 16, feet = y + 32;
+        int cx = x + 16;
+        int feet = y + 32;
         double k = falling == 0 ? 1 : Math.min(1, falling / (double) FALLING);
 
         // Its shadow on the floor, growing as it comes down

@@ -1,4 +1,4 @@
-# Words for the typing race against the quadrangle's trees (see TypingBattle).
+# Words for the monsters outside, in the quadrangle (see LastStand).
 # One word per line, lowercase letters only. Lines starting with # are ignored.
 # Short words come up while the tree is strong; longer ones as it weakens.
 oak

@@ -1,6 +1,6 @@
 package nightmare404.entity;
 
-import nightmare404.battle.BattleScreen.EnemyDef;
+import nightmare404.battle.EnemyDef;
 import nightmare404.world.Room;
 
 // A monster that HUNTS: it comes straight for the player wherever they are in its room, sliding along
@@ -8,25 +8,32 @@ import nightmare404.world.Room;
 // trees (TreeMonster), Subject Zero and its saplings. They're fought out on the map (see
 // battle.LastStand), so a hunter can also be STUNNED for a moment: when it grabs the player it reels
 // back, and when a strike hits it, it flinches.
-public abstract class Hunter extends Monster {
+public class Hunter extends Monster {
     private static final int STUCK_LIMIT = 20;      // Ticks without moving before it steps round what's in the way
     private static final int SIDESTEP = 36;         // ...for this many ticks
 
     public int stunned;                             // Ticks left standing still (reeling or flinching)
-    private int stuck, sidestep, sideX, sideY;
+    private int stuck;
+    private int sidestep;
+    private int sideX;
+    private int sideY;
 
-    protected Hunter(EnemyDef enemy, Room room, boolean boss, int ts, int height, int[]... routeTiles) {
+    protected Hunter(EnemyDef enemy, Room room, boolean boss, int ts, int height, int[][] routeTiles) {
         super(enemy, room, boss, ts, height, routeTiles);
     }
 
     // Forgets how it was getting round things, and stops reeling (when it's put back in its place)
     protected void resetHunt() {
-        stuck = sidestep = 0;
+        stuck = 0;
+        sidestep = 0;
         stunned = 0;
     }
 
-    // True while it's after the player (awake, not beaten): it can be struck, and it can grab them
-    public abstract boolean hunting();
+    // True while it's after the player (awake, not beaten): it can be struck, and it can grab them.
+    // Each kind of hunter (TreeMonster, Sapling, SubjectZero) gives its own answer.
+    public boolean hunting() {
+        return false;
+    }
 
     // One step towards the player, `speed` pixels: along whichever way is further first, then the other;
     // if both are blocked for a while, step sideways round the obstacle for a bit
@@ -36,21 +43,34 @@ public abstract class Hunter extends Monster {
             stunned--;
             return;
         }
-        int oldX = x, oldY = y;
+        int oldX = x;
+        int oldY = y;
         for (int moves = 0; moves < speed; moves++) {
             if (sidestep > 0) {
-                if (!tryMove(sideX, sideY)) { sideX = -sideX; sideY = -sideY; }   // Blocked that way too: turn
+                if (!tryStep(sideX, sideY)) {       // Blocked that way too: turn
+                    sideX = -sideX;
+                    sideY = -sideY;
+                }
                 continue;
             }
-            int dx = Integer.signum(player.x - x), dy = Integer.signum(player.y - y);
+            int dx = Integer.signum(player.x - x);
+            int dy = Integer.signum(player.y - y);
             boolean acrossFirst = Math.abs(player.x - x) >= Math.abs(player.y - y);
-            boolean moved = acrossFirst ? tryMove(dx, 0) || tryMove(0, dy) : tryMove(0, dy) || tryMove(dx, 0);
+            boolean moved;                      // The longer way first; if that's blocked, the other
+            if (acrossFirst) {
+                moved = tryStep(dx, 0);
+                if (!moved) moved = tryStep(0, dy);
+            } else {
+                moved = tryStep(0, dy);
+                if (!moved) moved = tryStep(dx, 0);
+            }
             if (!moved) break;
         }
         if (sidestep > 0) {
             sidestep--;
         } else if (x == oldX && y == oldY) {
-            if (++stuck > STUCK_LIMIT) {        // Step round: at right angles to the way it's trying to go
+            stuck++;
+            if (stuck > STUCK_LIMIT) {        // Step round: at right angles to the way it's trying to go
                 boolean acrossFirst = Math.abs(player.x - x) >= Math.abs(player.y - y);
                 int way = (phase + stuck) % 2 == 0 ? 1 : -1;
                 sideX = acrossFirst ? 0 : way;
@@ -66,25 +86,11 @@ public abstract class Hunter extends Monster {
     // Knocked dx, dy pixels (by an exploding word: see battle.LastStand), stopping at anything in the way
     public void shove(int dx, int dy) {
         for (int i = 0; i < Math.abs(dx); i++) {
-            if (!tryMove(Integer.signum(dx), 0)) break;
+            if (!tryStep(Integer.signum(dx), 0)) break;
         }
         for (int i = 0; i < Math.abs(dy); i++) {
-            if (!tryMove(0, Integer.signum(dy))) break;
+            if (!tryStep(0, Integer.signum(dy))) break;
         }
-    }
-
-    private boolean tryMove(int dx, int dy) {
-        if (dx == 0 && dy == 0) return false;
-        x += dx;
-        y += dy;
-        syncHitbox();
-        if (blocked()) {
-            x -= dx;
-            y -= dy;
-            syncHitbox();
-            return false;
-        }
-        return true;
     }
 
     // Its middle, in pixels: where strikes fly to

@@ -1,9 +1,6 @@
 package nightmare404.map;
 
-import static nightmare404.tile.TileMap.*;
-import static nightmare404.tile.TileSet.*;
-
-import java.util.Map;
+import java.util.HashMap;
 
 import nightmare404.tile.TileMap;
 import nightmare404.tile.TileSet;
@@ -13,12 +10,15 @@ import nightmare404.tile.TileSet;
 // Besides the ground sheet's own furniture they use the building's standard chairs and teacher's desk,
 // which have see-through backgrounds and so fit on any floor.
 public class Office {
-    public enum Part { FACULTY, PRINCIPAL, RECORDS }
+    // Which room
+    public static final int PART_FACULTY = 0;
+    public static final int PART_PRINCIPAL = 1;
+    public static final int PART_RECORDS = 2;
 
     // LEGEND
     //   ' ' void   '.' stone floor   'w' wall   '_' wall base
     //   doors (bottom wall):  'D' 'd' door (left, right half)   'Z' 'z' broken door
-    //   on the wall:  'W' window  'L' lamp  'X' locked bloody door  'A' fire alarm bell
+    //   on the wall:  'W' window  'L' lamp  'A' fire alarm bell
     //                 '<' '>' cobwebs  '!' handprint  'm' claw marks
     //   furniture:    'K' cabinet  'k' reception counter (repeats sideways)  'b' bench  't' table  'x' boxes
     //                 'c' chair (facing right)  'C' chair (facing left)  'n' broken chair
@@ -92,41 +92,71 @@ public class Office {
         "                         ",
     };
 
-    private static final Map<Character, Integer> LEGEND = Map.ofEntries(
-            Map.entry('.', EMPTY), Map.entry('w', EMPTY), Map.entry('_', EMPTY),
-            Map.entry('D', DOOR_LEFT), Map.entry('d', DOOR_RIGHT),
-            Map.entry('Z', DOOR_BROKEN_LEFT), Map.entry('z', DOOR_BROKEN_RIGHT),
-            Map.entry('W', WINDOW), Map.entry('L', G_LAMP), Map.entry('X', G_DOOR_BLOODY), Map.entry('A', FIRE_ALARM),
-            Map.entry('<', COBWEB_LEFT), Map.entry('>', COBWEB_RIGHT), Map.entry('!', HANDPRINT), Map.entry('m', SCRATCHES),
-            Map.entry('K', CABINET), Map.entry('k', COUNTER_DESK), Map.entry('b', BENCH),
-            Map.entry('t', G_TABLE), Map.entry('x', G_BOXES),
-            Map.entry('c', CHAIR), Map.entry('C', CHAIR_L), Map.entry('n', CHAIR_BROKEN_1),
-            Map.entry('T', TEACHER_DESK_TOP), Map.entry('Y', TEACHER_DESK_BOTTOM),
-            Map.entry('H', TEACHER_CHAIR_TOP), Map.entry('J', TEACHER_CHAIR_BOTTOM),
-            Map.entry('e', GLOWING_EYES), Map.entry('*', BLOOD_SPLAT), Map.entry('~', CRACK));
+    private static final HashMap<Character, Integer> LEGEND = legend();
 
-    public static TileMap build(TileSet tiles, int ts, Part part) {
-        String[] map = switch (part) {
-            case FACULTY -> FACULTY;
-            case PRINCIPAL -> PRINCIPAL;
-            case RECORDS -> RECORDS;
-        };
-        return SingleRoom.build(tiles, ts, map, LEGEND, Office::underlay);
+    private static HashMap<Character, Integer> legend() {
+        HashMap<Character, Integer> legend = new HashMap<Character, Integer>();
+        legend.put('.', TileMap.EMPTY);
+        legend.put('w', TileMap.EMPTY);
+        legend.put('_', TileMap.EMPTY);
+        legend.put('D', TileSet.DOOR_LEFT);
+        legend.put('d', TileSet.DOOR_RIGHT);
+        legend.put('Z', TileSet.DOOR_BROKEN_LEFT);
+        legend.put('z', TileSet.DOOR_BROKEN_RIGHT);
+        legend.put('W', TileSet.WINDOW);
+        legend.put('L', TileSet.G_LAMP);
+        legend.put('A', TileSet.FIRE_ALARM);
+        legend.put('<', TileSet.COBWEB_LEFT);
+        legend.put('>', TileSet.COBWEB_RIGHT);
+        legend.put('!', TileSet.HANDPRINT);
+        legend.put('m', TileSet.SCRATCHES);
+        legend.put('K', TileSet.CABINET);
+        legend.put('k', TileSet.COUNTER_DESK);
+        legend.put('b', TileSet.BENCH);
+        legend.put('t', TileSet.G_TABLE);
+        legend.put('x', TileSet.G_BOXES);
+        legend.put('c', TileSet.CHAIR);
+        legend.put('C', TileSet.CHAIR_L);
+        legend.put('n', TileSet.CHAIR_BROKEN_1);
+        legend.put('T', TileSet.TEACHER_DESK_TOP);
+        legend.put('Y', TileSet.TEACHER_DESK_BOTTOM);
+        legend.put('H', TileSet.TEACHER_CHAIR_TOP);
+        legend.put('J', TileSet.TEACHER_CHAIR_BOTTOM);
+        legend.put('e', TileSet.GLOWING_EYES);
+        legend.put('*', TileSet.BLOOD_SPLAT);
+        legend.put('~', TileSet.CRACK);
+        return legend;
+    }
+
+    public static TileMap build(TileSet tiles, int ts, int part) {
+        String[] map = RECORDS;
+        if (part == PART_FACULTY) map = FACULTY;
+        if (part == PART_PRINCIPAL) map = PRINCIPAL;
+        return SingleRoom.build(tiles, ts, map, LEGEND, floorTiles());
     }
 
     // The name plaque for the hallway wall in front of each room (3 tiles: this ID and the next two)
-    public static int sign(Part part) {
-        return switch (part) {
-            case FACULTY -> SIGN_FACULTY;
-            case PRINCIPAL -> SIGN_PRINCIPAL;
-            case RECORDS -> SIGN_RECORDS;
-        };
+    public static int sign(int part) {
+        if (part == PART_FACULTY) return TileSet.SIGN_FACULTY;
+        if (part == PART_PRINCIPAL) return TileSet.SIGN_PRINCIPAL;
+        return TileSet.SIGN_RECORDS;
+    }
+
+    // The tile under every cell of the map (see underlay)
+    private static int[][] floorTiles() {
+        int[][] floor = new int[TileMap.ROWS][TileMap.COLS];
+        for (int row = 0; row < TileMap.ROWS; row++) {
+            for (int col = 0; col < TileMap.COLS; col++) {
+                floor[row][col] = underlay(col, row);
+            }
+        }
+        return floor;
     }
 
     // Brick wall on rows 3-4, the wall base on row 5, stone floor below (two tiles mixed)
     private static int underlay(int col, int row) {
-        if (row <= 4) return G_WALL;
-        if (row == 5) return G_WALL_BASE;
-        return (col * 7 + row * 3) % 5 == 0 ? G_FLOOR_2 : G_FLOOR_1;
+        if (row <= 4) return TileSet.G_WALL;
+        if (row == 5) return TileSet.G_WALL_BASE;
+        return (col * 7 + row * 3) % 5 == 0 ? TileSet.G_FLOOR_2 : TileSet.G_FLOOR_1;
     }
 }

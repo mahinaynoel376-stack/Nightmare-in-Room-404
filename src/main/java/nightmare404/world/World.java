@@ -1,7 +1,6 @@
 package nightmare404.world;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import nightmare404.entity.FirstBlob;
 import nightmare404.entity.Monster;
@@ -15,7 +14,6 @@ import nightmare404.map.Library;
 import nightmare404.map.Office;
 import nightmare404.map.Quadrangle;
 import nightmare404.map.Stairs;
-import nightmare404.map.Stairs.Flight;
 import nightmare404.story.Quests;
 import nightmare404.tile.TileMap;
 import nightmare404.tile.TileSet;
@@ -71,7 +69,7 @@ public class World {
     public final Room quadrangle;   // The courtyard outside it (the last stand)
     public final Floor top;     // The highest floor: start here and follow .below to visit them all
     public final Room start;    // Where the game begins
-    public final List<Monster> monsters = new ArrayList<>();   // Every monster in the school (see Encounters)
+    public final ArrayList<Monster> monsters = new ArrayList<>();   // Every monster in the school (see Encounters)
     public SubjectZero finalBoss;   // Asleep by the quadrangle's south gate until every tree is beaten
     public NightLog nightLog;       // The janitor's night log, on the teacher's desk in Room 404 (see NightLog)
     public FirstBlob firstFight;    // The blob that drops on Kai outside Room 404 (see FirstBlob, Director)
@@ -86,14 +84,14 @@ public class World {
         TileMap room404 = Classroom.build(tiles, ts, Classroom.ROOM_404);
 
         // 1. The hallway, appended left to right. append() links each new screen to the previous one.
-        floor4.append("West Stairs", Stairs.build(tiles, ts, Stairs.Side.WEST, Flight.OPEN, Flight.BLOCKED));
+        floor4.append("West Stairs", Stairs.build(tiles, ts, Stairs.WEST_SIDE, Stairs.FLIGHT_OPEN, Stairs.FLIGHT_BLOCKED, Stairs.NO_SIGN));
         Room hall402 = floor4.append("Hallway (Room 402)",
-                Hallway.outside(tiles, ts, room402, Hallway.Position.FIRST, new int[] {5, 11}, new int[] {8}));
+                Hallway.outside(tiles, ts, room402, Hallway.FIRST_SCREEN, new int[] {5, 11}, new int[] {8}));
         Room hall403 = floor4.append("Hallway (Room 403)",
-                Hallway.outside(tiles, ts, room403, Hallway.Position.MIDDLE, new int[] {5, 8}, new int[] {11}));
+                Hallway.outside(tiles, ts, room403, Hallway.MIDDLE_SCREEN, new int[] {5, 8}, new int[] {11}));
         Room hall404 = floor4.append("Hallway (Room 404)",
-                Hallway.outside(tiles, ts, room404, Hallway.Position.LAST, new int[] {5, 8, 11}, new int[] {}));
-        floor4.append("East Stairs (destroyed)", Stairs.build(tiles, ts, Stairs.Side.EAST, Flight.COLLAPSED, Flight.BLOCKED));
+                Hallway.outside(tiles, ts, room404, Hallway.LAST_SCREEN, new int[] {5, 8, 11}, new int[] {}));
+        floor4.append("East Stairs (destroyed)", Stairs.build(tiles, ts, Stairs.EAST_SIDE, Stairs.FLIGHT_COLLAPSED, Stairs.FLIGHT_BLOCKED, Stairs.NO_SIGN));
 
         // 2. The classrooms, each attached to the hallway screen in front of it.
         floor4.addRoomBehind("Room 402", room402, hall402);
@@ -105,20 +103,20 @@ public class World {
 
         // 1. The hallway: same layout as Floor 4, so the stairwells sit right under Floor 4's.
         //    You arrive at the west end (up to Floor 4) and leave from the east end (down to Floor 2).
-        floor3.append("West Stairs", Stairs.build(tiles, ts, Stairs.Side.WEST, Flight.COLLAPSED, Flight.OPEN));
-        floor3.append("Hallway (Library West)", Hallway.libraryFront(tiles, ts, Library.Part.WEST));
+        floor3.append("West Stairs", Stairs.build(tiles, ts, Stairs.WEST_SIDE, Stairs.FLIGHT_COLLAPSED, Stairs.FLIGHT_OPEN, Stairs.NO_SIGN));
+        floor3.append("Hallway (Library West)", Hallway.libraryFront(tiles, ts, Library.PART_WEST));
         Room hallEntrance = floor3.append("Hallway (Library Entrance)",
-                Hallway.libraryFront(tiles, ts, Library.Part.ENTRANCE));
-        floor3.append("Hallway (Library East)", Hallway.libraryFront(tiles, ts, Library.Part.EAST));
-        floor3.append("East Stairs", Stairs.build(tiles, ts, Stairs.Side.EAST, Flight.OPEN, Flight.COLLAPSED));
+                Hallway.libraryFront(tiles, ts, Library.PART_ENTRANCE));
+        floor3.append("Hallway (Library East)", Hallway.libraryFront(tiles, ts, Library.PART_EAST));
+        floor3.append("East Stairs", Stairs.build(tiles, ts, Stairs.EAST_SIDE, Stairs.FLIGHT_OPEN, Stairs.FLIGHT_COLLAPSED, Stairs.NO_SIGN));
 
         // 2. The library: three screens joined left/right, but only the middle one has a door.
         Room libraryEntrance = floor3.addRoomBehind("Library (Entrance)",
-                Library.build(tiles, ts, Library.Part.ENTRANCE), hallEntrance);
+                Library.build(tiles, ts, Library.PART_ENTRANCE), hallEntrance);
         Room libraryWest = floor3.addLeftOf(libraryEntrance, "Library (West)",
-                Library.build(tiles, ts, Library.Part.WEST));
+                Library.build(tiles, ts, Library.PART_WEST));
         Room libraryEast = floor3.addRightOf(libraryEntrance, "Library (East)",
-                Library.build(tiles, ts, Library.Part.EAST));
+                Library.build(tiles, ts, Library.PART_EAST));
         // Screen-to-screen like the classrooms: the camera doesn't scroll inside the library
         libraryWest.fixedScreen = true;
         libraryEntrance.fixedScreen = true;
@@ -127,21 +125,21 @@ public class World {
         // ---------- Floor 2: the labs ----------
         floor2 = new Floor(2);
 
-        TileMap chemistry = Lab.build(tiles, ts, Lab.Part.CHEMISTRY);
-        TileMap biology = Lab.build(tiles, ts, Lab.Part.BIOLOGY);
-        TileMap containment = Lab.build(tiles, ts, Lab.Part.CONTAINMENT);
+        TileMap chemistry = Lab.build(tiles, ts, Lab.PART_CHEMISTRY);
+        TileMap biology = Lab.build(tiles, ts, Lab.PART_BIOLOGY);
+        TileMap containment = Lab.build(tiles, ts, Lab.PART_CONTAINMENT);
 
         // 1. The hallway. You arrive at the east end (up to Floor 3) and leave from the west end (down to Floor 1).
-        floor2.append("West Stairs", Stairs.build(tiles, ts, Stairs.Side.WEST, Flight.OPEN, Flight.COLLAPSED));
+        floor2.append("West Stairs", Stairs.build(tiles, ts, Stairs.WEST_SIDE, Stairs.FLIGHT_OPEN, Stairs.FLIGHT_COLLAPSED, Stairs.NO_SIGN));
         Room hallChemistry = floor2.append("Hallway (Chemistry Lab)",
-                Hallway.labFront(tiles, ts, chemistry, Lab.Part.CHEMISTRY, Hallway.Position.FIRST));
+                Hallway.labFront(tiles, ts, chemistry, Lab.PART_CHEMISTRY, Hallway.FIRST_SCREEN));
         Room hallBiology = floor2.append("Hallway (Biology Lab)",
-                Hallway.labFront(tiles, ts, biology, Lab.Part.BIOLOGY, Hallway.Position.MIDDLE));
+                Hallway.labFront(tiles, ts, biology, Lab.PART_BIOLOGY, Hallway.MIDDLE_SCREEN));
         Room hallContainment = floor2.append("Hallway (Containment Lab)",
-                Hallway.labFront(tiles, ts, containment, Lab.Part.CONTAINMENT, Hallway.Position.LAST));
+                Hallway.labFront(tiles, ts, containment, Lab.PART_CONTAINMENT, Hallway.LAST_SCREEN));
         //    A crooked LABORATORY sign hangs over the east stairs: the first thing you see on this floor.
-        floor2.append("East Stairs", Stairs.build(tiles, ts, Stairs.Side.EAST, Flight.COLLAPSED, Flight.OPEN,
-                TileSet.LABORATORY_SIGN, TileSet.LABORATORY_SIGN + 1, TileSet.LABORATORY_SIGN + 2));
+        floor2.append("East Stairs", Stairs.build(tiles, ts, Stairs.EAST_SIDE, Stairs.FLIGHT_COLLAPSED, Stairs.FLIGHT_OPEN,
+                new int[] {TileSet.LABORATORY_SIGN, TileSet.LABORATORY_SIGN + 1, TileSet.LABORATORY_SIGN + 2}));
 
         // 2. The three labs, each behind its own hallway screen (like Floor 4's classrooms)
         floor2.addRoomBehind("Chemistry Lab", chemistry, hallChemistry);
@@ -151,22 +149,22 @@ public class World {
         // ---------- Floor 1: the ground floor, the offices ----------
         floor1 = new Floor(1);
 
-        TileMap faculty = Office.build(tiles, ts, Office.Part.FACULTY);
-        TileMap principal = Office.build(tiles, ts, Office.Part.PRINCIPAL);
-        TileMap records = Office.build(tiles, ts, Office.Part.RECORDS);
+        TileMap faculty = Office.build(tiles, ts, Office.PART_FACULTY);
+        TileMap principal = Office.build(tiles, ts, Office.PART_PRINCIPAL);
+        TileMap records = Office.build(tiles, ts, Office.PART_RECORDS);
 
         // 1. The hallway. Nothing below, so the stairs only go up (at the west end; the east flight has
         //    collapsed), and the corridor looks out on grass.
         //    Each stairwell has a side exit in the middle of its bottom wall, between two support
         //    pillars, boarded up: the way out is the main entrance, in the middle (see Hallway.officeFront).
-        floor1.append("West Stairs", Stairs.ground(tiles, ts, Stairs.Side.WEST, Flight.OPEN));
+        floor1.append("West Stairs", Stairs.ground(tiles, ts, Stairs.WEST_SIDE, Stairs.FLIGHT_OPEN));
         Room hallFaculty = floor1.append("Hallway (Faculty Room)",
-                Hallway.officeFront(tiles, ts, faculty, Office.Part.FACULTY, Hallway.Position.FIRST));
+                Hallway.officeFront(tiles, ts, faculty, Office.PART_FACULTY, Hallway.FIRST_SCREEN));
         Room hallPrincipal = floor1.append("Hallway (Principal's Office)",
-                Hallway.officeFront(tiles, ts, principal, Office.Part.PRINCIPAL, Hallway.Position.MIDDLE));
+                Hallway.officeFront(tiles, ts, principal, Office.PART_PRINCIPAL, Hallway.MIDDLE_SCREEN));
         Room hallRecords = floor1.append("Hallway (Records Room)",
-                Hallway.officeFront(tiles, ts, records, Office.Part.RECORDS, Hallway.Position.LAST));
-        floor1.append("East Stairs", Stairs.ground(tiles, ts, Stairs.Side.EAST, Flight.COLLAPSED));
+                Hallway.officeFront(tiles, ts, records, Office.PART_RECORDS, Hallway.LAST_SCREEN));
+        floor1.append("East Stairs", Stairs.ground(tiles, ts, Stairs.EAST_SIDE, Stairs.FLIGHT_COLLAPSED));
 
         // 2. The three offices, each behind its own hallway screen
         floor1.addRoomBehind("Faculty Room", faculty, hallFaculty);
@@ -198,10 +196,10 @@ public class World {
     }
 
     // The quadrangle's trees (every one is a monster: see TreeMonster)
-    public List<TreeMonster> trees() {
-        List<TreeMonster> trees = new ArrayList<>();
+    public ArrayList<TreeMonster> trees() {
+        ArrayList<TreeMonster> trees = new ArrayList<>();
         for (Monster m : quadrangle.monsters) {
-            if (m instanceof TreeMonster t) trees.add(t);
+            if (m instanceof TreeMonster) trees.add((TreeMonster) m);
         }
         return trees;
     }
@@ -237,7 +235,8 @@ public class World {
     // the quadrangle's doorway, as it does when you walk through it. Columns are counted along the
     // whole floor, screen after screen, then shifted to the quadrangle's.
     private void showOutside() {
-        int col = 0, entranceCol = 0;
+        int col = 0;
+        int entranceCol = 0;
         for (Room r = floor1.head; r != null; r = r.right) {
             if (r == groundExit) entranceCol = col + Hallway.ENTRANCE_COL;
             col += r.map.cols;
@@ -248,26 +247,5 @@ public class World {
             r.map.showOutside(quadrangle.map, col + shift);
             col += r.map.cols;
         }
-    }
-
-    // Prints every floor by walking both linked lists: floors (top to bottom), then each floor's
-    // hallway (left to right), then the rooms behind each door. Handy for checking the links.
-    public void print(Room current) {
-        for (Floor f = top; f != null; f = f.below) {
-            System.out.println("Floor " + f.number + " (" + f.size + " hallway screens):");
-            for (Room r = f.head; r != null; r = r.right) {
-                System.out.println("  " + r.name + here(r, current));
-                for (Room linked : r.linkedRooms()) {
-                    for (Room side = Floor.leftEnd(linked); side != null; side = side.right) {
-                        String link = side == linked ? "door -> " : "        ";
-                        System.out.println("      " + link + side.name + here(side, current));
-                    }
-                }
-            }
-        }
-    }
-
-    private static String here(Room r, Room current) {
-        return r == current ? "   <- you are here" : "";
     }
 }
