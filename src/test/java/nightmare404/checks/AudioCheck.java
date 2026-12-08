@@ -59,7 +59,7 @@ public class AudioCheck {
                 unreadable.add(f + " (" + e.getMessage() + ")");
             }
         }
-        check(files.size() + " sounds asked for (" + Music.tracks().size() + " music loops, " + Music.ambiences().size()
+        check(files.size() + " sounds asked for (" + Music.tracks().length + " music loops, " + Music.ambiences().length
                 + " ambience loops, " + Sound.all().size() + " sounds), none missing " + missing, missing.isEmpty());
         check("every one is a 16-bit WAV that Java can read " + unreadable, unreadable.isEmpty());
         check("the music loops last " + Math.round(musicSeconds) + " s in all (each about 45-70 s)",
