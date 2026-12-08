@@ -1,5 +1,6 @@
 package nightmare404.ui;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -8,6 +9,7 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 import nightmare404.audio.Sound;
 import nightmare404.main.GamePanel;
@@ -107,6 +109,10 @@ public class DialogueBox {
     private static final Font NAME = new Font(Font.SERIF, Font.BOLD, 15);
     private static final Font PROMPT = new Font(Font.SANS_SERIF, Font.BOLD, 12);
 
+    private BufferedImage sheet;    // The old paper behind the text, drawn once (see AgedPaper)
+    // The title's scrap of paper, by its width (drawn once for each width)
+    private HashMap<Integer, BufferedImage> labels = new HashMap<Integer, BufferedImage>();
+
     private double shown;           // How many of its letters have been typed out so far
     private int wait;               // Ticks left before a key press counts
     private long ticks;             // For the blinking arrow
@@ -120,9 +126,10 @@ public class DialogueBox {
         int y = bottomBarTop - H - 10;
         int style = current.style;
 
-        // The box: a torn sheet of old paper (see OldPaper), with a strip of tape on it
-        OldPaper.draw(g, X, y, W, H, 404, 6, 38, 24);
-        OldPaper.tape(g, X + W - 150, y - 6, 64, -4);
+        // The box: a sheet of old, torn, scratched school paper (see AgedPaper), taped up, its ruled
+        // lines level with the text
+        if (sheet == null) sheet = AgedPaper.render(W, H, 38, 24, 34, W * 4 / 5, true, 9L);
+        g.drawImage(sheet, X - AgedPaper.PAD, y - AgedPaper.PAD, null);
 
         // Who's speaking (or what the paper is), on a torn strip of darker paper over the top-left corner
         String name = null;
@@ -134,9 +141,14 @@ public class DialogueBox {
             String label = name;
             if (style == Line.SPEECH) label = name.toUpperCase();
             int tabW = nm.stringWidth(label) + 24;
-            OldPaper.label(g, X + 12, y - 24, tabW, 28, label.length());
+            BufferedImage scrap = labels.get(tabW);
+            if (scrap == null) {
+                scrap = scrap(tabW);
+                labels.put(tabW, scrap);
+            }
+            g.drawImage(scrap, X + 12 - AgedPaper.PAD, y - 24 - AgedPaper.PAD, null);
             if (style == Line.TIP) g.setColor(RED_PEN);
-            else g.setColor(OldPaper.INK);
+            else g.setColor(AgedPaper.INK);
             g.drawString(label, X + 24, y - 5);
         }
 
@@ -147,10 +159,10 @@ public class DialogueBox {
         if (face != null) {
             int px = X + 18;
             int py = y + (H - PORTRAIT) / 2;
-            g.setColor(OldPaper.LABEL);
+            g.setColor(AgedPaper.LABEL);
             g.fillRect(px, py, PORTRAIT, PORTRAIT);
             drawFitted(g, face, px + 4, py + 4, PORTRAIT - 8);
-            g.setColor(OldPaper.INK);
+            g.setColor(AgedPaper.INK);
             g.drawRect(px, py, PORTRAIT, PORTRAIT);
             textX = px + PORTRAIT + 18;
         }
@@ -159,7 +171,7 @@ public class DialogueBox {
         if (style == Line.THOUGHT) g.setFont(THOUGHT);
         else g.setFont(TEXT);
         if (style == Line.TIP) g.setColor(RED_PEN);   // (Tips in red pen)
-        else g.setColor(OldPaper.INK);
+        else g.setColor(AgedPaper.INK);
         FontMetrics fm = g.getFontMetrics();
         String text = current.text;
         int visible = (int) shown;                    // How many letters to show
@@ -180,7 +192,7 @@ public class DialogueBox {
 
         // A blinking arrow once the whole line is out: press to go on
         if (shown >= current.text.length() && (ticks / 20) % 2 == 0) {
-            g.setColor(OldPaper.INK);
+            g.setColor(AgedPaper.INK);
             int ax = X + W - 26;
             int ay = y + H - 22;
             g.fillPolygon(new int[] {ax, ax + 12, ax + 6}, new int[] {ay, ay, ay + 8}, 3);
@@ -188,6 +200,17 @@ public class DialogueBox {
             g.drawString("E", ax - 14, ay + 9);
         }
         g.dispose();
+    }
+
+    // The title's scrap of paper: old paper, browner than the sheet, with no ruled lines, margin or tape
+    private static BufferedImage scrap(int width) {
+        BufferedImage img = AgedPaper.render(width, 28, 999, 24, -1, -1, false, 77L + width);
+        Graphics2D g = img.createGraphics();
+        g.setComposite(AlphaComposite.SrcAtop);   // Only over the paper, not its see-through surroundings
+        g.setColor(new Color(120, 80, 36, 70));
+        g.fillRect(0, 0, img.getWidth(), img.getHeight());
+        g.dispose();
+        return img;
     }
 
     // The speaker's face: their battle sprite, or for Kai the head of the walking sprite
