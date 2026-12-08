@@ -190,16 +190,16 @@ public class Player {
 
     // Picks up what a boss dropped: its key and its supplies
     public void collect(Loot loot) {
-        keys.add(loot.key());
+        keys.add(loot.key);
         addSupplies(loot);
     }
 
     // Adds the first aid kits and locker items in this loot (a boss's, or what's found with a clue)
     public void addSupplies(Loot loot) {
-        kits += loot.kits();
-        items.textbooks += loot.textbooks();
-        items.redPens += loot.redPens();
-        items.hallPasses += loot.hallPasses();
+        kits += loot.kits;
+        items.textbooks += loot.textbooks;
+        items.redPens += loot.redPens;
+        items.hallPasses += loot.hallPasses;
     }
 
     public void getPlayerImage() {

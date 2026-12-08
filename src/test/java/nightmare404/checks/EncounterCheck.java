@@ -315,7 +315,7 @@ public class EncounterCheck {
         for (Monster m : chemistry.monsters) {
             if (m.enemy.name.equals("Lab Assistant")) assistant = m; else m.defeated = true;
         }
-        check("the Lab Assistant carries it", assistant.loot != null && assistant.loot.key().equals("Containment Keycard"));
+        check("the Lab Assistant carries it", assistant.loot != null && assistant.loot.key.equals("Containment Keycard"));
         gp.endBattle(assistant, true, p.health, p.kits);
         check("  beaten, it drops it", assistant.defeated && gp.notice().contains("glints"));
         putPx(chemistry, assistant.x, assistant.y); started = null; ticks(80);

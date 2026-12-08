@@ -106,7 +106,7 @@ public class Encounters {
         e.bossInTheWay(f3, new Whisperer(LibraryEnemies.WHISPERER, find(f3, "Library (East)"), ts, 19, 11), 0,
                 new Loot("The three checkout cards", "The whispering stops for good. Three checkout cards drift down "
                         + "where she floated, and every blank is filled in: every name, written out in full.", 1, 1, 0, 1,
-                        Loot.Look.CARDS),
+                        Loot.LOOK_CARDS),
                 "The haze won't let you through.");
         Room eastStairs = find(f3, "East Stairs");
         eastStairs.haze = new Haze(eastStairs);
@@ -131,7 +131,7 @@ public class Encounters {
         e.optionalBoss(f2, new SleepingBoss(LaboratoryEnemies.TESTSUBJECTX, containment, ts, 12, 10, "_pod", false), 16,
                 new Loot(SubjectZero.CALMING_ITEM, "Test Subject X dissolves. Left in the slime: one of its tentacles, "
                         + "still twitching, with a tag tied round it: SUBJECT X. SIBLING: SUBJECT ZERO.", 2, 0, 1, 1,
-                        Loot.Look.TENTACLE));
+                        Loot.LOOK_TENTACLE));
 
         // ---------- Floor 1: the offices ----------
         Floor f1 = world.floor1;
@@ -213,7 +213,7 @@ public class Encounters {
         m.nudge(shiftX);
         m.loot = loot;
         floor.boss = m;
-        floor.exitKey = loot.key();
+        floor.exitKey = loot.key;
         floor.lockedNote = lockedNote;
         add(m);
     }

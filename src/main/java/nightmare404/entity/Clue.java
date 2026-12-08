@@ -6,7 +6,6 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
-import java.util.List;
 
 import javax.imageio.ImageIO;
 
@@ -24,11 +23,11 @@ public class Clue {
     public final String title;          // What it is: "Torn logbook page"
     public final Room room;
     public final int x, y;              // The top-left of the tile it lies on, in pixels
-    public final List<Line> pages;      // What the player reads when they pick it up
+    public final Line[] pages;      // What the player reads when they pick it up
     public final Loot supplies;         // What else they find with it (its key is always null)
     private final BufferedImage picture; // Its own picture (the ground floor's books), or null: a scrap of paper
 
-    public Clue(String id, String title, Room room, int col, int row, int ts, List<Line> pages, Loot supplies) {
+    public Clue(String id, String title, Room room, int col, int row, int ts, Line[] pages, Loot supplies) {
         this.id = id;
         this.title = title;
         this.room = room;

@@ -79,7 +79,7 @@ public class GamePanel extends JPanel implements Runnable {
     // decides when the story happens, the journal (J), the quest tracker (top right), the fight outside,
     // and once Subject Zero is beaten, the walk out through the south gate at dawn, and the ending
     public WakeUp wakeUp;
-    public final DialogueBox dialogue = new DialogueBox();
+    public final DialogueBox dialogue = new DialogueBox(this);
     public Director director;
     public Journal journal;
     public PauseMenu pauseMenu;
@@ -162,7 +162,7 @@ public class GamePanel extends JPanel implements Runnable {
             m.defeated = true;
             if (m.loot != null) {
                 m.lootTaken = true;
-                kai.keys.add(m.loot.key());
+                kai.keys.add(m.loot.key);
             }
         }
         // ...and every locked room open (the Containment Lab, the Principal's office)
@@ -175,8 +175,10 @@ public class GamePanel extends JPanel implements Runnable {
         }
     }
 
+    public static final int NOTICE_TICKS = 150;   // How long a note shows: 2.5 seconds
+
     public void showNotice(String text) {
-        showNotice(text, 150);   // 2.5 seconds
+        showNotice(text, NOTICE_TICKS);
     }
 
     public void showNotice(String text, int ticks) {
@@ -491,11 +493,14 @@ public class GamePanel extends JPanel implements Runnable {
     // boss or a monster met for the first time has its say first, then the world pauses and its battle opens
     public void startBattle(Monster m) {
         releaseKeys();                   // Keys let go during the battle would otherwise stay "held"
-        director.beforeBattle(m, () -> {
-            Records.met(m.enemy.name);     // (Kept for good, in the journal's records)
-            inBattle = true;
-            battleStarter.accept(m);
-        });
+        director.beforeBattle(m);       // (It calls beginBattle when it's said its piece)
+    }
+
+    // The world pauses and the battle opens
+    public void beginBattle(Monster m) {
+        Records.met(m.enemy.name);       // (Kept for good, in the journal's records)
+        inBattle = true;
+        battleStarter.accept(m);
     }
 
     // The journal is open: W and S choose a clue, E reads it again, A and D turn the page, J or Esc closes it
@@ -518,7 +523,7 @@ public class GamePanel extends JPanel implements Runnable {
             }
         } else if (advance && journal.chosen() != null) {
             journal.close();
-            director.reread(journal.chosen(), journal::open);   // Back to the journal after reading
+            director.reread(journal.chosen());   // (Then back to the journal)
         }
     }
 

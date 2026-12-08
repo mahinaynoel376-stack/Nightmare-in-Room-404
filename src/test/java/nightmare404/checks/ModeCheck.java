@@ -127,7 +127,7 @@ public class ModeCheck {
     // Out through the main entrance with every key, and wait for a tree to hunt; returns it
     static Hunter goOutside() {
         for (Monster m : gp.world.monsters) if (!m.room.outdoors) m.defeated = true;
-        for (Floor f = gp.world.top; f != null; f = f.below) if (f.boss != null && f.boss.loot != null) { f.boss.lootTaken = true; p.keys.add(f.boss.loot.key()); }
+        for (Floor f = gp.world.top; f != null; f = f.below) if (f.boss != null && f.boss.loot != null) { f.boss.lootTaken = true; p.keys.add(f.boss.loot.key); }
         for (Floor f = gp.world.top; f != null; f = f.below) if (f.quest != null) for (var c : f.quest.clues) p.clues.add(c.id);
         Room hall = gp.world.floor1.find("Hallway (Principal's Office)");
         put(hall, 7, 10);

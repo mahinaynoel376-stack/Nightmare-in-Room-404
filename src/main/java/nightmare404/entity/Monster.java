@@ -368,9 +368,9 @@ public class Monster {
         Graphics2D k = (Graphics2D) g.create();
         k.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         k.translate(cx, cy - (int) Math.round(2 * pulse));
-        if (loot.look() == Loot.Look.CARDS) {
+        if (loot.look == Loot.LOOK_CARDS) {
             drawCards(k);
-        } else if (loot.look() == Loot.Look.TENTACLE) {
+        } else if (loot.look == Loot.LOOK_TENTACLE) {
             drawTentacle(k, ticks);
         } else {
             drawKey(k);

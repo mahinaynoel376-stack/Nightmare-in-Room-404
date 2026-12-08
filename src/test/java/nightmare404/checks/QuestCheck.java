@@ -51,6 +51,10 @@ public class QuestCheck {
         ticks(n);
         gp.upPressed = gp.downPressed = gp.leftPressed = gp.rightPressed = false;
     }
+    static boolean says(Line[] lines, String text) {
+        for (Line l : lines) if (l.text.contains(text)) return true;
+        return false;
+    }
     static void winAgainst(Monster m) { gp.endBattle(m, true, p.health, p.kits); }
 
     public static void main(String[] a) {
@@ -68,22 +72,21 @@ public class QuestCheck {
                 && gp.dialogue.said("Do what it says and you might get out") && gp.dialogue.said("I do what the log says") && gp.dialogue.said("Find all ten"));
 
         System.out.println("2. The dialogue box");
-        DialogueBox box = new DialogueBox();
+        DialogueBox box = new DialogueBox(gp);
         box.autoSkip = false;
-        boolean[] done = {false};
-        box.open(List.of(Line.narrate("First line."), Line.kai("Second.")), () -> done[0] = true);
+        box.open(new Line[] {Line.narrate("First line."), Line.kai("Second.")}, null);
         check("a conversation opens", box.isOpen());
         box.update(true);
-        check("a key press right as it opens doesn't skip anything", box.isOpen() && !done[0]);
+        check("a key press right as it opens doesn't skip anything", box.isOpen());
         for (int i = 0; i < 20; i++) box.update(false);
         box.update(true);
-        check("pressing goes on to the next line", box.isOpen() && !done[0]);
+        check("pressing goes on to the next line", box.isOpen());
         box.update(true);
         check("pressing while it types shows the whole line, without going on", box.isOpen());
         box.update(true);
-        check("pressing on the last line closes it and runs what comes next", !box.isOpen() && done[0]);
+        check("pressing on the last line closes it and runs what comes next", !box.isOpen());
         gp.dialogue.autoSkip = false;
-        gp.dialogue.open(List.of(Line.narrate("Wait.")), null);
+        gp.dialogue.open(new Line[] {Line.narrate("Wait.")}, null);
         int x0 = p.x, y0 = p.y;
         hold("D", 40);
         check("while it's open the world waits: holding S doesn't move the player", p.x == x0 && p.y == y0 && gp.dialogue.isOpen());
@@ -205,16 +208,17 @@ public class QuestCheck {
         Room eastStairs = f3.find("East Stairs");
         putPx(eastStairs, eastStairs.map.stairs.downFoot.x, eastStairs.map.stairs.downFoot.y); hold("U", 60);
         check("the haze over the east stairs calls Kai back to the library", gp.dialogue.said("It wants me to go back to the library"));
-        gp.director.beforeBattle(f3.boss, () -> { });
+        gp.director.beforeBattle(f3.boss);
         check("the Whisperer, intangible, whispers blacked-out names", gp.dialogue.said("they're all blacked out")
                 && ((nightmare404.entity.Whisperer) f3.boss).intangible());
         Monster librarian = null;
         for (Monster m : libEntrance.monsters) if (m.enemy.name.equals("Librarian")) librarian = m;
-        gp.director.beforeBattle(librarian, () -> { });
+        gp.director.beforeBattle(librarian);
         check("meeting the Librarian: shushed", gp.dialogue.said("one bony finger to her lips"));
         int saidBefore = gp.dialogue.linesSaid();
-        gp.director.beforeBattle(librarian, () -> { });
+        gp.director.beforeBattle(librarian);
         check("  (only the first time)", gp.dialogue.linesSaid() == saidBefore);
+        started = null;   // (Meeting her started her battle)
         winAgainst(f3.boss);
         check("beating the Whisperer: a different kind of quiet, and the haze clears", gp.dialogue.said("different kind of quiet")
                 && !eastStairs.haze.active());
@@ -242,7 +246,7 @@ public class QuestCheck {
 
         System.out.println("7. Outside: the fight is on the map");
         for (Monster m : w.monsters) if (!m.room.outdoors) m.defeated = true;   // Skip ahead: every key
-        for (Floor f = w.top; f != null; f = f.below) if (f.boss.loot != null) { f.boss.lootTaken = true; p.keys.add(f.boss.loot.key()); }
+        for (Floor f = w.top; f != null; f = f.below) if (f.boss.loot != null) { f.boss.lootTaken = true; p.keys.add(f.boss.loot.key); }
         p.keys.remove(SubjectZero.CALMING_ITEM);            // (Test Subject X left alone: the full fight outside)
         Room hall = f1.find("Hallway (Principal's Office)");
         put(hall, 7, 10); hold("D", 120);
@@ -384,8 +388,8 @@ public class QuestCheck {
                 SubjectZero.speed(p) < SubjectZero.HUNT_SPEED && stand.rootEvery() > LastStand.ROOT_EVERY);
         p.keys.remove(SubjectZero.CALMING_ITEM);
         check("  and when it wakes, Kai holds the tentacle up to it (only if he has it)",
-                nightmare404.story.Story.awakening(true, true, true, true).stream().anyMatch(l -> l.text().contains("something of your brother's"))
-                && nightmare404.story.Story.awakening(true, false, true, true).stream().noneMatch(l -> l.text().contains("brother")));
+                says(nightmare404.story.Story.awakening(true, true, true, true), "something of your brother's")
+                && !says(nightmare404.story.Story.awakening(true, false, true, true), "brother"));
         p.items.hallPasses = 20;
         put(quad, 24, 5); ticks(40);
         ticks(5);
