@@ -115,32 +115,6 @@ public class LastStand {
     private static final Color BLOOD = new Color(170, 18, 22);
     private static final Color FOCUS_BLUE = new Color(110, 160, 255);
 
-    // A strike in flight: the word, flying at its target
-    private static final class Strike {
-        double x, y, travelled;
-        final Hunter target;
-        final int damage;
-        final String word, note;
-        final boolean explodes;             // An exploding word (it blows up when it fells its monster)
-
-        Strike(double x, double y, Hunter target, int damage, String word, String note, boolean explodes) {
-            this.x = x; this.y = y; this.target = target; this.damage = damage; this.word = word; this.note = note;
-            this.explodes = explodes;
-        }
-    }
-
-    // Roots about to burst out of the ground (warn counting down), or bursting (burst counting down)
-    private static final class Eruption {
-        final int x, y;
-        int warn = ROOT_WARN, burst;
-
-        Eruption(int x, int y) { this.x = x; this.y = y; }
-    }
-
-    private record FloatText(double x, double y, String text, Color color, int born) {}
-
-    private record Blast(int x, int y, long born) {}   // An exploding word going off, for the drawing
-
     private final GamePanel gp;
     private final Random random = new Random(404);
     private boolean focused;
@@ -337,8 +311,14 @@ public class LastStand {
         } else {
             focus = Math.min(focusMax(), focus + FOCUS_REFILL);
         }
-        floats.removeIf(f -> now - f.born() > 50);
-        blasts.removeIf(b -> now - b.born() > BLAST_TICKS);
+        for (int i = floats.size() - 1; i >= 0; i--) {     // Floating text fades away after 50 frames
+            FloatText f = floats.get(i);
+            f.life--;
+            if (f.life < 0) floats.remove(i);
+        }
+        for (int i = blasts.size() - 1; i >= 0; i--) {
+            if (now - blasts.get(i).born > BLAST_TICKS) blasts.remove(i);
+        }
         clock += focused ? SLOW : 1;
         while (clock >= 1) {
             clock -= 1;
@@ -724,7 +704,9 @@ public class LastStand {
     }
 
     private void say(double x, double y, String text, Color color) {
-        floats.add(new FloatText(x, y, text, color, (int) now));
+        FloatText f = new FloatText(x, y, text, color);
+        f.life = 50;
+        floats.add(f);
     }
 
     // ------------------------------------------------------------------------------------ drawing
@@ -737,14 +719,14 @@ public class LastStand {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         for (Eruption e : eruptions) drawEruption(g, e, ticks);
         for (Blast b : blasts) {                       // An exploding word going off: a ring of fire, spreading
-            double k = (now - b.born()) / (double) BLAST_TICKS;
+            double k = (now - b.born) / (double) BLAST_TICKS;
             int r = (int) Math.round(BLAST_RADIUS * (0.3 + 0.7 * k));
             int alpha = (int) Math.round(200 * (1 - k));
             g.setColor(new Color(255, 120, 20, alpha / 2));
-            g.fillOval(b.x() - r, b.y() - r, r * 2, r * 2);
+            g.fillOval(b.x - r, b.y - r, r * 2, r * 2);
             g.setColor(new Color(255, 200, 80, alpha));
             g.setStroke(new BasicStroke(4));
-            g.drawOval(b.x() - r, b.y() - r, r * 2, r * 2);
+            g.drawOval(b.x - r, b.y - r, r * 2, r * 2);
         }
         for (Sapling s : saplings) s.draw(g, ticks);
         g.setFont(STRIKE_FONT);
@@ -793,13 +775,13 @@ public class LastStand {
         }
         g.setFont(FLOAT_FONT);
         for (FloatText f : floats) {
-            int age = (int) (now - f.born());
+            int age = 50 - f.life;
             int alpha = Math.max(0, 255 - age * 5);
             FontMetrics ffm = g.getFontMetrics();
             g.setColor(new Color(0, 0, 0, alpha / 2));
-            g.drawString(f.text(), (int) f.x() - ffm.stringWidth(f.text()) / 2 + 1, (int) f.y() - age / 2 + 1);
-            g.setColor(new Color(f.color().getRed(), f.color().getGreen(), f.color().getBlue(), alpha));
-            g.drawString(f.text(), (int) f.x() - ffm.stringWidth(f.text()) / 2, (int) f.y() - age / 2);
+            g.drawString(f.text, (int) f.x - ffm.stringWidth(f.text) / 2 + 1, (int) f.y - age / 2 + 1);
+            g.setColor(new Color(f.color.getRed(), f.color.getGreen(), f.color.getBlue(), alpha));
+            g.drawString(f.text, (int) f.x - ffm.stringWidth(f.text) / 2, (int) f.y - age / 2);
         }
         g.dispose();
     }

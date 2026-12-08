@@ -8,7 +8,7 @@ import nightmare404.world.Room;
 // trees (TreeMonster), Subject Zero and its saplings. They're fought out on the map (see
 // battle.LastStand), so a hunter can also be STUNNED for a moment: when it grabs the player it reels
 // back, and when a strike hits it, it flinches.
-public abstract class Hunter extends Monster {
+public class Hunter extends Monster {
     private static final int STUCK_LIMIT = 20;      // Ticks without moving before it steps round what's in the way
     private static final int SIDESTEP = 36;         // ...for this many ticks
 
@@ -25,8 +25,11 @@ public abstract class Hunter extends Monster {
         stunned = 0;
     }
 
-    // True while it's after the player (awake, not beaten): it can be struck, and it can grab them
-    public abstract boolean hunting();
+    // True while it's after the player (awake, not beaten): it can be struck, and it can grab them.
+    // Each kind of hunter (TreeMonster, Sapling, SubjectZero) gives its own answer.
+    public boolean hunting() {
+        return false;
+    }
 
     // One step towards the player, `speed` pixels: along whichever way is further first, then the other;
     // if both are blocked for a while, step sideways round the obstacle for a bit
