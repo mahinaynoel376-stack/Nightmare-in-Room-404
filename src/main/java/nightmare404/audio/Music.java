@@ -20,7 +20,7 @@ import nightmare404.world.Room;
 //   Waking up; Floor 4, the classrooms       Eerie Silence              (eerie)
 //   Floor 3, the library                     Suspenseful Solitude       (solitude)
 //   Floors 2 and 1, the labs and the offices Purgatory                  (purgatory)
-//   A word battle, or the typing race        Creeping Dread             (dread)
+//   A word battle                            Creeping Dread             (dread)
 //   A floor's boss; Subject Zero             Nightmare Descent          (descent)
 //   Outside, the fight among the trees       Suspenseful Solitude, its second half (outside)
 //
