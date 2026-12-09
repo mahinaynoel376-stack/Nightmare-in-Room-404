@@ -307,6 +307,13 @@ public class Director {
         else gp.showNotice(f.lockedNote);
     }
 
+    // Trying to go back inside once the fight in the quadrangle has started
+    public void noWayBack() {
+        Sound.once("door_locked");
+        if (firstTime("noWayBack")) playThenNotice(Story.NO_WAY_BACK, Story.NO_WAY_BACK_NOTE, GamePanel.NOTICE_TICKS);
+        else gp.showNotice(Story.NO_WAY_BACK_NOTE);
+    }
+
     // The player lost a battle and gave up (or went down outside): the first time, a few words
     public void wokeUp(boolean outside) {
         String notice = Story.WAKE_INSIDE;

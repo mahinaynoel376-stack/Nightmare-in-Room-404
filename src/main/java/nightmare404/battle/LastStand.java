@@ -259,6 +259,17 @@ public class LastStand {
 
     // ------------------------------------------------------------------------------------ the fight
 
+    // True once the fight outside has begun: a tree is awake or felled, or Subject Zero is up.
+    // From then on there's no going back inside (see Player.update)
+    public boolean begun(Room quad) {
+        for (Monster m : quad.monsters) {
+            if (m.defeated) return true;
+            if (m instanceof TreeMonster && !((TreeMonster) m).asleep()) return true;
+            if (m instanceof SubjectZero && (((SubjectZero) m).rising() || ((SubjectZero) m).awake())) return true;
+        }
+        return false;
+    }
+
     // Everything back to how it is when the player comes outside (or goes down): no strikes, no roots,
     // no saplings, every monster still standing at full health with no word yet
     public void reset() {

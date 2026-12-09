@@ -275,6 +275,12 @@ public class Story {
             Line.narrate("Kai reads the names out, one by one. The whispering falters, then stops."),
             Line.narrate("The Whisperer turns to face you, and for the first time, she looks solid.")};
 
+    // Trying to go back inside once the fight in the quadrangle has started, the first time
+    public static final Line[] NO_WAY_BACK = {
+            Line.narrate("The doors won't budge. Something is holding them shut from inside."),
+            Line.think("No going back now. I have to finish this out here.")};
+    public static final String NO_WAY_BACK_NOTE = "The doors are shut tight. There's no going back now.";
+
     // Trying the floor's way out without its key, the first time (then the locked note shows)
     public static Line[] lockedOut(int floor) {
         switch (floor) {

@@ -275,6 +275,10 @@ public class Player {
         } else if (behindDoor != null && behindDoor.lockedWith != null && !keys.contains(behindDoor.lockedWith)) {
             stepBack(fromX, fromY, wasOnDoor);          // (The same: don't walk into the door)
             gp.director.doorLocked(behindDoor);         // A locked room (the Containment Lab, the Principal's office)
+        } else if (behindDoor != null && gp.currentRoom.outdoors && !behindDoor.outdoors
+                && gp.lastStand.begun(gp.currentRoom)) {
+            stepBack(fromX, fromY, wasOnDoor);          // The fight outside has started: no way back in
+            gp.director.noWayBack();
         } else if (behindDoor != null) {
             goThroughDoor(doorHere);
         } else if (!checkStairs()) {
