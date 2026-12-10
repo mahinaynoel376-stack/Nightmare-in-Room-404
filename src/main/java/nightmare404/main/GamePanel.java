@@ -548,6 +548,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     // Outside, the player's health ran out (see LastStand): back to the main entrance with the monsters
     // beaten so far still beaten, and at least half health. The trees still standing start over.
     public void loseOutside() {
+        Sound.play("kai_death");         // He goes down (the same last breath as in a word battle)
         kai.respawn();
         kai.health = Math.max(kai.health, LastStand.RESPAWN_HP);
         lastStand.reset();
