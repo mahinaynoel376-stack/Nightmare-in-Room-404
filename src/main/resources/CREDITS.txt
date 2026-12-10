@@ -10,9 +10,8 @@ Sounds from other people:
     Changed: converted to 44.1 kHz 16-bit and set to the game's loudness.
 
   Kai's last breath when he goes down (audio/sfx/kai_death.wav):
-    "(gasp)_05", "(gasp)_02" and "(gasp)_06" from "Voice Pack | Universal Spurts" by Alba_Mac,
+    "(groan)_09" from "Voice Pack | Universal Spurts" by Alba_Mac,
     licensed CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
     https://opengameart.org/content/voice-pack%E2%94%82universal-spurts
-    Changed: the three gasps trimmed and joined, each quieter than the last with longer pauses
-    between them (gasping for air, then giving out), converted to 22.05 kHz 16-bit mono and set
-    to the same loudness as the hurt groan (grunt.wav).
+    Changed: silence trimmed, a short fade-out added, converted to 22.05 kHz 16-bit mono
+    and set to the same loudness as the hurt groan (grunt.wav).
