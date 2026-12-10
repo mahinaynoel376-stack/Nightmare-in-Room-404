@@ -10,7 +10,8 @@ Sounds from other people:
     Changed: converted to 44.1 kHz 16-bit and set to the game's loudness.
 
   Kai's last breath when he goes down (audio/sfx/kai_death.wav):
-    "grunts of male death and pain" by thebardofblasphemy, released as CC0 (public domain).
-    https://opengameart.org/content/grunts-male-death-and-pain
-    Changed: two of its takes (a groan and a low rattle) joined, pitched down a little,
-    and converted to 22.05 kHz 16-bit mono.
+    "yell4" from "Male Grunt/Yelling sounds" by HaelDB, used under CC0 (public domain;
+    the pack is also offered as OGA-BY 3.0).
+    https://opengameart.org/content/male-gruntyelling-sounds
+    Changed: silence trimmed, a short fade-out added, converted to 22.05 kHz 16-bit mono
+    and set to the same loudness as the hurt groan (grunt.wav).
