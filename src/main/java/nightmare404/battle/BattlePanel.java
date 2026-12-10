@@ -673,7 +673,7 @@ public class BattlePanel extends JPanel implements ActionListener, KeyListener, 
 
     void heroDefeated() {
         hero.dying = true;
-        Sound.play("kai_death");            // His last breath: a groan through gritted teeth, fading out
+        Sound.play("kai_death");            // His last breath: a gritted groan, cut short, then one faint breath out
         showBanner("Everything goes dark...", 120);
         setPhase(HERO_FALLING, 80);
     }
